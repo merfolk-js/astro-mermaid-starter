@@ -63,7 +63,7 @@ All notable changes to this project are documented here. The format follows
   release that runs on it. Diagrams are still drawn in the browser. Mermaid 13 draws labels as SVG
   text, takes its colours from CSS variables and has its own layout engine, so diagrams look a
   little different. `@mermaid-lint/markdownlint` and `@mermaid-lint/prettier-plugin` move to
-  `^0.80.0`.
+  `^0.84.1`.
 - The repositories moved to the [merfolk-js](https://github.com/merfolk-js) organization, and the kit
   with them: `astro-mermaid-kit` 0.2.0 is replaced by `@merfolk-js/astro-mermaid-kit` 0.4.0, the
   same integration under its new name, which brings in `@merfolk-js/mermaid-lightbox` 0.9.

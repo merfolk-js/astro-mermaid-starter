@@ -22,7 +22,7 @@ importers:
         version: 5.3.1
       '@merfolk-js/astro-mermaid-kit':
         specifier: ^0.5.0
-        version: 0.5.0(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.80.0)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)
+        version: 0.5.0(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.1)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -61,11 +61,11 @@ importers:
         specifier: ^3.1.8
         version: 3.1.8
       '@mermaid-lint/markdownlint':
-        specifier: ^0.80.0
-        version: 0.80.0(markdownlint@0.42.2)
+        specifier: ^0.84.1
+        version: 0.84.1(markdownlint@0.42.2)
       '@mermaid-lint/prettier-plugin':
-        specifier: ^0.80.0
-        version: 0.80.0(prettier@3.10.2)
+        specifier: ^0.84.1
+        version: 0.84.1(prettier@3.10.2)
       '@playwright/test':
         specifier: ^1.66.0
         version: 1.66.0
@@ -1013,24 +1013,21 @@ packages:
     peerDependencies:
       '@mermaid-js/core': 13.0.0
 
-  '@mermaid-lint/core@0.80.0':
-    resolution: {integrity: sha512-j40g5zSYrrMVyKaicGo7JuAfZ8iJJeiiAXPWG6sC7PWVhYtyeqwzGtbsXy8N+N3WHJi5EA6+5I9Al72ZLhPHzw==}
+  '@mermaid-lint/core@0.84.1':
+    resolution: {integrity: sha512-yGpz1ATPti/CZXEabf1I59dyYaW3ZGwBcwrWRDNCgi6BlpmBCc29BRkX0WPRlSYQzpSLRQUWTR4WXBHw5JuQvA==}
     engines: {node: '>=22.12.0'}
 
-  '@mermaid-lint/markdownlint@0.80.0':
-    resolution: {integrity: sha512-E9aYtCpuU/KWkiT6BcAFMfsaperkRJ91of+lelZmbKQO1mpU/4l81wstQb0fky8uFZl1MA2OGAFiZ+ExrtqSVw==}
+  '@mermaid-lint/markdownlint@0.84.1':
+    resolution: {integrity: sha512-QI1Y0pcRd0uI+44GEaaeMFImqoD7QEHdlNu848mURbPlWxxUr1+KSw1UL45HomWi+yVCb8FQPC6gSqZGGUpGYg==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       markdownlint: '>=0.37.0'
 
-  '@mermaid-lint/prettier-plugin@0.80.0':
-    resolution: {integrity: sha512-WsObTJIHvFOhOZFymzRHYZUAiCYYVCdw2m9e+B6RYpQbNLPRNyMmm/naoO5GS4c905RGena4iPTvZLxX13oHRQ==}
+  '@mermaid-lint/prettier-plugin@0.84.1':
+    resolution: {integrity: sha512-sl20P+S7WEXfRqMki7CAXsw0AIfVBuySSItSucy/b/SyIPASmFneuVnE8J9cVB2O+QFZlAKTD2ngQMdt1Gt0Gg==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       prettier: ^3.0.0
-
-  '@mermanjs/web-analysis@0.12.4':
-    resolution: {integrity: sha512-yU4U41RD8jvg7eXPUIDCXM95I3oElSHh0sgOhSUyKUmkX75HFZhGZWJW0rJ10dJX2izYxpJBpwDNtZFmj1hWqQ==}
 
   '@napi-rs/wasm-runtime@1.2.7':
     resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
@@ -1563,9 +1560,6 @@ packages:
   '@types/sax@1.2.7':
     resolution: {integrity: sha512-rO73L89PJxeYM3s3pPPjiPgVVcymqU490g0YO5n5By0k2Erzj6tay/4lr1CHAAU4JyOWd1rpQ8bCf6cZfHU96A==}
 
-  '@types/trusted-types@2.0.7':
-    resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
-
   '@types/unist@2.0.11':
     resolution: {integrity: sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA==}
 
@@ -2022,9 +2016,6 @@ packages:
   domhandler@5.0.3:
     resolution: {integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==}
     engines: {node: '>= 4'}
-
-  dompurify@3.5.1:
-    resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
 
   domutils@3.2.2:
     resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
@@ -3758,6 +3749,7 @@ snapshots:
       '@csstools/css-parser-algorithms': 3.0.5(@csstools/css-tokenizer@3.0.4)
       '@csstools/css-tokenizer': 3.0.4
       lru-cache: 10.4.3
+    optional: true
 
   '@astrojs/astro2tsx@0.1.6':
     dependencies:
@@ -4003,12 +3995,14 @@ snapshots:
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
 
-  '@csstools/color-helpers@5.1.0': {}
+  '@csstools/color-helpers@5.1.0':
+    optional: true
 
   '@csstools/css-calc@2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)':
     dependencies:
       '@csstools/css-parser-algorithms': 3.0.5(@csstools/css-tokenizer@3.0.4)
       '@csstools/css-tokenizer': 3.0.4
+    optional: true
 
   '@csstools/css-calc@3.4.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)':
     dependencies:
@@ -4021,10 +4015,12 @@ snapshots:
       '@csstools/css-calc': 2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
       '@csstools/css-parser-algorithms': 3.0.5(@csstools/css-tokenizer@3.0.4)
       '@csstools/css-tokenizer': 3.0.4
+    optional: true
 
   '@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4)':
     dependencies:
       '@csstools/css-tokenizer': 3.0.4
+    optional: true
 
   '@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3)':
     dependencies:
@@ -4034,7 +4030,8 @@ snapshots:
     optionalDependencies:
       css-tree: 3.2.1
 
-  '@csstools/css-tokenizer@3.0.4': {}
+  '@csstools/css-tokenizer@3.0.4':
+    optional: true
 
   '@csstools/css-tokenizer@4.0.3': {}
 
@@ -4311,7 +4308,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@merfolk-js/astro-mermaid-kit@0.5.0(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.80.0)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)':
+  '@merfolk-js/astro-mermaid-kit@0.5.0(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.1)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)':
     dependencies:
       '@merfolk-js/mermaid-lightbox': 0.9.0(mermaid@13.0.0)
       '@mermaid-js/layout-elk': 13.0.0(@mermaid-js/core@13.0.0)
@@ -4326,7 +4323,7 @@ snapshots:
       mermaid: 13.0.0
       shiki: 4.6.1
     optionalDependencies:
-      '@mermaid-lint/core': 0.80.0
+      '@mermaid-lint/core': 0.84.1
       '@playwright/test': 1.66.0
       playwright: 1.66.0
       satteri: 0.11.7
@@ -4526,41 +4523,21 @@ snapshots:
     dependencies:
       '@mermaid-js/core': 13.0.0
 
-  '@mermaid-lint/core@0.80.0':
+  '@mermaid-lint/core@0.84.1':
     dependencies:
-      '@mermanjs/web-analysis': 0.12.4
-      dompurify: 3.5.1
-      jsdom: 26.1.0
       lilconfig: 3.1.5
       mermaid: 13.0.0
       micromatch: 4.0.8
-    transitivePeerDependencies:
-      - bufferutil
-      - canvas
-      - supports-color
-      - utf-8-validate
 
-  '@mermaid-lint/markdownlint@0.80.0(markdownlint@0.42.2)':
+  '@mermaid-lint/markdownlint@0.84.1(markdownlint@0.42.2)':
     dependencies:
-      '@mermaid-lint/core': 0.80.0
+      '@mermaid-lint/core': 0.84.1
       markdownlint: 0.42.2
-    transitivePeerDependencies:
-      - bufferutil
-      - canvas
-      - supports-color
-      - utf-8-validate
 
-  '@mermaid-lint/prettier-plugin@0.80.0(prettier@3.10.2)':
+  '@mermaid-lint/prettier-plugin@0.84.1(prettier@3.10.2)':
     dependencies:
-      '@mermaid-lint/core': 0.80.0
+      '@mermaid-lint/core': 0.84.1
       prettier: 3.10.2
-    transitivePeerDependencies:
-      - bufferutil
-      - canvas
-      - supports-color
-      - utf-8-validate
-
-  '@mermanjs/web-analysis@0.12.4': {}
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
     dependencies:
@@ -4945,9 +4922,6 @@ snapshots:
     dependencies:
       '@types/node': 26.6.12
 
-  '@types/trusted-types@2.0.7':
-    optional: true
-
   '@types/unist@2.0.11': {}
 
   '@types/unist@3.0.3': {}
@@ -5159,7 +5133,8 @@ snapshots:
 
   acorn@8.19.0: {}
 
-  agent-base@7.1.4: {}
+  agent-base@7.1.4:
+    optional: true
 
   ajv-draft-04@1.0.0(ajv@8.20.0):
     optionalDependencies:
@@ -5454,17 +5429,20 @@ snapshots:
     dependencies:
       '@asamuzakjp/css-color': 3.2.0
       rrweb-cssom: 0.8.0
+    optional: true
 
   data-urls@5.0.0:
     dependencies:
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
+    optional: true
 
   debug@4.4.3:
     dependencies:
       ms: 2.1.3
 
-  decimal.js@10.6.0: {}
+  decimal.js@10.6.0:
+    optional: true
 
   decode-named-character-reference@1.3.0:
     dependencies:
@@ -5502,10 +5480,6 @@ snapshots:
     dependencies:
       domelementtype: 2.3.0
 
-  dompurify@3.5.1:
-    optionalDependencies:
-      '@types/trusted-types': 2.0.7
-
   domutils@3.2.2:
     dependencies:
       dom-serializer: 2.0.0
@@ -5532,7 +5506,8 @@ snapshots:
 
   entities@4.5.0: {}
 
-  entities@6.0.1: {}
+  entities@6.0.1:
+    optional: true
 
   entities@7.0.1: {}
 
@@ -5895,6 +5870,7 @@ snapshots:
   html-encoding-sniffer@4.0.0:
     dependencies:
       whatwg-encoding: 3.1.1
+    optional: true
 
   html-escaper@3.0.3: {}
 
@@ -5908,6 +5884,7 @@ snapshots:
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   https-proxy-agent@7.0.6:
     dependencies:
@@ -5915,12 +5892,14 @@ snapshots:
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   husky@9.1.7: {}
 
   iconv-lite@0.6.3:
     dependencies:
       safer-buffer: 2.1.2
+    optional: true
 
   ignore@5.3.2: {}
 
@@ -5957,7 +5936,8 @@ snapshots:
 
   is-plain-obj@4.1.0: {}
 
-  is-potential-custom-element-name@1.0.1: {}
+  is-potential-custom-element-name@1.0.1:
+    optional: true
 
   isexe@2.0.0: {}
 
@@ -5993,6 +5973,7 @@ snapshots:
       - bufferutil
       - supports-color
       - utf-8-validate
+    optional: true
 
   json-schema-traverse@0.4.1: {}
 
@@ -6158,7 +6139,8 @@ snapshots:
     dependencies:
       p-locate: 5.0.0
 
-  lru-cache@10.4.3: {}
+  lru-cache@10.4.3:
+    optional: true
 
   lru-cache@11.6.0: {}
 
@@ -6501,7 +6483,8 @@ snapshots:
     dependencies:
       boolbase: 2.0.0
 
-  nwsapi@2.2.28: {}
+  nwsapi@2.2.28:
+    optional: true
 
   obug@2.2.1: {}
 
@@ -6618,6 +6601,7 @@ snapshots:
   parse5@7.3.0:
     dependencies:
       entities: 6.0.1
+    optional: true
 
   parse5@8.1.1:
     dependencies:
@@ -6746,7 +6730,8 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.4.0
       '@rolldown/binding-win32-x64-msvc': 1.4.0
 
-  rrweb-cssom@0.8.0: {}
+  rrweb-cssom@0.8.0:
+    optional: true
 
   run-parallel@1.2.0:
     dependencies:
@@ -6754,7 +6739,8 @@ snapshots:
 
   s.color@0.0.15: {}
 
-  safer-buffer@2.1.2: {}
+  safer-buffer@2.1.2:
+    optional: true
 
   sass-formatter@0.7.9:
     dependencies:
@@ -6800,6 +6786,7 @@ snapshots:
   saxes@6.0.0:
     dependencies:
       xmlchars: 2.2.0
+    optional: true
 
   semver@7.8.6: {}
 
@@ -6943,7 +6930,8 @@ snapshots:
       picocolors: 1.1.1
       sax: 1.6.1
 
-  symbol-tree@3.2.4: {}
+  symbol-tree@3.2.4:
+    optional: true
 
   synckit@0.11.13:
     dependencies:
@@ -6972,11 +6960,13 @@ snapshots:
 
   tinyrainbow@3.2.1: {}
 
-  tldts-core@6.1.86: {}
+  tldts-core@6.1.86:
+    optional: true
 
   tldts@6.1.86:
     dependencies:
       tldts-core: 6.1.86
+    optional: true
 
   to-regex-range@5.0.1:
     dependencies:
@@ -6985,10 +6975,12 @@ snapshots:
   tough-cookie@5.1.2:
     dependencies:
       tldts: 6.1.86
+    optional: true
 
   tr46@5.1.1:
     dependencies:
       punycode: 2.3.1
+    optional: true
 
   trim-lines@3.0.1: {}
 
@@ -7274,25 +7266,30 @@ snapshots:
   w3c-xmlserializer@5.0.0:
     dependencies:
       xml-name-validator: 5.0.0
+    optional: true
 
   walk-up-path@4.0.0: {}
 
   web-namespaces@2.0.1: {}
 
-  webidl-conversions@7.0.0: {}
+  webidl-conversions@7.0.0:
+    optional: true
 
   whatwg-encoding@3.1.1:
     dependencies:
       iconv-lite: 0.6.3
+    optional: true
 
   whatwg-mimetype@3.0.0: {}
 
-  whatwg-mimetype@4.0.0: {}
+  whatwg-mimetype@4.0.0:
+    optional: true
 
   whatwg-url@14.2.0:
     dependencies:
       tr46: 5.1.1
       webidl-conversions: 7.0.0
+    optional: true
 
   which@2.0.2:
     dependencies:
@@ -7317,9 +7314,11 @@ snapshots:
 
   ws@8.23.2: {}
 
-  xml-name-validator@5.0.0: {}
+  xml-name-validator@5.0.0:
+    optional: true
 
-  xmlchars@2.2.0: {}
+  xmlchars@2.2.0:
+    optional: true
 
   xxhash-wasm@1.1.0: {}
 
