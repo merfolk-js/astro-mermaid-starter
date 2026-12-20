@@ -79,15 +79,15 @@ erDiagram
 
 ```mermaid
 gantt
-  title Documentation release
-  dateFormat YYYY-MM-DD
-  axisFormat %b %d
-  section Writing
-    Draft pages   :a1, 2026-01-05, 5d
-    Add diagrams  :a2, after a1, 3d
-  section Release
-    Lint and build :a3, after a2, 2d
-    Publish        :after a3, 1d
+    title Documentation release
+    dateFormat YYYY-MM-DD
+    axisFormat %b %d
+    section Writing
+        Draft pages   :a1, 2026-01-05, 5d
+        Add diagrams  :a2, after a1, 3d
+    section Release
+        Lint and build :a3, after a2, 2d
+        Publish        :after a3, 1d
 ```
 
 ## Mindmap
@@ -110,63 +110,63 @@ mindmap
 
 ```mermaid
 pie title Where diagram time goes
-  "Writing" : 45
-  "Fixing syntax" : 25
-  "Reviewing" : 30
+    "Writing" : 45
+    "Fixing syntax" : 25
+    "Reviewing" : 30
 ```
 
 ## User journey
 
 ```mermaid
 journey
-  title Adding a diagram
-  section Write
-    Draft the fence: 4: Author
-    Run the linter: 3: Author, Linter
-  section Ship
-    Review the page: 5: Reviewer
-    Publish: 5: Author
+    title Adding a diagram
+    section Write
+        Draft the fence: 4: Author
+        Run the linter: 3: Author, Linter
+    section Ship
+        Review the page: 5: Reviewer
+        Publish: 5: Author
 ```
 
 ## Git graph
 
 ```mermaid
 gitGraph
-  commit id: "init"
-  branch docs
-  checkout docs
-  commit id: "add diagram"
-  commit id: "fix syntax"
-  checkout main
-  merge docs
-  commit id: "release"
+    commit id: "init"
+    branch docs
+    checkout docs
+    commit id: "add diagram"
+    commit id: "fix syntax"
+    checkout main
+    merge docs
+    commit id: "release"
 ```
 
 ## Timeline
 
 ```mermaid
 timeline
-  title Docs site milestones
-  2024 : Markdown pages
-  2025 : Mermaid diagrams : Lint in CI
-  2026 : Dark mode : Enlarge view
+    title Docs site milestones
+    2024 : Markdown pages
+    2025 : Mermaid diagrams : Lint in CI
+    2026 : Dark mode : Enlarge view
 ```
 
 ## Quadrant chart
 
 ```mermaid
 quadrantChart
-  title Diagram types by effort and payoff
-  x-axis Low effort --> High effort
-  y-axis Low payoff --> High payoff
-  quadrant-1 Worth it
-  quadrant-2 Quick wins
-  quadrant-3 Skip
-  quadrant-4 Think twice
-  Flowchart: [0.3, 0.8]
-  Sequence: [0.5, 0.75]
-  Gantt: [0.7, 0.4]
-  Pie: [0.15, 0.3]
+    title Diagram types by effort and payoff
+    x-axis Low effort --> High effort
+    y-axis Low payoff --> High payoff
+    quadrant-1 Worth it
+    quadrant-2 Quick wins
+    quadrant-3 Skip
+    quadrant-4 Think twice
+    Flowchart: [0.3, 0.8]
+    Sequence: [0.5, 0.75]
+    Gantt: [0.7, 0.4]
+    Pie: [0.15, 0.3]
 ```
 
 ## Requirement diagram
