@@ -82,6 +82,10 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
 - Keep `compressHTML: true` in `astro.config.ts`. Astro 7's default joins words in `.astro` prose.
 - astro-mermaid-kit pins Mermaid's layout, look and flowchart sizing, which the palette is tuned
   for. Do not override them through its `mermaidConfig` option without checking every diagram.
+- The browser support target is Baseline Widely available. Stylelint (`plugin/use-baseline`) and
+  ESLint (`baseline-js/use-baseline`, on `src/`) flag features outside it. Put such a CSS feature
+  inside `@supports`; use a one-line exception with a reason only where `@supports` can't test it.
+  "Browser support" in `docs/customizing.md` has the details.
 - ESLint uses type-aware typescript-eslint rules for TS. Fix a `no-floating-promises` or
   `no-unsafe-*` report with a type or an `await` rather than disabling the rule.
 - Add a real word that typos flags to `[default.extend-words]` in `_typos.toml`.

@@ -62,6 +62,8 @@ After creating your repository, replace the template's details with your own:
   inside `markdownlint-cli2`, so a diagram with a syntax error fails the lint step.
 - **Formatting:** Prettier with `prettier-plugin-astro` and `@mermaid-lint/prettier-plugin`, which
   lays out diagram source consistently.
+- **Browser support:** [Baseline](https://web.dev/baseline) Widely available. ESLint and
+  Stylelint flag features outside it, and the build adds the CSS fallbacks it needs.
 - **Checks:** type-aware ESLint, Stylelint, `astro check`, Vitest unit tests, build-output tests
   that inspect the built HTML, Playwright smoke tests in Chromium for rendering, the theme toggle,
   Enlarge and the menu, a [typos](https://github.com/crate-ci/typos) spell check and a
@@ -151,8 +153,8 @@ base, so base-path builds are not covered.
 
 - [Architecture](docs/architecture.md): how a fence becomes a rendered diagram, and where validation
   happens.
-- [Customizing](docs/customizing.md): palette, captions, the lightbox, markdownlint rules and the
-  mermaid-lint config file.
+- [Customizing](docs/customizing.md): palette, captions, the lightbox, markdownlint rules, the
+  mermaid-lint config file and the browser support target.
 - [Deploying](docs/deploying.md): Cloudflare and GitHub Pages setup, and when to set `base`.
 - [Contributing](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md),
   [Security policy](SECURITY.md) and [Changelog](CHANGELOG.md).

@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The template targets Baseline Widely available. Stylelint (`stylelint-plugin-use-baseline`) and
+  ESLint (`eslint-plugin-baseline-js`) flag CSS and JavaScript features outside it, and
+  `vite.build.target` follows it, so the CSS gets the prefixes and fallbacks older Safari needs.
+  "Browser support" in `docs/customizing.md` says what is checked and how to change the target.
+- ESLint now checks the `<script>` blocks in `.astro` files, without type information. Before,
+  they failed to parse and went unchecked.
+
 ### Fixed
 
 - The home page hero's outline buttons, "Diagram gallery" and "GitHub", are filled with the
