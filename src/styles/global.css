@@ -105,10 +105,8 @@ html[data-theme='dark'] .toc-bar {
   background: var(--toc-bar-bg);
   box-shadow: 0 12px 24px -12px rgb(15 23 42 / 35%);
 
-  /* Outside the Baseline target; without it, scrolling past the list's end scrolls the page. */
-  @supports (overscroll-behavior: contain) {
-    overscroll-behavior: contain;
-  }
+  /* stylelint-disable-next-line plugin/use-baseline -- Not Widely available yet; without it, scrolling past the list's end scrolls the page. */
+  overscroll-behavior: contain;
 }
 /* Roomier rows than the sidebar's, for fingers, with a rule between them. */
 .toc-bar-panel li {
