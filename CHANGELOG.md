@@ -60,7 +60,8 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - Code blocks follow the site theme: light code on the light theme and dark code on the dark one
-  (`github-light` and `github-dark`), where they were dark on both. A "Code blocks" section in
+  (`github-light` and `github-dark`), where they were dark on both. Light code sits on a warm sand
+  background, so it stands out from the white page. A "Code blocks" section in
   `docs/customizing.md` explains why the starter highlights with Shiki rather than Expressive
   Code, how to add grammars, and how to switch.
 - The MDX components page shows the `mermaid` fence as code above the figure it becomes.
