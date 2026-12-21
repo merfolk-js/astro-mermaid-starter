@@ -58,9 +58,63 @@ html[data-theme='dark'] :focus-visible {
   }
 }
 
-/* Leave a little room above a heading reached from "On this page". */
+/* Leave a little room above a heading reached from "On this page", and below
+   `lg` clear the bar that sticks to the top of the screen. */
 .prose :is(h2, h3)[id] {
   scroll-margin-top: 1.5rem;
+}
+@media (width < 64rem) {
+  .prose :is(h2, h3)[id] {
+    scroll-margin-top: 4.5rem;
+  }
+}
+
+/* "On this page" below `lg` (DocPage.astro): a bar that sticks to the top of
+   the screen once the page scrolls, with the list in a panel that drops down
+   from it. The bar is as wide as the text; `border-image` paints its
+   background and its two rules out to the edges of the screen, without making
+   the page scroll sideways. */
+.toc-bar {
+  --toc-bar-bg: #fff;
+  --toc-bar-rule: #e2e8f0;
+
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin-bottom: 1.5rem;
+  border-image: linear-gradient(
+      var(--toc-bar-rule) 0 1px,
+      var(--toc-bar-bg) 1px calc(100% - 1px),
+      var(--toc-bar-rule) calc(100% - 1px)
+    )
+    fill 0 / 0 / 0 100vmax;
+}
+html[data-theme='dark'] .toc-bar {
+  --toc-bar-bg: #0f172a;
+  --toc-bar-rule: #334155;
+}
+.toc-bar-panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1rem;
+  border: 1px solid var(--toc-bar-rule);
+  border-top: 0;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--toc-bar-bg);
+  box-shadow: 0 12px 24px -12px rgb(15 23 42 / 35%);
+}
+/* Roomier rows than the sidebar's, for fingers, with a rule between them. */
+.toc-bar-panel li {
+  margin: 0;
+}
+.toc-bar-panel a {
+  padding-block: 0.625rem;
+}
+.toc-bar-panel li + li a {
+  border-top: 1px solid var(--toc-bar-rule);
 }
 
 /* Caption links take the hover colour of the site's other links, in place of

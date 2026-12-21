@@ -1,8 +1,9 @@
 ---
 // "On this page": links to a doc's h2 and h3 headings. Rendered as nothing
 // when there are none. DocPage.astro places it twice, as a sticky sidebar at
-// `lg` and up and as a collapsed <details> above the content below that; CSS
-// hides the other copy, so assistive tech only ever sees one.
+// `lg` and up and in a bar that sticks to the top of the screen below that; CSS
+// hides the other copy, so assistive tech only ever sees one. src/scripts/toc.ts
+// sets `aria-current` on the link to the section being read.
 import type { TocItem } from '@/lib/nav';
 
 interface Props {
@@ -14,13 +15,13 @@ const { items } = Astro.props;
 
 {
   items.length > 0 && (
-    <nav aria-label="On this page" class="not-prose text-sm">
+    <nav aria-label="On this page" data-toc class="not-prose text-sm">
       <ul class="space-y-1.5">
         {items.map(({ depth, slug, text }) => (
           <li class={depth === 3 ? 'pl-4' : undefined}>
             <a
               href={`#${slug}`}
-              class="block text-slate-600 hover:text-blue-600 hover:underline dark:text-slate-300 dark:hover:text-blue-400"
+              class="block text-slate-600 hover:text-blue-600 hover:underline aria-[current]:font-semibold aria-[current]:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 dark:aria-[current]:text-blue-400"
             >
               {text}
             </a>

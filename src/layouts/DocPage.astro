@@ -26,21 +26,44 @@ const { wide = hasToc } = Astro.props;
     <article
       class="prose prose-slate md:prose-lg dark:prose-invert prose-code:before:content-none prose-code:after:content-none max-w-none min-w-0"
     >
-      {/* A filled `hero` slot stands in for the heading and description, and holds the <h1>. */}
-      <slot name="hero">
-        <h1 class="mb-2 text-3xl font-bold">{heading}</h1>
-        <p class="mb-6 max-w-3xl text-slate-600 dark:text-slate-300">{description}</p>
-      </slot>
       {
+        /* Below `lg`: a bar that sticks to the top of the screen, with the list in a panel
+           that drops down from it. Styled by `.toc-bar` in global.css. */
         hasToc && (
-          <details class="not-prose mb-8 rounded border border-slate-200 px-4 py-2 lg:hidden dark:border-slate-700">
-            <summary class="cursor-pointer py-1 text-sm font-semibold">On this page</summary>
-            <div class="pt-2 pb-1">
+          <details data-toc-bar class="toc-bar group not-prose lg:hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
+              {/* The section being read, or the page's heading above the first one (toc.ts). */}
+              <span data-toc-current class="min-w-0 truncate font-medium">
+                {heading}
+              </span>
+              <span class="inline-flex shrink-0 items-center gap-1.5 text-slate-600 group-open:text-slate-900 dark:text-slate-300 dark:group-open:text-white">
+                On this page
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  class="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 15l5 5 5-5M7 9l5-5 5 5" />
+                </svg>
+              </span>
+            </summary>
+            <div class="toc-bar-panel">
               <TableOfContents items={toc} />
             </div>
           </details>
         )
       }
+      {/* A filled `hero` slot stands in for the heading and description, and holds the <h1>. */}
+      <slot name="hero">
+        <h1 class="mb-2 text-3xl font-bold">{heading}</h1>
+        <p class="mb-6 max-w-3xl text-slate-600 dark:text-slate-300">{description}</p>
+      </slot>
       <slot />
     </article>
     {
@@ -55,3 +78,5 @@ const { wide = hasToc } = Astro.props;
     }
   </div>
 </Base>
+
+{hasToc && <script>import '../scripts/toc';</script>}

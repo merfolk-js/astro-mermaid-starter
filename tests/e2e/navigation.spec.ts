@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Below Tailwind's `lg` breakpoint (1024px) the site nav folds behind a menu button and
-// "On this page" moves into a <details> above the content.
+// "On this page" moves into a bar that sticks to the top of the screen.
 test.use({ viewport: { width: 390, height: 844 } });
 
 test('the menu button opens and closes the site nav', async ({ page }) => {
@@ -24,14 +24,47 @@ test('the menu button opens and closes the site nav', async ({ page }) => {
 
 test('"On this page" links jump to their headings', async ({ page }) => {
   await page.goto('/docs/getting-started/');
-  await page.locator('summary', { hasText: 'On this page' }).click();
+  const bar = page.locator('details[data-toc-bar]');
+  await bar.locator('summary').click();
 
   const toc = page.getByRole('navigation', { name: 'On this page' });
   const link = toc.getByRole('link').last();
   const hash = await link.getAttribute('href');
   expect(hash).toMatch(/^#./);
+  const text = (await link.textContent()) ?? '';
 
   await link.click();
   await expect(page).toHaveURL(new RegExp(`${hash}$`));
-  await expect(page.locator(`[id="${hash?.slice(1)}"]`)).toBeInViewport();
+  const heading = page.locator(`[id="${hash?.slice(1)}"]`);
+  await expect(heading).toBeInViewport();
+
+  // Following a link closes the panel, and the bar names the section it led to.
+  await expect(toc).toBeHidden();
+  await expect(bar.locator('[data-toc-current]')).toHaveText(text);
+});
+
+test('the "On this page" bar stays in view and does not cover the heading it jumps to', async ({
+  page,
+}) => {
+  await page.goto('/docs/getting-started/');
+  const bar = page.locator('details[data-toc-bar]');
+  await bar.locator('summary').click();
+  const link = page.getByRole('navigation', { name: 'On this page' }).getByRole('link').nth(1);
+  const hash = await link.getAttribute('href');
+  await link.click();
+
+  const heading = page.locator(`[id="${hash?.slice(1)}"]`);
+  await expect(heading).toBeInViewport();
+  await expect(bar).toBeInViewport();
+  const barBox = (await bar.boundingBox())!;
+  const headingBox = (await heading.boundingBox())!;
+  expect(barBox.y).toBe(0);
+  expect(headingBox.y).toBeGreaterThanOrEqual(barBox.y + barBox.height);
+
+  // The bar's background reaches the edges of the screen without widening the page.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
 });

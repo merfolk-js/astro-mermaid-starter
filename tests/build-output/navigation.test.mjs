@@ -64,10 +64,12 @@ describe('"On this page" nav', () => {
     expect(docPages.length).toBeGreaterThanOrEqual(3);
   });
 
-  it.each(tocPages)('%s has it as a sidebar and a collapsible block', (page) => {
+  it.each(tocPages)('%s has it as a sidebar and a bar that drops down', (page) => {
     const html = readBuilt(page);
     expect(navs(html, 'On this page')).toHaveLength(2);
-    expect(html).toMatch(/<details[^>]*>\s*<summary[^>]*>On this page<\/summary>/);
+    expect(html).toMatch(
+      /<details data-toc-bar[^>]*>\s*<summary[^>]*>.*?On this page.*?<\/summary>/s,
+    );
     expect(html).toMatch(/<aside class="hidden lg:block">/);
   });
 

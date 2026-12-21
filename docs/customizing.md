@@ -135,9 +135,11 @@ JavaScript they stay visible as a list.
 Doc pages get an "On this page" nav from the headings `render()` returns. `tocHeadings()` in
 `src/lib/nav.ts` keeps `h2` and `h3`; change it to list other levels. `src/layouts/DocPage.astro`
 shows the list as a sticky sidebar from `lg` up, letting the content use the full page width only
-then, and as a collapsed
-`<details>` above the content below that. A doc with no `h2` or `h3` gets neither, and keeps the
-narrow layout.
+then. Below `lg` the list sits in a bar that sticks to the top of the screen: a `<details>` whose
+panel drops down over the page, styled by `.toc-bar` in `src/styles/global.css`.
+`src/scripts/toc.ts` marks the section being read in both lists, shows its name in the bar, and
+closes the panel on a link, Escape or a click outside; without JavaScript both are plain lists of
+links. A doc with no `h2` or `h3` gets neither, and keeps the narrow layout.
 
 ## Captions
 
