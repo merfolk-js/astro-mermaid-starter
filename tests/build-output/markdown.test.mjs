@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { count, diagramAttributes, readBuilt } from './helpers.mjs';
+import { builtStylesheets, count, diagramAttributes, readBuilt } from './helpers.mjs';
 
 const docsDir = fileURLToPath(new URL('../../src/content/docs/', import.meta.url));
 // A `mermaid` fence inside a longer fence is an example shown as code, not a diagram, so the
@@ -77,23 +77,61 @@ describe('built MDX page', () => {
 
   const snippets = html.match(/<pre class="astro-code[^>]*data-language="mdx".*?<\/pre>/gs) ?? [];
 
+  // A token's light colour, and the block's plain text colour, from Shiki's inline styles.
+  const tokenColour = (snippet, token) =>
+    snippet.match(new RegExp(`<span style="color:(#[0-9A-F]{6})[;"][^>]*> ?${token}<`, 'i'))?.[1];
+  const textColour = (snippet) =>
+    snippet.match(/^<pre [^>]*style="[^"]*;color:(#[0-9a-f]{6})/i)?.[1];
+
   it('shows the fence as code beside its figure, highlighted as Mermaid', () => {
     const fence = snippets.find((snippet) => snippet.includes('```mermaid'));
     expect(fence).toBeDefined();
-    expect(fence).toMatch(/<span style="color:#[0-9A-F]{6}">flowchart<\/span>/);
-    expect(fence).not.toContain('<span style="color:#E1E4E8">flowchart');
+    expect(tokenColour(fence, 'flowchart')).toBeDefined();
+    expect(tokenColour(fence, 'flowchart')?.toLowerCase()).not.toBe(
+      textColour(fence)?.toLowerCase(),
+    );
   });
 
   // Needs the TSX grammar that astro.config.ts loads: without it these are the plain text colour.
   it('highlights the imports, exports and JSX in an mdx code block', () => {
     const component = snippets.find((snippet) => snippet.includes('MermaidDiagram'));
     expect(component).toBeDefined();
+    expect(textColour(component)).toBeDefined();
     for (const keyword of ['import', 'export', 'const']) {
-      const colour = component.match(
-        new RegExp(`<span style="color:(#[0-9A-F]{6})"> ?${keyword}<`),
-      );
-      expect(colour?.[1], keyword).toBeDefined();
-      expect(colour?.[1], keyword).not.toBe('#E1E4E8');
+      const colour = tokenColour(component, keyword);
+      expect(colour, keyword).toBeDefined();
+      expect(colour?.toLowerCase(), keyword).not.toBe(textColour(component)?.toLowerCase());
     }
+  });
+});
+
+// shikiConfig.themes in astro.config.ts: each code block carries the light colours inline and
+// the dark ones as --shiki-dark variables, which src/styles/global.css applies under the dark theme.
+describe('built code blocks', () => {
+  const html = readBuilt('docs/getting-started/index.html');
+  const blocks = html.match(/<pre class="astro-code[^"]*"[^>]*>/g) ?? [];
+
+  it('carry a light and a dark theme', () => {
+    expect(blocks.length).toBeGreaterThan(0);
+    for (const block of blocks) {
+      expect(block).toContain('astro-code-themes github-light github-dark');
+      expect(block).toMatch(/--shiki-dark:#[0-9a-f]{6}/i);
+      expect(block).toMatch(/--shiki-dark-bg:#[0-9a-f]{6}/i);
+    }
+  });
+
+  it('switch to the dark colours under the dark site theme', () => {
+    const css = builtStylesheets(html);
+    expect(css).toMatch(
+      /html\[data-theme=(["'])?dark\1?\] \.astro-code-themes[^{]*\{[^}]*color:\s*var\(--shiki-dark\)\s*!important/,
+    );
+    expect(css).toMatch(/background-color:\s*var\(--shiki-dark-bg\)\s*!important/);
+  });
+
+  it("put light code on the site's slate-100, not the theme's white", () => {
+    const css = builtStylesheets(html);
+    expect(css).toMatch(
+      /html:not\(\[data-theme=(["'])?dark\1?\]\) \.astro-code-themes\s*\{\s*background-color:\s*#f1f5f9\s*!important/,
+    );
   });
 });

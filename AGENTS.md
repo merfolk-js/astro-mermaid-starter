@@ -75,6 +75,10 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
   `MermaidDiagram` component alike. Change their wording or docs links per diagram type with the
   kit's `captions: { types, mermaidLink }` option in `astro.config.ts`.
 - Let Prettier lay out diagram source: run `pnpm format` instead of re-indenting by hand.
+- Code blocks are highlighted by Shiki (`markdown.shikiConfig` in `astro.config.ts`), with a light
+  and a dark theme that `src/styles/global.css` switches between. Keep both when you change one.
+  Don't add Expressive Code to the template: "Code blocks" in `docs/customizing.md` says why, and
+  how a site built from it can switch.
 - Keep `compressHTML: true` in `astro.config.ts`. Astro 7's default joins words in `.astro` prose.
 - astro-mermaid-kit pins Mermaid's layout, look and flowchart sizing, which the palette is tuned
   for. Do not override them through its `mermaidConfig` option without checking every diagram.
