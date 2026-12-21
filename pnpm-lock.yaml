@@ -90,6 +90,9 @@ importers:
       eslint-plugin-astro:
         specifier: ^2.1.1
         version: 2.1.1(@typescript-eslint/parser@8.75.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))
+      eslint-plugin-baseline-js:
+        specifier: ^0.7.8
+        version: 0.7.8(eslint@10.16.0(jiti@2.7.0))
       globals:
         specifier: ^17.13.0
         version: 17.15.0
@@ -120,6 +123,9 @@ importers:
       stylelint-config-recommended:
         specifier: ^19.1.0
         version: 19.1.0(stylelint@18.2.0)
+      stylelint-plugin-use-baseline:
+        specifier: ^1.5.0
+        version: 1.5.0(stylelint@18.2.0)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -2117,9 +2123,27 @@ packages:
       eslint-plugin-jsx-a11y:
         optional: true
 
+  eslint-plugin-baseline-js@0.7.8:
+    resolution: {integrity: sha512-UeFpza+p36tk41/+AF3vGGc9HqjjyVgqJFupqkHuZdphK/vOqAmsL00HK9Ux5wH8nlbGgrF8J6BmoRodPsuG7A==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      eslint: '>=9.29.0 <11'
+
+  eslint-plugin-es-x@9.7.0:
+    resolution: {integrity: sha512-BT0pUw0toxtrHulYycGiUTL++qC11opyPYMuGUR7AgmuQ/N1YN1xLupF8rGxlaGqEqkqeedJuacCxxAcYgGkvg==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      eslint: '>=9.29.0'
+
   eslint-scope@9.1.2:
     resolution: {integrity: sha512-xS90H51cKw0jltxmvmHy2Iai1LIqrfbw57b79w/J7MfvDfkIkFZ+kj6zC3BjtUwh150HsSSdxXZcsuv72miDFQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  eslint-type-tracer@0.5.2:
+    resolution: {integrity: sha512-YiJmgk6OD1suPB4UC3M/PB+oxahf145jQQ5gFXFk9F9Y7puWwnqGYC2BtTB+FoHqdOohImeTt0rNk0lhhECNaQ==}
+    engines: {node: ^18 || >=20}
+    peerDependencies:
+      eslint: '>=8'
 
   eslint-visitor-keys@3.4.3:
     resolution: {integrity: sha512-wpc+LXeiyiisxPlEkUzU6svyS1frIO3Mgxj1fdy7Pm8Ygzguax2N3Fa/D/ag1WqbOprdI+uY6wMUl8/a2G+iag==}
@@ -2437,6 +2461,10 @@ packages:
   is-plain-obj@4.1.0:
     resolution: {integrity: sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==}
     engines: {node: '>=12'}
+
+  is-plain-object@5.1.0:
+    resolution: {integrity: sha512-bUi/yjmtKYcRVUtWRGr0UA6xEFh2I6zWUwMrUXB3s7bmYCaZ8a+0ZsTRkrawh/mzlSD1Y0Ph8bp/U+TvBpWDNw==}
+    engines: {node: '>=0.10.0'}
 
   is-potential-custom-element-name@1.0.1:
     resolution: {integrity: sha512-bCYeRA2rVibKZd+s2625gGnGF/t7DSqDs4dP7CrLA1m7jKWz6pps0LpYLJN8Q64HtmPKJ1hrN3nzPNKFEKOUiQ==}
@@ -3194,6 +3222,11 @@ packages:
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       stylelint: ^18.0.0
+
+  stylelint-plugin-use-baseline@1.5.0:
+    resolution: {integrity: sha512-MhSXAUrAuuaPYX0Vw0P8vyoFimje4inGiryzrU1IIP0a9rp1y72eKwDDlDUMePAZwtamS3KXPZ43THTnJQYy7w==}
+    peerDependencies:
+      stylelint: ^16.0.2 || ^17.0.0 || ^18.0.0
 
   stylelint@18.2.0:
     resolution: {integrity: sha512-QTXlfi4m+jnei3ZgWOk4NqtLdCXEGNaM8MYAu9mCx+f+WrXJXL6qZiM9mA/GU8ZFZLZry/8vxFwPJTBVcy5MfQ==}
@@ -5571,12 +5604,29 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  eslint-plugin-baseline-js@0.7.8(eslint@10.16.0(jiti@2.7.0)):
+    dependencies:
+      eslint: 10.16.0(jiti@2.7.0)
+      eslint-plugin-es-x: 9.7.0(eslint@10.16.0(jiti@2.7.0))
+
+  eslint-plugin-es-x@9.7.0(eslint@10.16.0(jiti@2.7.0)):
+    dependencies:
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0(jiti@2.7.0))
+      '@eslint-community/regexpp': 4.12.4
+      eslint: 10.16.0(jiti@2.7.0)
+      eslint-type-tracer: 0.5.2(eslint@10.16.0(jiti@2.7.0))
+
   eslint-scope@9.1.2:
     dependencies:
       '@types/esrecurse': 4.3.1
       '@types/estree': 1.0.11
       esrecurse: 4.3.0
       estraverse: 5.3.0
+
+  eslint-type-tracer@0.5.2(eslint@10.16.0(jiti@2.7.0)):
+    dependencies:
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0(jiti@2.7.0))
+      eslint: 10.16.0(jiti@2.7.0)
 
   eslint-visitor-keys@3.4.3: {}
 
@@ -5958,6 +6008,8 @@ snapshots:
   is-path-inside@4.0.0: {}
 
   is-plain-obj@4.1.0: {}
+
+  is-plain-object@5.1.0: {}
 
   is-potential-custom-element-name@1.0.1:
     optional: true
@@ -6915,6 +6967,14 @@ snapshots:
 
   stylelint-config-recommended@19.1.0(stylelint@18.2.0):
     dependencies:
+      stylelint: 18.2.0
+
+  stylelint-plugin-use-baseline@1.5.0(stylelint@18.2.0):
+    dependencies:
+      css-tree: 3.2.1
+      is-plain-object: 5.1.0
+      postcss: 8.5.34
+      postcss-value-parser: 4.2.0
       stylelint: 18.2.0
 
   stylelint@18.2.0:

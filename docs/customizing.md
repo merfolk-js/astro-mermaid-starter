@@ -350,3 +350,73 @@ options is in the
 `prettier.config.mjs` sets a 100-column width, single quotes (double quotes in Markdown) and
 `proseWrap: 'preserve'`, so your Markdown line breaks stay as written. `.prettierignore` excludes
 build output, the lockfile and the lint fixture.
+
+## Browser support
+
+The template targets [Baseline](https://web.dev/baseline) **Widely available**: features that
+have worked in all of Chrome, Edge, Firefox and Safari, on desktop and mobile, for at least 30
+months. It is a safe default while you don't yet know who your readers are.
+
+What follows the target:
+
+| Where                                             | What it does                                                                           |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `plugin/use-baseline` in `stylelint.config.mjs`   | Flags CSS features outside the target in `.css` files                                  |
+| `baseline-js/use-baseline` in `eslint.config.mjs` | Flags JavaScript features outside it in `src/`: `.ts` modules and `.astro` `<script>`s |
+| `vite.build.target` in `astro.config.ts`          | `'baseline-widely-available'`: Lightning CSS adds the prefixes and fallbacks it needs  |
+
+`pnpm lint` runs both rules. Some things don't follow the target:
+
+- **Not linted:** `<style>` blocks in `.astro` files (Stylelint reads only `.css` files), HTML
+  elements and attributes, and code that runs in Node at build time, such as `.astro` frontmatter,
+  config files and tests.
+- **Imported modules aren't lowered.** Code written in a `<script>` block is lowered to
+  `vite.build.target`, but the modules it imports are built for `esnext`, so the lint is what keeps
+  the site's own scripts inside the target.
+  Dependencies such as Mermaid ship as their authors built them.
+- Vite's `baseline-widely-available` is a list of browser versions fixed in each Vite release, a
+  little older than today's Widely available, so the CSS gets a few more fallbacks than it needs.
+
+There is no `browserslist` field in `package.json`, because nothing in the template reads one. If
+you add a tool that does, such as Autoprefixer, give it the same target:
+`"browserslist": ["baseline widely available"]`.
+
+### A feature outside the target
+
+In CSS, put it inside `@supports`. The rule accepts a feature inside an `@supports` block that
+tests for it, and browsers without the feature skip the block:
+
+```css
+.toc-bar-panel {
+  overflow-y: auto;
+
+  /* Outside the Baseline target; without it, scrolling past the list's end scrolls the page. */
+  @supports (overscroll-behavior: contain) {
+    overscroll-behavior: contain;
+  }
+}
+```
+
+Where `@supports` can't test the feature, and in TypeScript, where the rule flags a feature even
+behind a check such as `'requestIdleCallback' in window`, give it a fallback and a one-line
+exception that says what happens without it:
+
+```ts
+// eslint-disable-next-line baseline-js/use-baseline -- Limited availability; setTimeout stands in.
+const onIdle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 1));
+```
+
+In CSS, the same with `/* stylelint-disable-next-line plugin/use-baseline -- … */`.
+
+### Changing the target
+
+Set `available` in both `stylelint.config.mjs` and `eslint.config.mjs` to the same value:
+
+- `'newly'` for Newly available: features in the current version of every one of those browsers,
+  without the 30 months' wait.
+- A year, such as `2025`, for features that became Baseline in that year or earlier.
+
+Leaving `vite.build.target` as it is stays safe: the build only adds fallbacks the newer target
+doesn't need. To make the build follow too, give it the oldest version of each browser in Vite's
+form, such as `['chrome141', 'edge141', 'firefox145', 'safari26.2', 'ios26.2']`;
+`npx browserslist "baseline 2025"` lists them.
