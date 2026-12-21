@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The home page hero's outline buttons, "Diagram gallery" and "GitHub", are filled with the
+  page colour, so the dotted backdrop no longer shows through them.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
