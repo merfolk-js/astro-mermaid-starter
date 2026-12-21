@@ -24,12 +24,6 @@ const KNOWN_ISSUES = [
     rule: 'svg-img-alt',
     selector: 'pre.mermaid > svg',
   },
-  {
-    // Some GitHub Light token colours (orange #e36209, red #d73a49) fall below 4.5:1 on the light
-    // code background. Fixing it means choosing another Shiki theme or background, a design call.
-    rule: 'color-contrast',
-    selector: '.astro-code-themes span',
-  },
 ];
 
 /** Opens a page in a colour scheme and waits until its theme, fonts and diagrams are done. */

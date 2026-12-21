@@ -208,8 +208,24 @@ Switch if your site needs those (see [Switching to Expressive Code](#switching-t
 writes the light colours inline and the dark ones as `--shiki-dark` variables, and
 `src/styles/global.css` switches to those under `data-theme="dark"`. In light mode it also replaces
 GitHub Light's white background with the site's slate-100 grey, `#f1f5f9`, so a code block stands out
-from the white page; change or delete that rule to taste. To use other themes, change
-both names to any of [Shiki's themes](https://shiki.style/themes). For one theme in both site
+from the white page; change or delete that rule to taste.
+
+On that grey, four GitHub Light token colours fall below the 4.5:1 contrast that WCAG AA asks of
+text, so `astro.config.ts` passes GitHub Light as a theme object with `colorReplacements`, which
+swap each one for GitHub's own darker shade of the same colour when Shiki highlights:
+
+| Token colour                  | GitHub Light | Replaced by | Contrast on `#f1f5f9` |
+| ----------------------------- | ------------ | ----------- | --------------------- |
+| Red: keywords, tags           | `#d73a49`    | `#cb2431`   | 4.2:1 → 5.0:1         |
+| Orange: variables, attributes | `#e36209`    | `#bc4c00`   | 3.2:1 → 4.6:1         |
+| Green: HTML and JSX tag names | `#22863a`    | `#1a7f37`   | 4.2:1 → 4.6:1         |
+| Grey: comments                | `#6a737d`    | `#59636e`   | 4.4:1 → 5.6:1         |
+
+GitHub Dark is used as it is. The axe check in `tests/e2e/a11y.spec.ts` checks the code blocks on
+the pages it scans in both themes, so a background or theme change that drops one of their colours
+below 4.5:1 fails it. To use other
+themes, change both names to any of [Shiki's themes](https://shiki.style/themes), and replace or
+delete the light theme's `colorReplacements`. For one theme in both site
 themes, replace `themes` with `theme: '<name>'` and delete the code block rules in `global.css`.
 
 The source view under a diagram follows `shikiConfig` like any code block, whether the diagram is a
