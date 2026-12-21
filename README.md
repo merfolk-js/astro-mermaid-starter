@@ -3,7 +3,7 @@
 [![ci](https://github.com/merfolk-js/astro-mermaid-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/merfolk-js/astro-mermaid-starter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Live demo: [astro-starter.merfolkjs.com](https://astro-starter.merfolkjs.com)**, deployed from `main`.
+**Live demo: [merfolk-astro-starter.jasonworden.com](https://merfolk-astro-starter.jasonworden.com)**, deployed from `main`.
 
 An [Astro](https://astro.build/) starter for content sites with lots of [Mermaid](https://mermaid.js.org/)
 diagrams. Authors write a plain `mermaid` fence in Markdown or MDX. The build turns it into a
@@ -131,7 +131,7 @@ Prettier as the default formatter to format diagrams on save.
 
 ## Deploying
 
-The live demo of this template is at <https://astro-starter.merfolkjs.com>, built by
+The live demo of this template is at <https://merfolk-astro-starter.jasonworden.com>, built by
 [Cloudflare Pages' Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/)
 rather than Workers, so the template carries no host config
 ([Choosing a setup](docs/deploying.md#choosing-a-setup) explains the trade-off).
