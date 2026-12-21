@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { count, diagramAttributes, readBuilt } from './helpers.mjs';
 
 const docsDir = fileURLToPath(new URL('../../src/content/docs/', import.meta.url));
-const fencesIn = (file) => count(fs.readFileSync(`${docsDir}${file}`, 'utf8'), /^```mermaid$/gm);
+// A `mermaid` fence inside a longer fence is an example shown as code, not a diagram, so the
+// longer fences are dropped before counting.
+const fencesIn = (file) =>
+  count(
+    fs.readFileSync(`${docsDir}${file}`, 'utf8').replace(/^(````+)[^\n]*\n.*?\n\1$/gms, ''),
+    /^```mermaid$/gm,
+  );
 
 // A plugin that stops working usually still builds, so check its output in real pages.
 describe('built diagram gallery', () => {
@@ -67,5 +73,27 @@ describe('built MDX page', () => {
     expect(fencesIn('mdx-components.mdx')).toBe(1);
     expect(count(html, /<div class="mermaid-figure not-prose">/g)).toBe(2);
     expect(count(html, /<pre class="mermaid" data-diagram="/g)).toBe(2);
+  });
+
+  const snippets = html.match(/<pre class="astro-code[^>]*data-language="mdx".*?<\/pre>/gs) ?? [];
+
+  it('shows the fence as code beside its figure, highlighted as Mermaid', () => {
+    const fence = snippets.find((snippet) => snippet.includes('```mermaid'));
+    expect(fence).toBeDefined();
+    expect(fence).toMatch(/<span style="color:#[0-9A-F]{6}">flowchart<\/span>/);
+    expect(fence).not.toContain('<span style="color:#E1E4E8">flowchart');
+  });
+
+  // Needs the TSX grammar that astro.config.ts loads: without it these are the plain text colour.
+  it('highlights the imports, exports and JSX in an mdx code block', () => {
+    const component = snippets.find((snippet) => snippet.includes('MermaidDiagram'));
+    expect(component).toBeDefined();
+    for (const keyword of ['import', 'export', 'const']) {
+      const colour = component.match(
+        new RegExp(`<span style="color:(#[0-9A-F]{6})"> ?${keyword}<`),
+      );
+      expect(colour?.[1], keyword).toBeDefined();
+      expect(colour?.[1], keyword).not.toBe('#E1E4E8');
+    }
   });
 });

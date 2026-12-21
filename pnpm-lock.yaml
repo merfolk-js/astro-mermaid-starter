@@ -22,7 +22,7 @@ importers:
         version: 5.3.1
       '@merfolk-js/astro-mermaid-kit':
         specifier: ^0.5.0
-        version: 0.5.0(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.1)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)
+        version: 0.5.0(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.2)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -41,6 +41,9 @@ importers:
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.12)
+      shiki:
+        specifier: ^4.6.1
+        version: 4.6.1
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.5
@@ -61,11 +64,11 @@ importers:
         specifier: ^3.1.8
         version: 3.1.8
       '@mermaid-lint/markdownlint':
-        specifier: ^0.84.1
-        version: 0.84.1(markdownlint@0.42.2)
+        specifier: ^0.84.2
+        version: 0.84.2(markdownlint@0.42.2)
       '@mermaid-lint/prettier-plugin':
-        specifier: ^0.84.1
-        version: 0.84.1(prettier@3.10.2)
+        specifier: ^0.84.2
+        version: 0.84.2(prettier@3.10.2)
       '@playwright/test':
         specifier: ^1.66.0
         version: 1.66.0
@@ -1013,18 +1016,18 @@ packages:
     peerDependencies:
       '@mermaid-js/core': 13.0.0
 
-  '@mermaid-lint/core@0.84.1':
-    resolution: {integrity: sha512-yGpz1ATPti/CZXEabf1I59dyYaW3ZGwBcwrWRDNCgi6BlpmBCc29BRkX0WPRlSYQzpSLRQUWTR4WXBHw5JuQvA==}
+  '@mermaid-lint/core@0.84.2':
+    resolution: {integrity: sha512-1iwkpNwEuK48Nu5PpxvuBKpZnH0LMFSfg0Wp5br+V0uEPoX3FE0F5AFQjc8IeiOI/CFqOTBzd3sdvq68POlLsw==}
     engines: {node: '>=22.12.0'}
 
-  '@mermaid-lint/markdownlint@0.84.1':
-    resolution: {integrity: sha512-QI1Y0pcRd0uI+44GEaaeMFImqoD7QEHdlNu848mURbPlWxxUr1+KSw1UL45HomWi+yVCb8FQPC6gSqZGGUpGYg==}
+  '@mermaid-lint/markdownlint@0.84.2':
+    resolution: {integrity: sha512-RELEFH5eUTzLMS6xya1Zb+pds7bmDHf7SZ0tuaxV820hVtSsqVKoEFzUNv1d6qf88uNhbYdStq1JtsXOg6/5HA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       markdownlint: '>=0.37.0'
 
-  '@mermaid-lint/prettier-plugin@0.84.1':
-    resolution: {integrity: sha512-sl20P+S7WEXfRqMki7CAXsw0AIfVBuySSItSucy/b/SyIPASmFneuVnE8J9cVB2O+QFZlAKTD2ngQMdt1Gt0Gg==}
+  '@mermaid-lint/prettier-plugin@0.84.2':
+    resolution: {integrity: sha512-bH68DagkMFKGQXWAaZEa69bU3J0t7lFCWuNIH9Gztg9dXfu2DfDupPd2RshUSt744PrbMjc4PNXQO9WvaGuhzA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       prettier: ^3.0.0
@@ -4308,7 +4311,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@merfolk-js/astro-mermaid-kit@0.5.0(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.1)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)':
+  '@merfolk-js/astro-mermaid-kit@0.5.0(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.2)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)':
     dependencies:
       '@merfolk-js/mermaid-lightbox': 0.9.0(mermaid@13.0.0)
       '@mermaid-js/layout-elk': 13.0.0(@mermaid-js/core@13.0.0)
@@ -4323,7 +4326,7 @@ snapshots:
       mermaid: 13.0.0
       shiki: 4.6.1
     optionalDependencies:
-      '@mermaid-lint/core': 0.84.1
+      '@mermaid-lint/core': 0.84.2
       '@playwright/test': 1.66.0
       playwright: 1.66.0
       satteri: 0.11.7
@@ -4523,20 +4526,20 @@ snapshots:
     dependencies:
       '@mermaid-js/core': 13.0.0
 
-  '@mermaid-lint/core@0.84.1':
+  '@mermaid-lint/core@0.84.2':
     dependencies:
       lilconfig: 3.1.5
       mermaid: 13.0.0
       micromatch: 4.0.8
 
-  '@mermaid-lint/markdownlint@0.84.1(markdownlint@0.42.2)':
+  '@mermaid-lint/markdownlint@0.84.2(markdownlint@0.42.2)':
     dependencies:
-      '@mermaid-lint/core': 0.84.1
+      '@mermaid-lint/core': 0.84.2
       markdownlint: 0.42.2
 
-  '@mermaid-lint/prettier-plugin@0.84.1(prettier@3.10.2)':
+  '@mermaid-lint/prettier-plugin@0.84.2(prettier@3.10.2)':
     dependencies:
-      '@mermaid-lint/core': 0.84.1
+      '@mermaid-lint/core': 0.84.2
       prettier: 3.10.2
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
