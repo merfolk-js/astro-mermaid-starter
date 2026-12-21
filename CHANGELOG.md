@@ -163,6 +163,9 @@ All notable changes to this project are documented here. The format follows
   GitHub's darker shades of the same colours, through the theme's `colorReplacements` in
   `astro.config.ts`. The dark theme is unchanged, and the axe browser test no longer skips the
   contrast check on code. "Light and dark code" in `docs/customizing.md` lists the colours.
+- The wavy line under a word of the home page heading has no breaks along it and no flattened
+  crests. It was a short wave repeated across the word, with a small gap at each join; it is now
+  one long wave.
 - Text on the home page meets the 4.5:1 contrast minimum in the light theme: the unselected tabs
   of the "Try it" demo, and the struck-out code in two "Why use it" cards.
 - The source view under a `<MermaidDiagram>` component follows the site theme like other code
