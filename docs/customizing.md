@@ -370,8 +370,9 @@ What follows the target:
 - **Not linted:** `<style>` blocks in `.astro` files (Stylelint reads only `.css` files), HTML
   elements and attributes, and code that runs in Node at build time, such as `.astro` frontmatter,
   config files and tests.
-- **JavaScript isn't lowered.** Astro builds client scripts for `esnext` whatever
-  `vite.build.target` says, so the lint is what keeps the site's own scripts inside the target.
+- **Imported modules aren't lowered.** Code written in a `<script>` block is lowered to
+  `vite.build.target`, but the modules it imports are built for `esnext`, so the lint is what keeps
+  the site's own scripts inside the target.
   Dependencies such as Mermaid ship as their authors built them.
 - Vite's `baseline-widely-available` is a list of browser versions fixed in each Vite release, a
   little older than today's Widely available, so the CSS gets a few more fallbacks than it needs.

@@ -71,8 +71,8 @@ export default defineConfig({
   },
   vite: {
     build: {
-      // The browser support target, Baseline Widely available. Astro builds for `esnext`, so without
-      // this the CSS skips the prefixes and fallbacks that older Safari needs. See "Browser
+      // The browser support target, Baseline Widely available. Without it, part of the CSS is built
+      // for `esnext` and skips the prefixes and fallbacks that older Safari needs. See "Browser
       // support" in docs/customizing.md.
       target: 'baseline-widely-available',
     },
