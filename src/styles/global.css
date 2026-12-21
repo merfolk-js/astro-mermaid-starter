@@ -136,9 +136,10 @@ html[data-theme='dark'] .astro-code-themes span {
   background-color: var(--shiki-dark-bg) !important;
 }
 /* Light code: GitHub Light's colours on slate-100, the site's own grey, in place
-   of its white, so a block stands out from the white page. Its orange and red
-   tokens fall below 4.5:1 on it (tests/e2e/a11y.spec.ts lists them as a known
-   issue). Change the colour here; the dark theme keeps its own background. */
+   of its white, so a block stands out from the white page. The token colours
+   that fall below 4.5:1 on it are darkened in astro.config.ts (githubLightAA);
+   if you change this colour, check them again. The dark theme keeps its own
+   background. */
 html:not([data-theme='dark']) .astro-code-themes {
   background-color: #f1f5f9 !important;
 }
