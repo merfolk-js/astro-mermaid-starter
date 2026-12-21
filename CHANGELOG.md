@@ -64,6 +64,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The home page hero keeps its drawing on phones and tablets, centred below the buttons, where it
+  was hidden below 1024px wide. Wide screens are unchanged.
 - Code blocks follow the site theme: light code on the light theme and dark code on the dark one
   (`github-light` and `github-dark`), where they were dark on both. Light code sits on a slate-100
   background, so it stands out from the white page. A "Code blocks" section in

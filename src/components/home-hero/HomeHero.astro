@@ -110,13 +110,14 @@ const outline = `${button} border border-slate-300 hover:border-blue-600 hover:t
   .home-hero {
     position: relative;
     display: grid;
-    gap: 2.5rem;
+    gap: 1.5rem;
     align-items: center;
     padding-block: 2rem 3.5rem;
   }
   @media (width >= 64rem) {
     .home-hero {
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 2.5rem;
       padding-block: 3rem 4rem;
     }
   }
@@ -269,10 +270,11 @@ const outline = `${button} border border-slate-300 hover:border-blue-600 hover:t
     }
   }
 
+  /* On narrow screens the drawing sits below the buttons, centred and a
+     little smaller, so the heading and the first button stay at the top of
+     the screen. */
   .art {
-    display: none;
-    width: 100%;
-    max-width: 26rem;
+    width: min(78%, 21rem);
     margin-inline: auto;
     fill: none;
     stroke-width: 9;
@@ -281,7 +283,8 @@ const outline = `${button} border border-slate-300 hover:border-blue-600 hover:t
   }
   @media (width >= 64rem) {
     .art {
-      display: block;
+      width: 100%;
+      max-width: 26rem;
     }
   }
   .home-hero {

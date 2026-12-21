@@ -51,7 +51,7 @@ its test, and write the nodes as `id["label"]` again.
 ## Home page hero
 
 The top of the home page (the large heading with the wavy underline, the buttons and the drawing
-beside them) is a hero for this template's demo site. It lives in `src/components/home-hero/` and
+beside them, or below them on a narrow screen) is a hero for this template's demo site. It lives in `src/components/home-hero/` and
 fills the `hero` slot of `DocPage`, which stands in for the plain heading and description. To
 remove it, delete that folder and the two `HomeHero` lines in `src/pages/index.astro`; the home page
 then opens with the `heading` and `description` it passes to `DocPage`, like every other page. To
