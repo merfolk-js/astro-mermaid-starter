@@ -128,10 +128,10 @@ describe('built code blocks', () => {
     expect(css).toMatch(/background-color:\s*var\(--shiki-dark-bg\)\s*!important/);
   });
 
-  it("put light code on a warm background, not the theme's white", () => {
+  it("put light code on the site's slate-100, not the theme's white", () => {
     const css = builtStylesheets(html);
     expect(css).toMatch(
-      /html:not\(\[data-theme=(["'])?dark\1?\]\) \.astro-code-themes\s*\{\s*background-color:\s*#f3ecdf\s*!important/,
+      /html:not\(\[data-theme=(["'])?dark\1?\]\) \.astro-code-themes\s*\{\s*background-color:\s*#f1f5f9\s*!important/,
     );
   });
 });

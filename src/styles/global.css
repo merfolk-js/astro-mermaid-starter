@@ -81,15 +81,15 @@ html[data-theme='dark'] .astro-code-themes span {
   color: var(--shiki-dark) !important;
   background-color: var(--shiki-dark-bg) !important;
 }
-/* Light code: GitHub Light's colours on a warm sand background in place of its
-   white, so a block stands out from the white page. Its weakest token colour
-   keeps a 3.9:1 contrast on it (4.6:1 on white). Change the colour here; the dark
-   theme keeps its own background. */
+/* Light code: GitHub Light's colours on slate-100, the site's own grey, in place
+   of its white, so a block stands out from the white page. Its weakest token
+   colour keeps a 4.2:1 contrast on it (4.6:1 on white). Change the colour here;
+   the dark theme keeps its own background. */
 html:not([data-theme='dark']) .astro-code-themes {
-  background-color: #f3ecdf !important;
+  background-color: #f1f5f9 !important;
 }
 .prose pre.astro-code-themes {
-  border: 1px solid #e6dcc8;
+  border: 1px solid #e2e8f0;
 }
 html[data-theme='dark'] .prose pre.astro-code-themes {
   border-color: transparent;

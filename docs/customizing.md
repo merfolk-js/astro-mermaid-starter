@@ -205,7 +205,7 @@ Switch if your site needs those (see [Switching to Expressive Code](#switching-t
 `shikiConfig.themes` names one theme for each site theme: `github-light` and `github-dark`. Shiki
 writes the light colours inline and the dark ones as `--shiki-dark` variables, and
 `src/styles/global.css` switches to those under `data-theme="dark"`. In light mode it also replaces
-GitHub Light's white background with a warm sand colour, `#f3ecdf`, so a code block stands out
+GitHub Light's white background with the site's slate-100 grey, `#f1f5f9`, so a code block stands out
 from the white page; change or delete that rule to taste. To use other themes, change
 both names to any of [Shiki's themes](https://shiki.style/themes). For one theme in both site
 themes, replace `themes` with `theme: '<name>'` and delete the code block rules in `global.css`.
@@ -213,7 +213,7 @@ themes, replace `themes` with `theme: '<name>'` and delete the code block rules 
 The source view under a fence follows `shikiConfig` like any code block. The one under a diagram
 drawn with the `<MermaidDiagram>` component uses `github-dark` in both themes up to
 astro-mermaid-kit 0.5.0; a later release gives it the site's code themes too. It also keeps
-`github-dark`'s background, as the warm light background only applies to two-theme blocks.
+`github-dark`'s background, as the grey light background only applies to two-theme blocks.
 
 ### Languages
 
