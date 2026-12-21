@@ -17,4 +17,7 @@ exclude = [
   # Temporary mirror of the astro-mermaid-kit docs; its DNS record isn't live yet. Remove this once
   # the host resolves.
   '^https://merfolk-astro\.jasonworden\.com',
+  # CHANGELOG.md links to a version's tag in the pull request that releases it, before the release
+  # workflow creates the tag.
+  '^https://github\.com/merfolk-js/astro-mermaid-starter/(compare|releases/tag)/',
 ]

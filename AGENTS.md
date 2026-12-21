@@ -100,7 +100,8 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
   (it is why Prettier ignores `package.json`).
 - knip fails on unused files, dependencies and exports: delete them, or un-export a value used only
   in its own module.
-- Update `CHANGELOG.md` under Unreleased for user-visible changes. Never add email addresses or
+- Update `CHANGELOG.md` under Unreleased for user-visible changes. Releasing is in
+  `CONTRIBUTING.md`. Never add email addresses or
   secrets to the repository.
 - Dependency versions track the maintainer's site; bump them through Dependabot PRs rather than by
   hand unless asked.

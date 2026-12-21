@@ -1,0 +1,53 @@
+name: release
+
+# Creates the tag and GitHub Release for a new version. To release, bump `version` in package.json
+# and rename CHANGELOG.md's Unreleased section to that version in the same pull request. After the
+# merge this tags the merge commit `v<version>` and uses that CHANGELOG section as the notes. Does
+# nothing when the tag already exists, and nothing in copies of the template.
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  # Rerun by hand if a release failed (for example, a missing CHANGELOG section).
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'merfolk-js/astro-mermaid-starter' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag and the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(jq -r .version package.json)"
+          tag="v${version}"
+          if gh release view "${tag}" >/dev/null 2>&1; then
+            echo "${tag} is already released; nothing to do."
+            exit 0
+          fi
+          # The CHANGELOG section for this version: from its heading to the next `## ` heading or the
+          # link references at the end. sed drops leading blank lines; $(...) drops trailing ones.
+          notes="$(awk -v heading="## [${version}]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && (/^## / || /^\[[^]]+\]: /) { exit }
+            found { print }
+          ' CHANGELOG.md | sed '/./,$!d')"
+          if [[ -z "${notes}" ]]; then
+            echo "::error::CHANGELOG.md has no section for ${version}. Rename Unreleased to [${version}] - <date>, then run this workflow again."
+            exit 1
+          fi
+          gh release create "${tag}" --target "${GITHUB_SHA}" --title "${tag}" --notes "${notes}"

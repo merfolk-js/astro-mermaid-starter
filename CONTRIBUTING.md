@@ -59,6 +59,13 @@ Commit messages and pull request titles should say what changed in the imperativ
 [Conventional Commits](https://www.conventionalcommits.org/) prefix (`feat:`, `fix:`, `docs:`,
 `chore:`) is used in this repository's history.
 
+## Releasing
+
+In one pull request, bump `version` in `package.json` and rename the Unreleased section of
+[CHANGELOG.md](CHANGELOG.md) to `[<version>] - <date>`, with a new empty Unreleased above it and
+updated links at the bottom. Once it merges, the `release` workflow tags the merge commit
+`v<version>` and creates a GitHub Release with that section as its notes.
+
 ## Reporting problems
 
 - Bugs and feature ideas: use the issue templates.
