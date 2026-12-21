@@ -43,9 +43,16 @@ export default defineConfig({
     processor: satteri({
       hastPlugins: [satteriExternalLinksPlugin()],
     }),
-    // The MDX grammar highlights imports, exports and JSX with the TSX grammar, which Shiki
-    // doesn't load with it. Without this, an `mdx` code block is almost uncoloured.
-    shikiConfig: { langs: tsxGrammar },
+    // Code blocks are highlighted by Shiki at build time; docs/customizing.md ("Code blocks")
+    // says why, and how to switch to Expressive Code.
+    shikiConfig: {
+      // One theme per site theme. Shiki writes the light colours inline and the dark ones as
+      // --shiki-dark variables, which src/styles/global.css switches to under data-theme="dark".
+      themes: { light: 'github-light', dark: 'github-dark' },
+      // The MDX grammar highlights imports, exports and JSX with the TSX grammar, which Shiki
+      // doesn't load with it. Without this, an `mdx` code block is almost uncoloured.
+      langs: tsxGrammar,
+    },
   },
   vite: {
     plugins: [tailwind()],

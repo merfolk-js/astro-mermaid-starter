@@ -178,6 +178,95 @@ To remove captions, pass `captions: false` and update the tests that look for `.
 carry `not-prose` (the `figureClass` option) so the Tailwind Typography styles on Markdown pages
 leave them alone; keep it.
 
+## Code blocks
+
+Code blocks are highlighted by [Shiki](https://shiki.style/), the highlighter built into Astro,
+through `markdown.shikiConfig` in `astro.config.ts`. It runs at build time: a code block reaches
+the browser as coloured HTML, with no highlighting script and no extra CSS file.
+
+### Why Shiki, not Expressive Code
+
+[Expressive Code](https://expressive-code.com/) is the other common choice for Astro code blocks.
+[Starlight](https://starlight.astro.build/) uses it by default, and so do the
+[Starlight Mermaid starter](https://github.com/merfolk-js/starlight-mermaid-starter) and the
+[astro-mermaid-kit docs](https://astro.merfolkjs.com). This starter stays on Shiki because:
+
+- **It is Astro's default.** Astro's docs describe it, and the template shows the kit on a plain
+  Astro site. The Starlight starter shows it with Expressive Code.
+- **It ships nothing to the browser.** Trying Expressive Code on this starter added two files to
+  every page, about 5 KB gzipped (a stylesheet and a small script for the copy button).
+- **The pages don't need what it adds:** frames with titles, a copy button, line markers and
+  collapsible sections.
+
+Switch if your site needs those (see [Switching to Expressive Code](#switching-to-expressive-code)).
+
+### Light and dark code
+
+`shikiConfig.themes` names one theme for each site theme: `github-light` and `github-dark`. Shiki
+writes the light colours inline and the dark ones as `--shiki-dark` variables, and
+`src/styles/global.css` switches to those under `data-theme="dark"`. To use other themes, change
+both names to any of [Shiki's themes](https://shiki.style/themes). For one theme in both site
+themes, replace `themes` with `theme: '<name>'` and delete the code block rules in `global.css`.
+
+The source view under a diagram drawn with the `<MermaidDiagram>` component always uses
+`github-dark`: astro-mermaid-kit renders it with that theme. The source view under a fence follows
+`shikiConfig` like any code block.
+
+### Languages
+
+A code block in any language [Shiki bundles](https://shiki.style/languages) is highlighted with no
+setup: Astro loads the grammar the first time it meets a block in that language. A language inside
+another one is different. Shiki does not load the grammars that a grammar embeds, so their part of
+the block stays one colour. The MDX grammar, for one, highlights imports, exports and JSX with the
+TSX grammar, which `astro.config.ts` loads through `shikiConfig.langs`. A fence shown inside a
+`markdown` or `mdx` code block is another: a `ts` fence in a Markdown example stays one colour
+until the TypeScript grammar is loaded. Add each grammar you need to the list:
+
+```ts
+import tsxGrammar from 'shiki/langs/tsx.mjs';
+import typescriptGrammar from 'shiki/langs/typescript.mjs';
+
+// in defineConfig:
+markdown: {
+  shikiConfig: {
+    themes: { light: 'github-light', dark: 'github-dark' },
+    langs: [...tsxGrammar, ...typescriptGrammar],
+  },
+},
+```
+
+A `mermaid` fence shown inside a Markdown or MDX code block is already covered: astro-mermaid-kit
+adds a grammar for it.
+
+### Switching to Expressive Code
+
+1. Install it: `pnpm add astro-expressive-code`.
+2. Create `ec.config.mjs` in the project root. The options must be in this file, not inline in
+   `astro.config.ts`: the kit renders each diagram's source view with Expressive Code's `<Code>`
+   component, which reads them from here.
+
+   ```js
+   import { defineEcConfig } from "astro-expressive-code";
+   import { mermaidGrammar, mermaidInMarkdown } from "@merfolk-js/astro-mermaid-kit/grammar";
+
+   export default defineEcConfig({
+     themes: ["github-dark", "github-light"],
+     // Follow the site's theme toggle (data-theme on <html>), not the system setting.
+     themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
+     useDarkModeMediaQuery: false,
+     shiki: { langs: [mermaidGrammar, mermaidInMarkdown] },
+   });
+   ```
+
+3. In `astro.config.ts`, import it with `import expressiveCode from 'astro-expressive-code'`, add
+   `expressiveCode()` to `integrations` before `mdx()`, and delete `markdown.shikiConfig` and its
+   `shiki/langs/tsx.mjs` import. Expressive Code loads embedded grammars itself.
+4. Delete the code block rules from `src/styles/global.css`.
+5. Update the tests in `tests/build-output/` that match Shiki's `astro-code` markup.
+
+astro-mermaid-kit notices Expressive Code and renders every source view with it, the
+`<MermaidDiagram>` component's included, so all of them follow the site theme.
+
 ## Removing the lightbox
 
 The Enlarge button, the source button and the zoomable view come from `@merfolk-js/mermaid-lightbox`, through

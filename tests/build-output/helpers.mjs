@@ -17,6 +17,13 @@ export function builtPages() {
     .sort();
 }
 
+/** The text of every stylesheet a built page links to, joined. */
+export function builtStylesheets(html) {
+  return [...html.matchAll(/<link rel="stylesheet" href="\/([^"]+\.css)"/g)]
+    .map(([, file]) => readBuilt(file))
+    .join('\n');
+}
+
 /** Counts matches of a global regular expression in `text`. */
 export function count(text, pattern) {
   return (text.match(pattern) ?? []).length;

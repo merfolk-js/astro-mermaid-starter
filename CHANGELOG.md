@@ -59,6 +59,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Code blocks follow the site theme: light code on the light theme and dark code on the dark one
+  (`github-light` and `github-dark`), where they were dark on both. A "Code blocks" section in
+  `docs/customizing.md` explains why the starter highlights with Shiki rather than Expressive
+  Code, how to add grammars, and how to switch.
 - The MDX components page shows the `mermaid` fence as code above the figure it becomes.
 - `@mermaid-lint/prettier-plugin` and `@mermaid-lint/markdownlint` are at 0.84.2 or later. From
   that version Prettier leaves an `mmd` fence alone, so Mermaid source shown as an unformatted
