@@ -41,7 +41,9 @@ things to it:
   Shiki's own Mermaid grammar has no rule for some diagram types, such as `timeline` and `kanban`,
   and leaves their source one color. The kit registers its own grammar, Shiki's plus a rule for
   `timeline` and a looser one for any type without a rule of its own, in
-  `markdown.shikiConfig.langs`.
+  `markdown.shikiConfig.langs`. `astro.config.ts` adds Shiki's TSX grammar to the same list: the
+  MDX grammar highlights imports, exports and JSX with it, and Shiki does not load it with MDX, so
+  an `mdx` code block would otherwise be almost one color.
 
   `figureClass: 'not-prose'` puts `not-prose` on the figure and caption, so the Tailwind Typography
   `prose` styles on Markdown pages (`src/layouts/DocPage.astro`) leave them alone.

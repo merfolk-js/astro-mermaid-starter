@@ -3,6 +3,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import tsxGrammar from 'shiki/langs/tsx.mjs';
 import mermaidKit from '@merfolk-js/astro-mermaid-kit';
 import { definePalette } from '@merfolk-js/astro-mermaid-kit/palettes';
 import { ICON_PACKS } from './src/lib/mermaid-icons';
@@ -42,6 +43,9 @@ export default defineConfig({
     processor: satteri({
       hastPlugins: [satteriExternalLinksPlugin()],
     }),
+    // The MDX grammar highlights imports, exports and JSX with the TSX grammar, which Shiki
+    // doesn't load with it. Without this, an `mdx` code block is almost uncoloured.
+    shikiConfig: { langs: tsxGrammar },
   },
   vite: {
     plugins: [tailwind()],

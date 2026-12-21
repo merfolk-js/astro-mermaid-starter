@@ -28,7 +28,16 @@ is checked by the lint step. Reach for MDX when a page needs something Markdown 
 ## Mermaid fences work the same
 
 An MDX page accepts the same fenced code blocks as Markdown, so you can rename a `.md` file to
-`.mdx` and its diagrams keep working:
+`.mdx` and its diagrams keep working. This fence:
+
+````mdx
+```mermaid
+flowchart LR
+    Fence --> Figure
+```
+````
+
+becomes this figure:
 
 ```mermaid
 flowchart LR
