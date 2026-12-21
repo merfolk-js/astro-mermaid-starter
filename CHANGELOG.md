@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Added
 
 - The browser tests run axe (`@axe-core/playwright`) on the home, About, a docs and the 404 page,
@@ -220,5 +222,6 @@ All notable changes to this project are documented here. The format follows
 - README, architecture and customization guides, contributor and agent docs, security policy,
   issue and pull request templates.
 
-[Unreleased]: https://github.com/merfolk-js/astro-mermaid-starter/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/merfolk-js/astro-mermaid-starter/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/merfolk-js/astro-mermaid-starter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/merfolk-js/astro-mermaid-starter/releases/tag/v0.1.0
