@@ -105,13 +105,15 @@ Mermaid fails to render it and the source stays visible. The checks run earlier:
 | `pnpm format:check`      | Prettier with `@mermaid-lint/prettier-plugin`         | Diagram source that is not laid out in mermaid-lint's format.                              |
 | `pnpm test`              | Vitest and happy-dom                                  | The external-links plugin, the theme toggle, the menu and other site helpers.              |
 | `pnpm test:build-output` | Vitest against `dist/`                                | Figure markup, runtime scripts, external links, and preserved diagram source.              |
-| `pnpm test:e2e`          | Playwright, Chromium, against `astro preview`         | Diagrams that fail to render, console errors, the theme switch, Enlarge, the menu and TOC. |
+| `pnpm test:e2e`          | Playwright, Chromium, against `astro preview`         | Render failures, console errors, the theme switch, Enlarge, the menu, TOC and axe reports. |
 
 `tests/lint/markdownlint.test.mjs` proves the gate works: it lints a deliberately broken diagram in
 `tests/lint/fixtures/` and expects a `mermaid-syntax` failure. The kit has its own unit tests, and the
 build-output tests read HTML before any script runs, so `tests/e2e/` checks the client side in a
 real browser: every diagram on every docs page becomes an SVG, the toggle re-renders it in the dark
-palette, and Enlarge and the narrow-screen menu work. It is a Chromium-only smoke test; the
+palette, and Enlarge and the narrow-screen menu work. `a11y.spec.ts` runs axe on the home, About,
+a docs and the 404 page in both themes; a known issue from a dependency is skipped for that rule
+and element only, with a comment naming where to fix it. It is a Chromium-only smoke test; the
 lightbox is tested across browsers in mermaid-lightbox.
 
 `pnpm verify` runs all of these, and CI runs them as parallel jobs (hygiene, site, tests and e2e, plus compat on older Node)

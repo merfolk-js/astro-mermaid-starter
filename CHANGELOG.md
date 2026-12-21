@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The browser tests run axe (`@axe-core/playwright`) on the home, About, a docs and the 404 page,
+  in the light and the dark theme, and fail on any accessibility violation.
 - Below the `lg` breakpoint, "On this page" is a bar that sticks to the top of the screen, in
   place of the collapsed block above the text. It names the section being read, and its button
   drops the list down over the page. The sidebar marks the current section too.
@@ -156,6 +158,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Text on the home page meets the 4.5:1 contrast minimum in the light theme: the unselected tabs
+  of the "Try it" demo, and the struck-out code in two "Why use it" cards.
 - The source view under a `<MermaidDiagram>` component follows the site theme like other code
   blocks: astro-mermaid-kit 0.5.1 gives it the site's code themes, where 0.5.0 always used
   `github-dark`.
