@@ -191,7 +191,7 @@ the browser as coloured HTML, with no highlighting script and no extra CSS file.
 [Expressive Code](https://expressive-code.com/) is the other common choice for Astro code blocks.
 [Starlight](https://starlight.astro.build/) uses it by default, and so do the
 [Starlight Mermaid starter](https://github.com/merfolk-js/starlight-mermaid-starter) and the
-[astro-mermaid-kit docs](https://astro.merfolkjs.com). This starter stays on Shiki because:
+[astro-mermaid-kit docs](https://merfolk-astro.jasonworden.com). This starter stays on Shiki because:
 
 - **It is Astro's default.** Astro's docs describe it, and the template shows the kit on a plain
   Astro site. The Starlight starter shows it with Expressive Code.

@@ -96,8 +96,8 @@ describe('footer', () => {
       /Built with <a [^>]*>Astro<\/a>,\s+<a [^>]*>Mermaid<\/a>,\s+<a [^>]*>mermaid-lint<\/a>,\s+<a [^>]*>astro-mermaid-kit<\/a> and\s+<a [^>]*>mermaid-lightbox<\/a>\./,
     );
     expect(footer).toContain('href="https://mermaidlint.com"');
-    expect(footer).toContain('href="https://astro.merfolkjs.com"');
-    expect(footer).toContain('href="https://mermaid-lightbox.merfolkjs.com"');
+    expect(footer).toContain('href="https://merfolk-astro.jasonworden.com"');
+    expect(footer).toContain('href="https://merfolk-mermaid-lightbox.jasonworden.com"');
   });
 
   it('marks About as the current page only on the About page', () => {

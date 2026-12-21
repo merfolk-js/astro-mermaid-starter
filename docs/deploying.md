@@ -35,7 +35,7 @@ the template's `ci` workflow from reaching `main`: whatever reaches `main` gets 
 
 Cloudflare Pages, Cloudflare's older product, can also build from Git and needs no file in the
 repository, which suits a repository that must stay free of host config, such as a template: this
-template's own demo at <https://astro-starter.merfolkjs.com> uses it. For your own site, prefer Workers.
+template's own demo at <https://merfolk-astro-starter.jasonworden.com> uses it. For your own site, prefer Workers.
 
 For the reasoning behind these choices and the problems you may hit along the way, see
 [Deploying an Astro Site to Cloudflare: Which Setup, and Why](https://jasonworden.com/blog/deploying-astro-to-cloudflare/).
