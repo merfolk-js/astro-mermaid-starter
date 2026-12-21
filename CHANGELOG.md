@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Below the `lg` breakpoint, "On this page" is a bar that sticks to the top of the screen, in
+  place of the collapsed block above the text. It names the section being read, and its button
+  drops the list down over the page. The sidebar marks the current section too.
 - Hovering the header wordmark, or tabbing to it, tips each initial's little diagram a few degrees
   with a springy ease, odd words one way and even words the other. Reduced motion turns it off.
 - A "Try it" demo on the home page, in place of the one-line "How it works" diagram: a detailed
