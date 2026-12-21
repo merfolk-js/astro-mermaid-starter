@@ -153,6 +153,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The source view under a `<MermaidDiagram>` component follows the site theme like other code
+  blocks: astro-mermaid-kit 0.5.1 gives it the site's code themes, where 0.5.0 always used
+  `github-dark`.
 - The `mdx` code block on the MDX components page was almost uncoloured: Shiki's MDX grammar
   highlights imports, exports and JSX with the TSX grammar, which was not loaded.
   `astro.config.ts` now loads it, from a new `shiki` dependency.

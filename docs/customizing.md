@@ -210,10 +210,8 @@ from the white page; change or delete that rule to taste. To use other themes, c
 both names to any of [Shiki's themes](https://shiki.style/themes). For one theme in both site
 themes, replace `themes` with `theme: '<name>'` and delete the code block rules in `global.css`.
 
-The source view under a fence follows `shikiConfig` like any code block. The one under a diagram
-drawn with the `<MermaidDiagram>` component uses `github-dark` in both themes up to
-astro-mermaid-kit 0.5.0; a later release gives it the site's code themes too. It also keeps
-`github-dark`'s background, as the grey light background only applies to two-theme blocks.
+The source view under a diagram follows `shikiConfig` like any code block, whether the diagram is a
+fence or the `<MermaidDiagram>` component (from astro-mermaid-kit 0.5.1).
 
 ### Languages
 

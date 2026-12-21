@@ -74,8 +74,8 @@ html[data-theme='dark'] .mermaid-caption a:hover {
 /* Code blocks: Shiki writes the light theme's colours inline and the dark theme's
    as --shiki-dark variables (markdown.shikiConfig.themes in astro.config.ts). Under
    the dark site theme, use those. The `!important` beats Shiki's inline style.
-   Scoped to .astro-code-themes: a block with one theme, such as the source view
-   of a <MermaidDiagram>, has no --shiki-dark and keeps its own colours. */
+   Scoped to .astro-code-themes: a block with one theme has no --shiki-dark and
+   keeps its own colours. */
 html[data-theme='dark'] .astro-code-themes,
 html[data-theme='dark'] .astro-code-themes span {
   color: var(--shiki-dark) !important;
