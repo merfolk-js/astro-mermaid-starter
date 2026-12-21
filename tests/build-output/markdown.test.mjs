@@ -120,6 +120,18 @@ describe('built code blocks', () => {
     }
   });
 
+  it('carry both themes in a <MermaidDiagram> source view too', () => {
+    // astro-mermaid-kit 0.5.1 gives the component's source view the site's code themes.
+    const page = readBuilt('docs/mdx-components/index.html');
+    const sources =
+      page.match(/<div class="mermaid-source"[^>]*>\s*<pre class="astro-code[^"]*"[^>]*>/g) ?? [];
+    expect(sources.length).toBeGreaterThan(0);
+    for (const source of sources) {
+      expect(source).toContain('astro-code-themes github-light github-dark');
+      expect(source).toMatch(/--shiki-dark:#[0-9a-f]{6}/i);
+    }
+  });
+
   it('switch to the dark colours under the dark site theme', () => {
     const css = builtStylesheets(html);
     expect(css).toMatch(
