@@ -1,2 +1,16 @@
 allowBuilds:
   esbuild: true
+# Security fixes that the parent packages' own version ranges shut out, so Dependabot cannot apply
+# them. Remove an entry once its parent allows the patched version (`pnpm why <package>`).
+overrides:
+  # svgo (through astro): css-select 7 brings the patched domutils.
+  svgo>css-select: ^7.0.0
+  css-select>domutils: ^4.1.0
+  css-what: ^8.1.0
+  # satori and its @shuding/opentype.js.
+  fflate@<0.7.5: ^0.7.5
+  '@tailwindcss/typography>postcss-selector-parser': ^6.1.6
+  # markdownlint's math syntax.
+  micromark-extension-math>katex: ^0.18.2
+  # vitest's optional jsdom peer.
+  jsdom>parse5: ^8.1.1
