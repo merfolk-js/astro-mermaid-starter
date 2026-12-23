@@ -4,7 +4,8 @@ description: Fourteen stable Mermaid diagram types, all validated by the lint st
 order: 2
 ---
 
-Each diagram below is a plain fenced code block. They all pass `pnpm lint:markdown`.
+Each diagram below is a plain fenced code block with a caption on its opening line. They all pass
+`pnpm lint:markdown`.
 
 The gallery sticks to stable diagram types. Mermaid's experimental types (the ones named
 `*-beta`, such as `xychart-beta` or `architecture-beta`) fail the lint step's
@@ -14,7 +15,7 @@ ignore the light and dark themes.
 
 ## Flowchart
 
-```mermaid
+```mermaid caption="fixing a diagram until it can be published"
 flowchart TD
     Start([Start]) --> Check{Valid?}
     Check -->|Yes| Done([Publish])
@@ -24,7 +25,7 @@ flowchart TD
 
 ## Sequence diagram
 
-```mermaid
+```mermaid caption="linting a page before it's published"
 sequenceDiagram
     participant Author
     participant Linter
@@ -36,7 +37,7 @@ sequenceDiagram
 
 ## Class diagram
 
-```mermaid
+```mermaid caption="a page and the diagrams it contains"
 classDiagram
     class Page {
         +String title
@@ -51,7 +52,7 @@ classDiagram
 
 ## State diagram
 
-```mermaid
+```mermaid caption="a page from draft to published"
 stateDiagram-v2
     [*] --> Draft
     Draft --> Review
@@ -62,7 +63,7 @@ stateDiagram-v2
 
 ## Entity relationship diagram
 
-```mermaid
+```mermaid caption="authors, their pages and the diagrams in them"
 erDiagram
     AUTHOR ||--o{ PAGE : writes
     PAGE ||--o{ DIAGRAM : contains
@@ -77,7 +78,7 @@ erDiagram
 
 ## Gantt chart
 
-```mermaid
+```mermaid caption="writing, checking and publishing the docs"
 gantt
     title Documentation release
     dateFormat YYYY-MM-DD
@@ -95,7 +96,7 @@ gantt
 Indentation is syntax in a mindmap: each level is one step further in. Labels are plain text and
 can contain characters such as `&` and `<`.
 
-```mermaid
+```mermaid caption="the parts of a docs site"
 mindmap
   root((Docs))
     Authoring
@@ -108,7 +109,7 @@ mindmap
 
 ## Pie chart
 
-```mermaid
+```mermaid caption="how the time spent on a diagram splits up"
 pie title Where diagram time goes
     "Writing" : 45
     "Fixing syntax" : 25
@@ -117,7 +118,7 @@ pie title Where diagram time goes
 
 ## User journey
 
-```mermaid
+```mermaid caption="how it feels to add and ship a diagram"
 journey
     title Adding a diagram
     section Write
@@ -130,7 +131,7 @@ journey
 
 ## Git graph
 
-```mermaid
+```mermaid caption="a docs branch merged for a release"
 gitGraph
     commit id: "init"
     branch docs
@@ -144,7 +145,7 @@ gitGraph
 
 ## Timeline
 
-```mermaid
+```mermaid caption="what the docs site gained each year"
 timeline
     title Docs site milestones
     2024 : Markdown pages
@@ -154,7 +155,7 @@ timeline
 
 ## Quadrant chart
 
-```mermaid
+```mermaid caption="which diagram types are worth the effort"
 quadrantChart
     title Diagram types by effort and payoff
     x-axis Low effort --> High effort
@@ -171,7 +172,7 @@ quadrantChart
 
 ## Requirement diagram
 
-```mermaid
+```mermaid caption="a lint rule that verifies a requirement"
 requirementDiagram
     requirement valid_diagrams {
         id: 1
@@ -187,7 +188,7 @@ requirementDiagram
 
 ## Kanban board
 
-```mermaid
+```mermaid caption="documentation tasks by status"
 kanban
   todo[To do]
     a[Draft gallery page]

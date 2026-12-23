@@ -50,16 +50,18 @@ description: A page with a Mermaid diagram.
 
 Diagrams are fenced code blocks with the `mermaid` language:
 
-```mermaid
+```mermaid caption="how a page gets published"
 flowchart LR
     Write --> Lint --> Build --> Publish
 ```
 ````
 
 Save it and the dev server shows the page at `/docs/my-first-page/`, with the diagram drawn in the
-current theme and a caption added for you. Don't write captions yourself. To choose where the page
-sits in the header, add a number such as `order: 4` to the frontmatter: lower numbers come first,
-and pages without one come last.
+current theme. Its caption reads "A Mermaid `flowchart`: how a page gets published". The build writes
+the first part and links the type to its Mermaid docs; `caption="..."` on the fence adds the rest.
+
+To choose where the page sits in the header, add a number such as `order: 4` to the frontmatter:
+lower numbers come first, and pages without one come last.
 
 ## What happens to a diagram
 
@@ -67,7 +69,7 @@ At build time the fence becomes a figure with the diagram source and an enlarge 
 browser, Mermaid renders the source into SVG, follows the light or dark theme, and opens a zoomable
 view when you select the enlarge button.
 
-```mermaid
+```mermaid caption="from a Markdown fence to a zoomable view"
 flowchart LR
     Source[Markdown fence] --> Figure[Figure markup at build time]
     Figure --> Render[Mermaid renders SVG in the browser]

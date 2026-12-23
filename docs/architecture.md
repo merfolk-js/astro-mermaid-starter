@@ -35,8 +35,9 @@ things to it:
   matter. The plugin replaces every code block whose language is `mermaid` with:
   - a `div.mermaid-figure` holding `pre.mermaid`, an Enlarge `button` and a hidden
     `div.mermaid-source` with the same source as a `mermaid` code block, which Shiki highlights, and
-  - a `p.mermaid-caption` after it, such as "A flowchart in Mermaid", with links to the Mermaid
-    docs for the diagram type and to the Mermaid intro. The kit opens them in a new tab.
+  - a `p.mermaid-caption` after it, such as "A Mermaid `flowchart`: how a page gets published". The
+    type links to its Mermaid docs, in a new tab, and the text after the colon is the fence's
+    `caption="..."`.
 
   Shiki's own Mermaid grammar has no rule for some diagram types, such as `timeline` and `kanban`,
   and leaves their source one color. The kit registers its own grammar, Shiki's plus a rule for
@@ -56,7 +57,7 @@ things to it:
 
 The figure keeps the diagram source in a leaf node, so its indentation survives, and indentation is
 syntax in diagrams such as mindmaps. The same source is copied into the `pre`'s `data-diagram`
-attribute so the client can re-render it later. The caption label and documentation link come from
+attribute so the client can re-render it later. The caption's type and documentation link come from
 the diagram's first keyword (`flowchart`, `sequenceDiagram`, `mindmap` and so on). An unrecognized
 keyword gets the label "diagram" and a link to the syntax reference.
 

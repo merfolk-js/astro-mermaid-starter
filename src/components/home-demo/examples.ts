@@ -8,6 +8,8 @@ export interface Showcase {
   id: string;
   /** The tab's label. */
   label: string;
+  /** What the diagram shows, after the generated part of its caption. */
+  caption: string;
   /** The diagram's source. */
   diagram: string;
 }
@@ -16,6 +18,7 @@ export const SHOWCASES: Showcase[] = [
   {
     id: 'flowchart',
     label: 'Flowchart',
+    caption: 'how a diagram gets from Markdown to the reader',
     diagram: `flowchart LR
   subgraph Write
     Page[Markdown or MDX page] --> Fence[mermaid fence]
@@ -39,6 +42,7 @@ export const SHOWCASES: Showcase[] = [
   {
     id: 'sequence',
     label: 'Sequence',
+    caption: 'who does what between a commit and a reader',
     diagram: `sequenceDiagram
   actor Author
   participant Hook as Pre-commit hook
@@ -59,6 +63,7 @@ export const SHOWCASES: Showcase[] = [
   {
     id: 'state',
     label: 'State',
+    caption: 'the states a page goes through',
     diagram: `stateDiagram-v2
   [*] --> Draft
   Draft --> Checking: commit

@@ -71,9 +71,11 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
 - Mermaid validation lives in markdownlint (`@mermaid-lint/markdownlint`), not in the Astro build or
   in custom scripts. Do not add a second validator. New Markdown outside the folders in
   `.markdownlint-cli2.mjs` `globs` needs a glob added.
-- Do not hand-write diagram captions. astro-mermaid-kit generates them, for fences and for its
-  `MermaidDiagram` component alike. Change their wording or docs links per diagram type with the
-  kit's `captions: { types, mermaidLink }` option in `astro.config.ts`.
+- Give every sample diagram a short caption that says what it shows: `caption="..."` on the fence, or
+  the `caption` prop on `MermaidDiagram`. Do not name the diagram type in it: astro-mermaid-kit
+  writes that part ("A Mermaid `flowchart`: "). Start in lowercase, and leave off the final period.
+  Change the generated wording or docs links per diagram type with the kit's `captions` option in
+  `astro.config.ts`.
 - Let Prettier lay out diagram source: run `pnpm format` instead of re-indenting by hand.
 - Code blocks are highlighted by Shiki (`markdown.shikiConfig` in `astro.config.ts`), with a light
   and a dark theme that `src/styles/global.css` switches between. Keep both when you change one.
@@ -116,7 +118,7 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
 1. Add a fence with the `mermaid` language to a page in `src/content/docs/`:
 
    ````markdown
-   ```mermaid
+   ```mermaid caption="A leads to B"
    flowchart LR
        A --> B
    ```
@@ -125,9 +127,9 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
 2. Run `pnpm format`, then `pnpm lint:markdown`. Fix any reported syntax error: it is reported
    with line and column.
 3. Run `pnpm dev` and check the diagram in both themes, and that Enlarge works.
-4. Run `pnpm verify`. The caption is generated; do not add one. To render a diagram from code in an
-   MDX or `.astro` page, use `<MermaidDiagram code={...} />` from `@merfolk-js/astro-mermaid-kit/components`
+4. Run `pnpm verify`. To render a diagram from code in an MDX or `.astro` page, use
+   `<MermaidDiagram code={...} caption="..." />` from `@merfolk-js/astro-mermaid-kit/components`
    instead.
-5. A diagram type astro-mermaid-kit does not know is captioned "A diagram in Mermaid". To caption
-   it, add it under `captions.types` in `mermaidKit()` (see `docs/customizing.md`), and a
+5. A diagram type astro-mermaid-kit does not know is captioned "A Mermaid diagram". To name its
+   type, add it under `captions.types` in `mermaidKit()` (see `docs/customizing.md`), and a
    build-output test for it.

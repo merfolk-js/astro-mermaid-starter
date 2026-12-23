@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Captions say what each diagram shows, after its type: "A Mermaid `flowchart`: how a page gets
+  published". Write that part as `caption="..."` on the fence, or as the `caption` prop on
+  `MermaidDiagram`. The word "Mermaid" is no longer a link. This comes with
+  `@merfolk-js/astro-mermaid-kit` 0.6, which replaces the `captions.mermaidLink` option with
+  `captions.mermaid`; a site that sets `mermaidLink` has to rename it.
+
 ### Added
 
 - The template targets Baseline Widely available. Stylelint (`stylelint-plugin-use-baseline`) and

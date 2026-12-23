@@ -9,7 +9,7 @@ const docsDir = fileURLToPath(new URL('../../src/content/docs/', import.meta.url
 const fencesIn = (file) =>
   count(
     fs.readFileSync(`${docsDir}${file}`, 'utf8').replace(/^(````+)[^\n]*\n.*?\n\1$/gms, ''),
-    /^```mermaid$/gm,
+    /^```mermaid(?: .*)?$/gm,
   );
 
 // A plugin that stops working usually still builds, so check its output in real pages.
@@ -33,10 +33,13 @@ describe('built diagram gallery', () => {
     ).toBe(fencesIn('diagram-gallery.md'));
   });
 
-  it('captions each diagram with a link to the Mermaid docs', () => {
-    expect(
-      count(html, /<p class="mermaid-caption not-prose">An? <a href="https:\/\/mermaid\.js\.org/g),
-    ).toBe(fencesIn('diagram-gallery.md'));
+  it('captions each diagram with its type, linked to the Mermaid docs, and what it shows', () => {
+    const captions = html.match(/<p class="mermaid-caption not-prose">.*?<\/p>/gs) ?? [];
+    expect(captions).toHaveLength(fencesIn('diagram-gallery.md'));
+    for (const caption of captions) {
+      expect(caption).toMatch(/A Mermaid <a href="https:\/\/mermaid\.js\.org\/syntax\//);
+      expect(caption.replace(/<[^>]+>/g, '')).toMatch(/^A Mermaid [^:]+: \S/);
+    }
   });
 
   describe('nested mindmap', () => {

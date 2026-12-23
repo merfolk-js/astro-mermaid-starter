@@ -21,8 +21,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@merfolk-js/astro-mermaid-kit':
-        specifier: ^0.5.2
-        version: 0.5.2(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.2)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)
+        specifier: ^0.6.0
+        version: 0.6.0(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.2)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -736,8 +736,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@merfolk-js/astro-mermaid-kit@0.5.2':
-    resolution: {integrity: sha512-zosD+lb3Eekpvi00NSsi3Bg7AZirgEPIfnf6giACEsyhclVCguE/lrTDBMvy8LldDjuXi867QvJepGAJppVMaQ==}
+  '@merfolk-js/astro-mermaid-kit@0.6.0':
+    resolution: {integrity: sha512-AAEUKe0MrtWZXzTroqkoXPk+IqcgNmyk8lUKZ1IjtV9tBPjlHeeYRvGp7ccMyuW+Yh2K4lcNT6IZleR3X4+sYQ==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@mermaid-lint/core': '>=0.79.0'
@@ -759,10 +759,10 @@ packages:
       satteri:
         optional: true
 
-  '@merfolk-js/mermaid-lightbox@0.9.0':
-    resolution: {integrity: sha512-+dHv1TQdtAfUnykdXcNCEzN9DDaPoGcWwGkG8WwhxkbodfvP1WhU55e8eEERCBFEzaL7/KKThQtXbhhoHxIMhw==}
+  '@merfolk-js/mermaid-lightbox@0.9.1':
+    resolution: {integrity: sha512-uuACXvLVKr6t+Lsc4tj2QuW9siuy8VktdtlHGH1ayNQdMZAD9TeNxVCygnP0vwvD7UeIaJdR2AlDcAoblgCFZA==}
     peerDependencies:
-      mermaid: ^11.0.0 || ^12.0.0
+      mermaid: ^11.0.0 || ^12.0.0 || ^13.0.0
     peerDependenciesMeta:
       mermaid:
         optional: true
@@ -3731,6 +3731,18 @@ packages:
       utf-8-validate:
         optional: true
 
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   xml-name-validator@5.0.0:
     resolution: {integrity: sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==}
     engines: {node: '>=18'}
@@ -4362,9 +4374,9 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@merfolk-js/astro-mermaid-kit@0.5.2(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.2)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)':
+  '@merfolk-js/astro-mermaid-kit@0.6.0(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.2)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)':
     dependencies:
-      '@merfolk-js/mermaid-lightbox': 0.9.0(mermaid@13.0.0)
+      '@merfolk-js/mermaid-lightbox': 0.9.1(mermaid@13.0.0)
       '@mermaid-js/layout-elk': 13.0.0(@mermaid-js/core@13.0.0)
       '@mermaid-js/plugin-icons': 13.0.0(@mermaid-js/core@13.0.0)
       '@types/hast': 3.0.5
@@ -4384,7 +4396,7 @@ snapshots:
     transitivePeerDependencies:
       - '@mermaid-js/core'
 
-  '@merfolk-js/mermaid-lightbox@0.9.0(mermaid@13.0.0)':
+  '@merfolk-js/mermaid-lightbox@0.9.1(mermaid@13.0.0)':
     optionalDependencies:
       mermaid: 13.0.0
 
@@ -6042,7 +6054,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.23.2
+      ws: 8.23.4
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -7396,6 +7408,9 @@ snapshots:
       signal-exit: 4.1.0
 
   ws@8.23.2: {}
+
+  ws@8.23.4:
+    optional: true
 
   xml-name-validator@5.0.0:
     optional: true

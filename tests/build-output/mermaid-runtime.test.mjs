@@ -105,7 +105,7 @@ describe('built MermaidDiagram component', () => {
     const caption = html.match(/<p class="mermaid-caption not-prose">(.*?)<\/p>/s)?.[1];
     expect(caption, 'a caption on the home page').toBeDefined();
     expect(caption?.trim()).toMatch(
-      /^A <a href="https:\/\/mermaid\.js\.org\/syntax\/flowchart\.html"[^>]*><code>flowchart<\/code><\/a> in <a [^>]*>Mermaid<\/a>$/,
+      /^<span class="mermaid-caption-type">A Mermaid <a href="https:\/\/mermaid\.js\.org\/syntax\/flowchart\.html"[^>]*><code>flowchart<\/code><\/a><\/span><span class="mermaid-caption-separator">: <\/span><span class="mermaid-caption-text">[^<]+<\/span>$/,
     );
   });
 });
