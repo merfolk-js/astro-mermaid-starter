@@ -31,7 +31,7 @@ An MDX page accepts the same fenced code blocks as Markdown, so you can rename a
 `.mdx` and its diagrams keep working. This fence:
 
 ````mdx
-```mermaid
+```mermaid caption="a fence becomes a figure"
 flowchart LR
     Fence --> Figure
 ```
@@ -39,7 +39,7 @@ flowchart LR
 
 becomes this figure:
 
-```mermaid
+```mermaid caption="a fence becomes a figure"
 flowchart LR
     Fence --> Figure
 ```
@@ -47,8 +47,9 @@ flowchart LR
 ## Diagrams built from code
 
 When the diagram source comes from code, import the `MermaidDiagram` component and pass the source
-as its `code` prop. It renders the same figure, caption and Enlarge button as a fence. Here the
-steps live in a list, and the diagram is built from it:
+as its `code` prop. It renders the same figure, caption and Enlarge button as a fence, and takes the
+caption's text as its `caption` prop. Here the steps live in a list, and the diagram is built from
+it:
 
 ```mdx
 import { MermaidDiagram } from '@merfolk-js/astro-mermaid-kit/components';
@@ -56,6 +57,7 @@ import { MermaidDiagram } from '@merfolk-js/astro-mermaid-kit/components';
 export const steps = ['Write', 'Lint', 'Build', 'Publish'];
 
 <MermaidDiagram
+  caption="the publishing steps, built from a list"
   code={`flowchart LR
   ${steps.join(' --> ')}`}
 />
@@ -64,6 +66,7 @@ export const steps = ['Write', 'Lint', 'Build', 'Publish'];
 export const steps = ['Write', 'Lint', 'Build', 'Publish'];
 
 <MermaidDiagram
+  caption="the publishing steps, built from a list"
   code={`flowchart LR
   ${steps.join(' --> ')}`}
 />

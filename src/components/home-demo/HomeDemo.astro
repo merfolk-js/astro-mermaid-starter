@@ -71,9 +71,9 @@ const actions = [
     </ul>
     <div class="showcases p-4">
       {
-        SHOWCASES.map(({ id, diagram }, i) => (
+        SHOWCASES.map(({ id, caption, diagram }, i) => (
           <div class="showcase" data-panel={id} inert={i !== 0}>
-            <MermaidDiagram code={diagram} />
+            <MermaidDiagram code={diagram} caption={caption} />
           </div>
         ))
       }

@@ -105,22 +105,22 @@ see their install guides. `pnpm exec playwright install chromium` installs the b
 Add a `mermaid` fence to any page under `src/content/docs/`:
 
 ````markdown
-```mermaid
+```mermaid caption="how a page gets published"
 flowchart LR
     Write --> Lint --> Build --> Publish
 ```
 ````
 
 Then run `pnpm format` to lay the source out, `pnpm lint:markdown` to validate it, and `pnpm dev` to
-see it. Do not write a caption: the build adds one ("A flowchart in Mermaid") that links to the
-Mermaid docs for the diagram type.
+see it. Its caption reads "A Mermaid `flowchart`: how a page gets published". The build writes the
+first part and links the type to its Mermaid docs, so `caption` only says what the diagram shows.
 
 In an MDX or `.astro` page, use the component when the source comes from code:
 
 ```mdx
 import { MermaidDiagram } from "@merfolk-js/astro-mermaid-kit/components";
 
-<MermaidDiagram code={"flowchart LR\n    A --> B"} />
+<MermaidDiagram code={"flowchart LR\n    A --> B"} caption="A leads to B" />
 ```
 
 To add Markdown files outside the folders markdownlint already covers, add them to `globs` in

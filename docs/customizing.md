@@ -143,11 +143,23 @@ links. A doc with no `h2` or `h3` gets neither, and keeps the narrow layout.
 
 ## Captions
 
-Captions are generated, not authored, so every diagram is described the same way. Each caption
-shows the diagram's exact keyword from the source as code, with descriptive words around it inside
-one link: "A `kanban` board in Mermaid", "A user `journey` in Mermaid", "An `erDiagram` in
-Mermaid". Inline code, in captions and prose, uses a boxy dotted outline (`src/styles/global.css`),
-and code inside a link is underlined with the rest of the link.
+A caption has two parts: "A Mermaid `kanban` board: documentation tasks by status". The build writes
+the first, so every diagram's type is named the same way: it shows the exact keyword from the source
+as code, with descriptive words around it, inside a link to the Mermaid docs for that type. You write
+the second, on the fence:
+
+````markdown
+```mermaid caption="documentation tasks by status"
+kanban
+  todo[To do]
+```
+````
+
+`MermaidDiagram` takes the same text as its `caption` prop. It can hold inline Markdown, such as a
+link. A diagram without one shows only the generated part.
+
+Inline code, in captions and prose, uses a boxy dotted outline (`src/styles/global.css`), and code
+inside a link is underlined with the rest of the link.
 
 The wording and the documentation links come from astro-mermaid-kit's table of diagram types, for
 both fences and the `MermaidDiagram` component. To change them, pass an object as `captions` to
@@ -159,8 +171,8 @@ mermaidKit({
   figureClass: "not-prose",
   inject: { styles: false },
   captions: {
-    // "A flowchart" instead of "A flowchart in Mermaid".
-    mermaidLink: false,
+    // "A flowchart" instead of "A Mermaid flowchart".
+    mermaid: false,
     types: {
       // Reword a built-in type: only the fields given change.
       kanban: { label: "task board", before: "task ", after: "" },
@@ -171,10 +183,11 @@ mermaidKit({
 
 `types` rewords a built-in diagram type or adds one the kit does not know yet (a new type needs a
 `label`): `before` and `after` are the words around the keyword, `label` is the spoken name used for
-the Enlarge button, `article` overrides "A"/"An", and `docUrl` sets the link. `mermaidLink: false`
-drops the trailing " in Mermaid". The wording is per diagram type, for the whole site. The kit's
-README, under "Caption wording", lists the keys and every field. Update the tests that check caption
-text when you change it.
+the Enlarge button, `article` overrides "A"/"An" when the word "Mermaid" is off, and `docUrl` sets
+the link. `mermaid: false` leaves out that word. This wording is per diagram type, for the whole
+site. `order`, `separator` and `generated` set how the two parts share the line. The kit's README,
+under "Caption wording" and "Captions written per diagram", lists the keys and every field. Update
+the tests that check caption text when you change it.
 
 To remove captions, pass `captions: false` and update the tests that look for `.mermaid-caption`. The figure and caption
 carry `not-prose` (the `figureClass` option) so the Tailwind Typography styles on Markdown pages
