@@ -30,12 +30,6 @@ All notable changes to this project are documented here. The format follows
 - The home page hero's outline buttons, "Diagram gallery" and "GitHub", are filled with the
   page colour, so the dotted backdrop no longer shows through them.
 
-### Security
-
-- `overrides` in `pnpm-workspace.yaml` move `css-select`, `css-what`, `domutils`, `fflate`, `katex`,
-  `parse5` and `postcss-selector-parser` to patched versions that their parent packages do not allow
-  yet. They apply to pnpm only.
-
 ## [0.2.0] - 2026-12-21
 
 ### Added
