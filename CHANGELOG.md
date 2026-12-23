@@ -17,6 +17,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A page opened at a `#heading` stays there when the diagrams above it are drawn, and every drawn
+  diagram has an accessible name. Both come with `@merfolk-js/astro-mermaid-kit` 0.5.2.
 - The home page hero's outline buttons, "Diagram gallery" and "GitHub", are filled with the
   page colour, so the dotted backdrop no longer shows through them.
 

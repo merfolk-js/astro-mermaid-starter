@@ -21,8 +21,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@merfolk-js/astro-mermaid-kit':
-        specifier: ^0.5.1
-        version: 0.5.1(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.2)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)
+        specifier: ^0.5.2
+        version: 0.5.2(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.2)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -736,8 +736,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@merfolk-js/astro-mermaid-kit@0.5.1':
-    resolution: {integrity: sha512-aqbh5XrZF6Wa8x9nqfSOVmkjw3vUeUPMVRw/+IV4hhv1bFJ3gcMvaMnzAcY7j4KkuVAjY3/anDg8Asl0D7eP6w==}
+  '@merfolk-js/astro-mermaid-kit@0.5.2':
+    resolution: {integrity: sha512-zosD+lb3Eekpvi00NSsi3Bg7AZirgEPIfnf6giACEsyhclVCguE/lrTDBMvy8LldDjuXi867QvJepGAJppVMaQ==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@mermaid-lint/core': '>=0.79.0'
@@ -4362,7 +4362,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@merfolk-js/astro-mermaid-kit@0.5.1(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.2)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)':
+  '@merfolk-js/astro-mermaid-kit@0.5.2(@mermaid-js/core@13.0.0)(@mermaid-lint/core@0.84.2)(@playwright/test@1.66.0)(astro@7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1))(mermaid@13.0.0)(playwright@1.66.0)(satteri@0.11.7)':
     dependencies:
       '@merfolk-js/mermaid-lightbox': 0.9.0(mermaid@13.0.0)
       '@mermaid-js/layout-elk': 13.0.0(@mermaid-js/core@13.0.0)
