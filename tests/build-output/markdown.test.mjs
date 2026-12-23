@@ -38,7 +38,7 @@ describe('built diagram gallery', () => {
     expect(captions).toHaveLength(fencesIn('diagram-gallery.md'));
     for (const caption of captions) {
       expect(caption).toMatch(/A Mermaid <a href="https:\/\/mermaid\.js\.org\/syntax\//);
-      expect(caption.replace(/<[^>]+>/g, '')).toMatch(/^A Mermaid [^:]+: \S/);
+      expect(caption).toMatch(/<span class="mermaid-caption-text">[^<\s]/);
     }
   });
 
