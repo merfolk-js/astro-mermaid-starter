@@ -1,0 +1,23 @@
+/* Code blocks and inline code. Expressive Code draws the blocks, from ec.config.mjs and the themes
+   in src/lib/code-theme.ts, and brings its own styles; these rules only fit it to the page. */
+
+/* Room above and below a block, the same as Tailwind Typography gives a plain `pre`, so two
+   blocks in a row don't touch. `:where()` keeps this weaker than the rule below. */
+:where(.prose) .expressive-code {
+  margin-block: 1.75em;
+}
+
+/* A diagram's source view sits right under its button. */
+.mermaid-source .expressive-code {
+  margin-block: 0;
+  text-align: start;
+}
+
+/* Inline code, in prose and captions: a boxy dotted outline rather than a filled chip. Code inside
+   a link stays inline, so the link's underline and hover colour run through it. */
+.prose :where(:not(pre) > code),
+.mermaid-caption code {
+  border: 1px dotted var(--theme-muted);
+  border-radius: 2px;
+  padding: 0 0.15em;
+}

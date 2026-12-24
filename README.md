@@ -5,8 +5,11 @@
 
 **Live demo: [merfolk-astro-starter.jasonworden.com](https://merfolk-astro-starter.jasonworden.com)**, deployed from `main`.
 
-An [Astro](https://astro.build/) starter for content sites with lots of [Mermaid](https://mermaid.js.org/)
-diagrams. Authors write a plain `mermaid` fence in Markdown or MDX. The build turns it into a
+A free [Astro](https://astro.build/) theme for content sites with lots of
+[Mermaid](https://mermaid.js.org/) diagrams: docs, guides and engineering blogs. It comes with a
+light and a dark palette, search, callouts, its own code colours and
+[example pages](https://merfolk-astro-starter.jasonworden.com/examples/) for each. Authors write a
+plain `mermaid` fence in Markdown or MDX. The build turns it into a
 captioned figure, the browser renders it as SVG in the current light or dark theme with a zoomable
 view, and the same fence is validated and formatted before it can ship.
 
@@ -54,7 +57,16 @@ After creating your repository, replace the template's details with your own:
   its `MermaidDiagram` component (for `.astro` and MDX pages) produces identical ones. A client
   runtime follows the light and dark theme, and an Enlarge button comes from
   [mermaid-lightbox](https://www.npmjs.com/package/@merfolk-js/mermaid-lightbox).
-- **Navigation:** a header nav (Home and each doc) that folds into a menu button on small screens, a
+- **Theme:** named colours with a light and a dark value each, in one place
+  (`src/styles/global.css`), held to WCAG AA contrast by a test. Markup needs no `dark:` pairs.
+- **Search:** a <kbd>⌘</kbd> <kbd>K</kbd> dialog over a [Pagefind](https://pagefind.app/) index
+  built with the site. Results quote the line that matched and open at its section, and nothing is
+  downloaded until a reader reaches for it.
+- **Callouts:** `> [!NOTE]` and GitHub's four other kinds, each with its own colour and icon.
+- **Code blocks:** drawn by [Expressive Code](https://expressive-code.com/) in the theme's own
+  light and dark colours, with file-name tabs, terminal frames, a copy button, marked lines and
+  tinted `diff` lines.
+- **Navigation:** a header nav (Home, each guide and Examples) that folds into a menu button on small screens, a
   footer with About and source links, and an "On this page" list of each doc's `h2` and `h3`
   headings: a sticky sidebar on wide screens, a collapsible block above the content on narrow ones.
   Both work without JavaScript.
@@ -70,15 +82,16 @@ After creating your repository, replace the template's details with your own:
   [lychee](https://lychee.cli.rs) link check of the built site.
 - **Automation:** a Husky pre-commit hook that runs lint-staged on staged files, GitHub Actions CI,
   CodeQL and Dependabot.
-- **Sample content:** a diagram gallery with examples of fourteen stable diagram types, plus a getting
-  started page and an MDX page, under `src/content/docs/`.
+- **Sample content:** a getting started guide and six example pages under `src/content/docs/`:
+  fourteen stable Mermaid diagram types, Markdown, callouts, code blocks, MDX components, and the
+  theme's colours and type.
 
 ## Scripts
 
 | Script                   | What it does                                                                         |
 | ------------------------ | ------------------------------------------------------------------------------------ |
 | `pnpm dev`               | Starts the Astro dev server.                                                         |
-| `pnpm build`             | Builds the static site into `dist/`.                                                 |
+| `pnpm build`             | Builds the static site into `dist/`, then its search index.                          |
 | `pnpm preview`           | Serves the built `dist/` locally.                                                    |
 | `pnpm check`             | Runs `astro check` (types and Astro diagnostics).                                    |
 | `pnpm format`            | Formats everything with Prettier, including diagram source.                          |

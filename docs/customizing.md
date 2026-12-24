@@ -120,17 +120,94 @@ downloaded.
 The favicon is `public/favicon.svg`, linked from `src/layouts/Base.astro`. Replace the file to
 change it.
 
+## Colours
+
+Every colour the site draws with has a name in `src/styles/global.css`, with a light value under
+`:root` and a dark one under `html[data-theme='dark']`. Markup uses the Tailwind utility of the
+same name (`bg-page`, `text-muted`, `border-rule`, `text-accent`), so nothing needs a `dark:` pair.
+To re-colour the site, change the values there.
+
+| Variable                | Utility                  | What it paints                                           |
+| ----------------------- | ------------------------ | -------------------------------------------------------- |
+| `--theme-page`          | `bg-page`                | The page                                                 |
+| `--theme-surface`       | `bg-surface`             | Code blocks, table headings and cards: a step off it     |
+| `--theme-heading`       | `text-heading`           | Headings, bold text and the current nav link             |
+| `--theme-body`          | `text-body`              | Body text                                                |
+| `--theme-muted`         | `text-muted`             | Descriptions, captions, the footer and nav links at rest |
+| `--theme-rule`          | `border-rule`            | Hairlines and borders                                    |
+| `--theme-accent`        | `text-accent`            | Links, hover, focus rings and the filled button          |
+| `--theme-accent-strong` | `hover:bg-accent-strong` | A link or filled button under the pointer                |
+| `--theme-on-accent`     | `text-on-accent`         | Text on a filled button                                  |
+| `--callout-*`           |                          | One per kind of callout; diffs use two of them           |
+
+`src/styles/theme.test.ts` holds every text colour to 4.5:1 on the page and on a surface, in both
+themes, so `pnpm test` fails on a value that is too faint.
+
+The site shows all of this on its Colours and type page (`src/content/docs/colours-and-type.mdx`):
+a swatch of each colour with its light and dark value, the three font stacks, and the radii and
+widths in use. `src/components/TokenSwatches.astro` draws the tables from the values in
+`global.css`, and `TOKEN_GROUPS` in `src/lib/theme-tokens.ts` lists what each colour paints. Add a
+colour to `global.css` and a test fails until it is in that list, so the page stays complete.
+Delete the page, the component and the list if your site has no use for them. Two colours are repeated elsewhere, and
+tests check that they agree: the dark page is the diagram palette's dark `page` in
+`astro.config.ts`, and the surface is the code themes' background in `src/lib/code-theme.ts`. The
+logo's three colours, `--logo-*`, are separate, and only decorate.
+
 ## Navigation
 
-The header links Home, then every doc in the docs collection; About is linked from the footer.
-Adding a doc adds its link; set `order` in its frontmatter to place it (docs without one come last,
-by file name), and the home page's doc list (`src/components/DocList.astro`) follows the same order.
+The header links Home, then every guide in the docs collection, then Examples; About is linked from
+the footer. A doc is a guide unless its frontmatter says `group: example`. Adding a guide adds its
+link; set `order` in its frontmatter to place it (docs without one come last, by file name).
 The fixed links live in the `links` array in `src/components/SiteHeader.astro`; pass each href
 through `withBase()`. A GitHub icon link ends the nav (the word "GitHub" in the narrow-screen menu);
 set `repoUrl` in `src/site.config.ts` to your repository, or remove it to drop the link. The current
 page's link gets `aria-current="page"` (`navCurrent()` in `src/lib/nav.ts`). Below the `lg`
 breakpoint `src/scripts/site-menu.ts` folds the links behind a hamburger menu button; without
 JavaScript they stay visible as a list.
+
+### Example pages
+
+A doc with `group: example` is listed as a card on `/examples/` and on the home page
+(`src/components/ExampleCards.astro`), in `order`. Its page links back to the list above its title,
+and to the examples before and after it at its foot (`src/components/Pager.astro`). The header marks
+Examples as the current section while one is open. To drop the section, delete
+`src/pages/examples/`, the Examples entry in `SiteHeader.astro` and the cards on the home page, and
+remove `group` from the docs: every doc is then a guide, linked from the header.
+
+## Callouts
+
+A quote whose first line is `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` becomes
+a callout. It is GitHub's syntax, so the same Markdown reads right in a README.
+`src/plugins/callouts.ts` does it, and `src/styles/components/callout.css` styles the result; each
+kind's colour is a `--callout-*` variable in `global.css`. To add a kind, add its name to `KINDS` in
+the plugin, a colour to both themes, and a rule with its colour and icon to the stylesheet. To remove
+callouts, delete the plugin from `astro.config.ts`, the stylesheet's `@import` in `global.css` and
+the sample page.
+
+## Search
+
+The header's search button, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a dialog that searches every page.
+[Pagefind](https://pagefind.app/) builds the index from `dist/` after Astro, as the second half of
+`pnpm build`, so search answers under `pnpm preview` and on the published site, not under
+`pnpm dev`. Nothing of it is downloaded until a reader reaches for the button.
+
+- **What is indexed:** the `<article>` of every page that uses `src/layouts/DocPage.astro`, which
+  marks it `data-pagefind-body`. `pagefind.yml` leaves out diagram source. Add
+  `data-pagefind-ignore` to anything else a result should not quote.
+- **What a result shows:** `src/lib/search-results.ts` picks one line that says why the page
+  matched, and links to the section it came from. It has no DOM, and its tests sit beside it.
+- **How it looks and behaves:** `src/components/Search.astro`, `src/scripts/search.ts` and
+  `src/styles/components/search.css`.
+
+To remove search, delete those five files and `pagefind.yml`, the `<Search />` line in
+`SiteHeader.astro`, the `data-pagefind-*` attributes and `PAGE_TEXT_ID` in `DocPage.astro`, the
+stylesheet's `@import` in `global.css`, `&& pagefind --site dist` from the `build` script and
+`pagefind` from `package.json`, and `tests/e2e/search.spec.ts`.
+
+## Tables and task lists
+
+`src/plugins/tables.ts` wraps each Markdown table in a box that scrolls sideways, so a wide table
+never widens the page on a phone, and names the checkbox of each task-list item after its text.
 
 Doc pages get an "On this page" nav from the headings `render()` returns. `tocHeadings()` in
 `src/lib/nav.ts` keeps `h2` and `h3`; change it to list other levels. `src/layouts/DocPage.astro`
@@ -195,109 +272,82 @@ leave them alone; keep it.
 
 ## Code blocks
 
-Code blocks are highlighted by [Shiki](https://shiki.style/), the highlighter built into Astro,
-through `markdown.shikiConfig` in `astro.config.ts`. It runs at build time: a code block reaches
-the browser as coloured HTML, with no highlighting script and no extra CSS file.
+Code blocks are drawn by [Expressive Code](https://expressive-code.com/), the same highlighter
+[Starlight](https://starlight.astro.build/) uses. It highlights with Shiki at build time, and adds
+what a plain Shiki block lacks: a title tab, a terminal frame for shell blocks, a copy button and
+marked lines. Its options are in `ec.config.mjs`, and `expressiveCode()` in `astro.config.ts` turns
+it on, before `mdx()` so MDX pages get it too. `src/content/docs/code-blocks.md` shows each feature.
 
-### Why Shiki, not Expressive Code
+It adds one stylesheet and one small script (about 5 KB gzipped together) to each page with a code
+block. The script runs the copy button and makes a block that scrolls sideways focusable.
 
-[Expressive Code](https://expressive-code.com/) is the other common choice for Astro code blocks.
-[Starlight](https://starlight.astro.build/) uses it by default, and so do the
-[Starlight Mermaid starter](https://github.com/merfolk-js/starlight-mermaid-starter) and the
-[astro-mermaid-kit docs](https://merfolk-astro.jasonworden.com). This starter stays on Shiki because:
-
-- **It is Astro's default.** Astro's docs describe it, and the template shows the kit on a plain
-  Astro site. The Starlight starter shows it with Expressive Code.
-- **It ships nothing to the browser.** Trying Expressive Code on this starter added two files to
-  every page, about 5 KB gzipped (a stylesheet and a small script for the copy button).
-- **The pages don't need what it adds:** frames with titles, a copy button, line markers and
-  collapsible sections.
-
-Switch if your site needs those (see [Switching to Expressive Code](#switching-to-expressive-code)).
+The options are in `ec.config.mjs`, not inline in `astro.config.ts`, because astro-mermaid-kit
+draws each diagram's source view with Expressive Code's `<Code>` component, which reads them from
+that file.
 
 ### Light and dark code
 
-`shikiConfig.themes` names one theme for each site theme: `github-light` and `github-dark`. Shiki
-writes the light colours inline and the dark ones as `--shiki-dark` variables, and
-`src/styles/global.css` switches to those under `data-theme="dark"`. In light mode it also replaces
-GitHub Light's white background with the site's slate-100 grey, `#f1f5f9`, so a code block stands out
-from the white page; change or delete that rule to taste.
+The colours are the site's own: `src/lib/code-theme.ts` holds a light and a dark palette, and
+builds a theme from each. A colour means the same in both: pink for keywords, blue for keys and
+tags, teal for functions and commands, amber for strings and violet for numbers and constants.
+`themeCssSelector` in `ec.config.mjs` ties each theme to the site's `data-theme`, so a block
+follows the theme toggle, not the system setting.
 
-On that grey, four GitHub Light token colours fall below the 4.5:1 contrast that WCAG AA asks of
-text, so `astro.config.ts` passes GitHub Light as a theme object with `colorReplacements`, which
-swap each one for GitHub's own darker shade of the same colour when Shiki highlights:
+To change a colour, edit it in both palettes. `src/lib/code-theme.test.ts` holds each one to the
+4.5:1 contrast that WCAG AA asks of text, and checks that a block's background is the site's
+`--theme-surface`. To use ready-made themes instead, set `themes` in `ec.config.mjs` to the names
+of two of [Expressive Code's themes](https://expressive-code.com/guides/themes/), dark first, and
+delete the palettes.
 
-| Token colour                  | GitHub Light | Replaced by | Contrast on `#f1f5f9` |
-| ----------------------------- | ------------ | ----------- | --------------------- |
-| Red: keywords, tags           | `#d73a49`    | `#cb2431`   | 4.2:1 → 5.0:1         |
-| Orange: variables, attributes | `#e36209`    | `#bc4c00`   | 3.2:1 → 4.6:1         |
-| Green: HTML and JSX tag names | `#22863a`    | `#1a7f37`   | 4.2:1 → 4.6:1         |
-| Grey: comments                | `#6a737d`    | `#59636e`   | 4.4:1 → 5.6:1         |
+The title bar and terminal bar take the site's colours through `styleOverrides.frames` in
+`ec.config.mjs`, as `var(--theme-*)` values.
 
-GitHub Dark is used as it is. The axe check in `tests/e2e/a11y.spec.ts` checks the code blocks on
-the pages it scans in both themes, so a background or theme change that drops one of their colours
-below 4.5:1 fails it. To use other
-themes, change both names to any of [Shiki's themes](https://shiki.style/themes), and replace or
-delete the light theme's `colorReplacements`. For one theme in both site
-themes, replace `themes` with `theme: '<name>'` and delete the code block rules in `global.css`.
+### Titles, terminals and marked lines
 
-The source view under a diagram follows `shikiConfig` like any code block, whether the diagram is a
-fence or the `<MermaidDiagram>` component (from astro-mermaid-kit 0.5.1).
+Write these after a fence's language:
+
+| Fence                        | What it does                                     |
+| ---------------------------- | ------------------------------------------------ |
+| ` ```ts title="src/nav.ts" ` | Names the file in a tab above the block          |
+| ` ```bash `                  | Draws a terminal window (`sh`, `zsh` and others) |
+| ` ```ts {4} ` or `{2-3}`     | Marks lines                                      |
+| ` ```diff `                  | Tints added and removed lines                    |
+
+`TEXT_MARKERS` in `code-theme.ts` holds the colours of marked, added and removed lines, a dark and
+a light value each. Expressive Code's docs cover the rest:
+[frames](https://expressive-code.com/key-features/frames/) and
+[text markers](https://expressive-code.com/key-features/text-markers/).
 
 ### Languages
 
 A code block in any language [Shiki bundles](https://shiki.style/languages) is highlighted with no
-setup: Astro loads the grammar the first time it meets a block in that language. A language inside
-another one is different. Shiki does not load the grammars that a grammar embeds, so their part of
-the block stays one colour. The MDX grammar, for one, highlights imports, exports and JSX with the
-TSX grammar, which `astro.config.ts` loads through `shikiConfig.langs`. A fence shown inside a
-`markdown` or `mdx` code block is another: a `ts` fence in a Markdown example stays one colour
-until the TypeScript grammar is loaded. Add each grammar you need to the list:
+setup, and so is a language inside another one, such as the JSX in an `mdx` block. A `mermaid`
+fence shown inside a Markdown or MDX code block is covered too: `ec.config.mjs` loads
+astro-mermaid-kit's grammars for it, and for each diagram's source view. Add a grammar of your own
+to `shiki.langs` there.
 
-```ts
-import tsxGrammar from 'shiki/langs/tsx.mjs';
-import typescriptGrammar from 'shiki/langs/typescript.mjs';
+### After changing `ec.config.mjs`
 
-// in defineConfig:
-markdown: {
-  shikiConfig: {
-    themes: { light: 'github-light', dark: 'github-dark' },
-    langs: [...tsxGrammar, ...typescriptGrammar],
-  },
-},
-```
+Astro keeps rendered Markdown between builds, with the address of Expressive Code's stylesheet in
+it. After a change to `ec.config.mjs` or `code-theme.ts`, a local build can show unstyled blocks
+until you delete `.astro/` and `node_modules/.astro/` and build again. A fresh checkout, such as
+CI, is not affected.
 
-A `mermaid` fence shown inside a Markdown or MDX code block is already covered: astro-mermaid-kit
-adds a grammar for it.
+### Going back to plain Shiki
 
-### Switching to Expressive Code
+For blocks with no script at all:
 
-1. Install it: `pnpm add astro-expressive-code`.
-2. Create `ec.config.mjs` in the project root. The options must be in this file, not inline in
-   `astro.config.ts`: the kit renders each diagram's source view with Expressive Code's `<Code>`
-   component, which reads them from here.
+1. Remove `expressiveCode()` from `integrations` in `astro.config.ts`, delete `ec.config.mjs` and
+   uninstall `astro-expressive-code`.
+2. Set `markdown.shikiConfig` in `astro.config.ts`: `themes: { light, dark }` with the two themes
+   from `code-theme.ts` (or two theme names), and `langs` with `shiki/langs/tsx.mjs` for `mdx`
+   blocks. astro-mermaid-kit adds its Mermaid grammar there itself.
+3. In `src/styles/components/code.css`, switch to the dark colours under the dark theme:
+   `html[data-theme='dark'] .astro-code-themes, html[data-theme='dark'] .astro-code-themes span { color: var(--shiki-dark) !important; }`,
+   and the same for `background-color` with `--shiki-dark-bg` on the block.
+4. Update the tests in `tests/build-output/` that match Expressive Code's markup.
 
-   ```js
-   import { defineEcConfig } from "astro-expressive-code";
-   import { mermaidGrammar, mermaidInMarkdown } from "@merfolk-js/astro-mermaid-kit/grammar";
-
-   export default defineEcConfig({
-     themes: ["github-dark", "github-light"],
-     // Follow the site's theme toggle (data-theme on <html>), not the system setting.
-     themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
-     useDarkModeMediaQuery: false,
-     shiki: { langs: [mermaidGrammar, mermaidInMarkdown] },
-   });
-   ```
-
-3. In `astro.config.ts`, import it with `import expressiveCode from 'astro-expressive-code'`, add
-   `expressiveCode()` to `integrations` before `mdx()`, and delete `markdown.shikiConfig` and its
-   `shiki/langs/tsx.mjs` import. Expressive Code loads embedded grammars itself.
-4. Delete the code block rules from `src/styles/global.css`.
-5. Update the tests in `tests/build-output/` that match Shiki's `astro-code` markup.
-
-astro-mermaid-kit notices Expressive Code and renders every source view with it, the
-`<MermaidDiagram>` component's included, so all of them follow the site theme.
+Titles, terminals, marked lines and the copy button go with it.
 
 ## Removing the lightbox
 

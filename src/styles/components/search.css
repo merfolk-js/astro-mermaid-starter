@@ -1,0 +1,365 @@
+/* Search: the header button and the dialog that src/components/Search.astro has, and the results
+   in it, whose markup comes from src/lib/search-results.ts. */
+
+/* ── The header button ── */
+
+/* A round icon. The word is there for assistive tech, which names the button by it. */
+.search-open {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: var(--theme-heading);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.search-open-icon {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.search-open-name {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.search-open-key {
+  display: none;
+}
+
+/* With a mouse and room, the shortcut sits beside the icon, with nothing drawn round them at rest. */
+@media (width >= 48rem) and (hover: hover) and (pointer: fine) {
+  .search-open {
+    gap: 0.25rem;
+    width: auto;
+    padding-inline: 0.375rem 0.625rem;
+  }
+
+  /* The widths are fixed, so that nothing moves when the web font arrives. */
+  .search-open-key {
+    display: block;
+    width: 1.5rem;
+    color: var(--theme-muted);
+    font: 400 0.875rem/1.25rem var(--font-sans);
+    white-space: nowrap;
+  }
+
+  .search-open-key.is-long {
+    width: 2.375rem;
+  }
+}
+
+.search-dialog {
+  --search-rule: color-mix(in srgb, var(--theme-body) 18%, var(--theme-page));
+  --search-gutter: 1rem;
+
+  /* On a phone it's the whole screen. */
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: var(--theme-page);
+  color: var(--theme-body);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+/* Only when open: a `display` of its own would undo a closed dialog's `none`. */
+.search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-dialog::backdrop {
+  background: color-mix(in srgb, #0f172b 65%, transparent);
+}
+
+/* The page behind stays put. */
+html:has(.search-dialog[open]) {
+  overflow: hidden;
+}
+
+@media (width >= 40rem) {
+  .search-dialog {
+    --search-gutter: 1.5rem;
+
+    width: min(44rem, 100vw - 4rem);
+    height: fit-content;
+    max-height: calc(100dvh - 4rem);
+    margin: 2rem auto auto;
+    border: 1px solid var(--search-rule);
+    border-radius: 0.875rem;
+    box-shadow: 0 1.5rem 4rem -1rem rgb(0 0 0 / 45%);
+  }
+}
+
+/* ── The box you type in ── */
+
+.search-bar {
+  display: flex;
+  flex: none;
+  gap: 0.625rem;
+  align-items: center;
+  padding: 0.5rem calc(var(--search-gutter) - 0.5rem) 0.5rem var(--search-gutter);
+  border-bottom: 1px solid var(--search-rule);
+}
+
+/* The line under the bar is the input's focus sign. The shadow makes it 2px without moving
+   anything. */
+.search-bar:has(.search-input:focus) {
+  border-bottom-color: var(--theme-accent);
+  box-shadow: inset 0 -1px var(--theme-accent);
+}
+
+.search-field-icon {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--theme-muted);
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  background: none;
+  color: var(--theme-heading);
+  font-size: 1.125rem; /* under 16px, an iPhone zooms in */
+  outline: none; /* the bar shows focus */
+}
+
+/* The site's focus ring (global.css) would draw a box in the bar. */
+.search-dialog .search-input:focus-visible {
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--theme-muted);
+  opacity: 1;
+}
+
+.search-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.375rem;
+  border-radius: 999px;
+  color: var(--theme-heading);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.search-close svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.search-close kbd {
+  display: none;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--search-rule);
+  border-radius: 0.25rem;
+  color: var(--theme-body);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+@media (width >= 40rem) and (hover: hover) and (pointer: fine) {
+  .search-close kbd {
+    display: block;
+  }
+
+  .search-close svg {
+    display: none;
+  }
+}
+
+@media (hover: hover) {
+  :is(.search-open, .search-close):hover {
+    background: color-mix(in srgb, var(--theme-heading) 10%, transparent);
+  }
+}
+
+:is(.search-open, .search-close):focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+/* ── What it found ── */
+
+.search-body {
+  flex: 1;
+  min-height: 0;
+  padding: 1rem var(--search-gutter) 1.5rem;
+  overflow-y: auto;
+}
+
+.search-status {
+  color: var(--theme-muted);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.search-status:not(:empty) + .search-hits:empty ~ .search-pages {
+  margin-top: 1.5rem;
+}
+
+/* The highlighted result and a hovered one can be neighbors, so there's a gap between their blocks. */
+.search-hits:not(:empty) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.5rem;
+}
+
+.search-dialog .search-hits:not(:empty) {
+  margin-top: 0.75rem;
+}
+
+/* A result is one target: its title's link covers the block. */
+.search-hit {
+  position: relative;
+  margin-inline: -0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.search-title {
+  color: var(--theme-heading);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.search-title a {
+  outline: none; /* the block shows focus */
+  text-decoration: none;
+}
+
+.search-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Always one line. The passage starts near its match, so the match stays in view. */
+.search-text {
+  margin-top: 0.25rem;
+  overflow: hidden;
+  color: var(--theme-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .search-hit:hover {
+    background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
+  }
+
+  .search-hit:hover .search-title a {
+    color: var(--theme-accent);
+  }
+}
+
+/* Enter opens the top result, so it's lit while the input has focus. Not on a touch screen, where
+   Enter only moves to it. */
+@media (hover: hover) and (pointer: fine) {
+  .search-dialog:has(.search-input:focus) .search-hit:first-child {
+    background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
+  }
+}
+
+.search-hit:has(.search-title a:focus-visible) {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: -2px;
+}
+
+/* The words that matched: pink, the theme's second colour, and bold in a passage, so they don't
+   rely on colour there. No tint behind them, because a block on every match makes the list busy. */
+.search-hit mark {
+  background: none;
+  color: var(--callout-caution);
+}
+
+.search-text mark {
+  font-weight: 600;
+}
+
+/* Forced colors drop the pink and the tint, so matches take the system's highlighter and the result Enter will
+   open takes an outline. */
+@media (forced-colors: active) {
+  .search-hit mark,
+  [data-theme] .search-hit mark {
+    background: Mark;
+    color: MarkText;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) and (pointer: fine) {
+  .search-dialog:has(.search-input:focus) .search-hit:first-child {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.search-more {
+  margin-top: 0.75rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--search-rule);
+  border-radius: 999px;
+  color: var(--theme-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-more:hover {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
+}
+
+/* ── The site's pages, before a search or after one that found nothing ── */
+
+.search-pages-name {
+  color: var(--theme-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.search-pages ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.125rem 1rem;
+  margin: 0.5rem -0.75rem 0;
+}
+
+.search-pages a {
+  display: block;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--theme-heading);
+  font-weight: 600;
+}
+
+.search-pages a:hover {
+  background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
+  color: var(--theme-accent);
+}

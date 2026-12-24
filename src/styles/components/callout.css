@@ -1,0 +1,79 @@
+/* Callouts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` in Markdown, which
+   src/plugins/callouts.ts turns into
+   <div class="callout" role="note" data-callout="note">
+     <p class="callout-title">Note</p>
+     <div class="callout-body">…</div>
+   </div>
+   A line down the left in the kind's colour, a faint tint of it behind, and an icon beside the
+   title. Each kind has its own icon, so they differ in more than colour. */
+
+.callout {
+  --callout-color: var(--callout-note);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5v.01'/%3E%3C/svg%3E");
+
+  margin-block: 1.75em;
+  padding: 0.875em 1.125em;
+  border-inline-start: 3px solid var(--callout-color);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: color-mix(in srgb, var(--callout-color) 8%, transparent);
+}
+
+.callout[data-callout='tip'] {
+  --callout-color: var(--callout-tip);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17c0-1.7-.8-2.6-1.9-3.9A6.5 6.5 0 0 1 5.5 9a6.5 6.5 0 0 1 13 0c0 1.7-.7 3-1.6 4.1C15.8 14.4 15 15.3 15 17zM9.5 21h5'/%3E%3C/svg%3E");
+}
+
+.callout[data-callout='important'] {
+  --callout-color: var(--callout-important);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v12H9l-5 4zM12 7.5v3.5M12 13.5v.01'/%3E%3C/svg%3E");
+}
+
+.callout[data-callout='warning'] {
+  --callout-color: var(--callout-warning);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 22 20H2zM12 10v4.5M12 17v.01'/%3E%3C/svg%3E");
+}
+
+.callout[data-callout='caution'] {
+  --callout-color: var(--callout-caution);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3zM12 7.5v5M12 16v.01'/%3E%3C/svg%3E");
+}
+
+/* Sans, like the headings, where the body text is serif. The margins beat the ones the text styles
+   give every paragraph. */
+.prose .callout-title {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  margin: 0 0 0.25em;
+  color: var(--callout-color);
+  font-family: var(--font-sans);
+  font-size: 0.9375em;
+  font-weight: 700;
+}
+
+/* The icon is a mask, so it takes the kind's colour in both themes. */
+.callout-title::before {
+  content: '';
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  background: var(--callout-color);
+  mask: var(--callout-icon) center / contain no-repeat;
+  /* stylelint-disable-next-line plugin/use-baseline -- Print only: without it Chrome leaves the icon off paper, and a browser that ignores it loses nothing else. */
+  print-color-adjust: exact;
+}
+
+.prose .callout-body > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Forced colours paint every background the page's colour, which would hide an icon made of one. */
+@media (forced-colors: active) {
+  .callout-title::before {
+    background: CanvasText;
+  }
+}

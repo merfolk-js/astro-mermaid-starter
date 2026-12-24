@@ -2,6 +2,7 @@
 import TableOfContents from '@/components/TableOfContents.astro';
 import Base from '@/layouts/Base.astro';
 import type { TocItem } from '@/lib/nav';
+import { PAGE_TEXT_ID } from '@/lib/search-results';
 
 interface Props {
   title: string;
@@ -14,29 +15,38 @@ interface Props {
   wide?: boolean;
   /** The page's share image, from `ogImagePath()`. Defaults to the site-wide card. */
   ogImage?: string;
+  /** A small link above the heading, to the section the page belongs to. */
+  eyebrow?: { label: string; href: string } | undefined;
 }
 
-const { title, heading = title, description, toc, ogImage } = Astro.props;
+const { title, heading = title, description, toc, ogImage, eyebrow } = Astro.props;
 const hasToc = toc.length > 0;
 const { wide = hasToc } = Astro.props;
 ---
 
 <Base title={title} description={description} {wide} {ogImage}>
   <div class:list={['lg:grid lg:gap-10', hasToc && 'lg:grid-cols-[minmax(0,1fr)_13rem]']}>
+    {
+      /* Search indexes the article: `data-pagefind-body` marks it, and the description is the
+         line a result shows when nothing better matches (src/lib/search-results.ts). */
+    }
     <article
-      class="prose prose-slate md:prose-lg dark:prose-invert prose-code:before:content-none prose-code:after:content-none max-w-none min-w-0"
+      class="prose md:prose-lg prose-code:before:content-none prose-code:after:content-none max-w-none min-w-0"
+      data-pagefind-body
+      data-pagefind-meta="description[data-description]"
+      data-description={description}
     >
       {
         /* Below `lg`: a bar that sticks to the top of the screen, with the list in a panel
            that drops down from it. Styled by `.toc-bar` in global.css. */
         hasToc && (
-          <details data-toc-bar class="toc-bar group not-prose lg:hidden">
+          <details data-toc-bar data-pagefind-ignore class="toc-bar group not-prose lg:hidden">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
               {/* The section being read, or the page's heading above the first one (toc.ts). */}
               <span data-toc-current class="min-w-0 truncate font-medium">
                 {heading}
               </span>
-              <span class="inline-flex shrink-0 items-center gap-1.5 text-slate-600 group-open:text-slate-900 dark:text-slate-300 dark:group-open:text-white">
+              <span class="inline-flex shrink-0 items-center gap-1.5 text-muted group-open:text-heading">
                 On this page
                 <svg
                   aria-hidden="true"
@@ -61,10 +71,24 @@ const { wide = hasToc } = Astro.props;
       }
       {/* A filled `hero` slot stands in for the heading and description, and holds the <h1>. */}
       <slot name="hero">
+        {
+          eyebrow && (
+            <p class="not-prose mb-3 text-sm font-semibold tracking-wider uppercase">
+              <a href={eyebrow.href} class="text-accent hover:underline">
+                <span aria-hidden="true">←</span> {eyebrow.label}
+              </a>
+            </p>
+          )
+        }
         <h1 class="mb-2 text-3xl font-bold">{heading}</h1>
-        <p class="mb-6 max-w-3xl text-slate-600 dark:text-slate-300">{description}</p>
+        <p class="mb-6 max-w-3xl text-muted" data-pagefind-ignore>{description}</p>
       </slot>
-      <slot />
+      {
+        /* Where the page's own text starts, for search results. `contents` keeps it out of layout. */
+      }
+      <div id={PAGE_TEXT_ID} class="contents">
+        <slot />
+      </div>
     </article>
     {
       hasToc && (

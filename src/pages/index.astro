@@ -1,8 +1,9 @@
 ---
-import DocList from '@/components/DocList.astro';
+import ExampleCards from '@/components/ExampleCards.astro';
 import HomeHero from '@/components/home-hero/HomeHero.astro';
 import HomeDemo from '@/components/home-demo/HomeDemo.astro';
 import DocPage from '@/layouts/DocPage.astro';
+import { withBase } from '@/lib/url';
 import { siteConfig } from '@/site.config';
 
 // Each benefit card opens with a small picture of the benefit, tinted in one
@@ -27,14 +28,14 @@ const benefits = [
     visual: 'verify',
     shape: 'w-3.5 rounded-full',
     color: 'amber',
-    title: 'Ready to build on',
-    body: 'Astro 7, Tailwind, MDX, tests against the built HTML, CI and a single verify command, all wired up and kept small.',
+    title: 'A whole theme, ready to build on',
+    body: 'Astro 7 and Tailwind, with search, callouts, code themes and a light and dark palette. Tests, CI and a single verify command come wired up.',
   },
 ];
 // What `pnpm verify` runs, for the third card's picture.
 const checks = ['format', 'lint', 'types', 'tests', 'build', 'e2e', 'links'];
 const description =
-  'Write Mermaid diagrams as text beside your prose and publish them as themed, zoomable figures. Broken diagrams are caught before they reach a reader.';
+  'An Astro theme for sites that explain with diagrams. Write Mermaid as text beside your prose and publish themed, zoomable figures, checked before they ship.';
 // The home page has no "On this page" sidebar (`toc` is empty); `wide` lets it
 // use the full page width instead.
 ---
@@ -48,16 +49,16 @@ const description =
 >
   <HomeHero slot="hero" {description} />
 
-  <h2 id="try-it" class="not-prose mt-2 text-xl font-semibold">Try it</h2>
+  <h2 id="try-it" class="not-prose text-heading mt-2 text-xl font-semibold">Try it</h2>
   <HomeDemo />
 
-  <h2 id="why-use-it" class="not-prose mt-12 text-xl font-semibold">Why use it</h2>
+  <h2 id="why-use-it" class="not-prose text-heading mt-12 text-xl font-semibold">Why use it</h2>
   <ul class="benefits not-prose mt-5 grid gap-4 md:grid-cols-3">
     {
       benefits.map(({ visual, shape, color, title, body }) => (
         <li
           style={`--c: var(--logo-${color})`}
-          class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700"
+          class="overflow-hidden rounded-xl border border-rule"
         >
           <div class="visual" aria-hidden="true">
             {visual === 'diff' && (
@@ -93,22 +94,28 @@ const description =
             )}
           </div>
           <div class="p-5">
-            <h3 class="flex items-center gap-3 font-sans text-lg font-semibold">
+            <h3 class="text-heading flex items-center gap-3 font-sans text-lg font-semibold">
               <span
                 aria-hidden="true"
                 class:list={['block h-3.5 flex-none bg-[var(--c)]', shape]}
               />
               {title}
             </h3>
-            <p class="mt-2 text-base leading-normal text-slate-600 dark:text-slate-300">{body}</p>
+            <p class="mt-2 text-base leading-normal text-muted">{body}</p>
           </div>
         </li>
       ))
     }
   </ul>
 
-  <h2 id="docs" class="not-prose mt-12 text-xl font-semibold">Docs</h2>
-  <DocList />
+  <h2 id="examples" class="not-prose text-heading mt-12 text-xl font-semibold">See it rendered</h2>
+  <p class="not-prose text-muted mt-2 max-w-3xl text-base">
+    One page per kind of content, each written in plain Markdown or MDX. Or start with the
+    <a class="text-accent underline" href={withBase('docs/getting-started/')}
+      >getting started guide</a
+    >.
+  </p>
+  <ExampleCards level={3} />
 </DocPage>
 
 <style>

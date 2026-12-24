@@ -11,6 +11,11 @@ const PAGES = [
   { path: '/', diagrams: true },
   { path: '/about/', diagrams: true },
   { path: '/docs/getting-started/', diagrams: true },
+  { path: '/examples/', diagrams: false },
+  { path: '/docs/markdown/', diagrams: false },
+  { path: '/docs/callouts/', diagrams: false },
+  { path: '/docs/code-blocks/', diagrams: false },
+  { path: '/docs/colours-and-type/', diagrams: false },
   { path: '/no-such-page/', diagrams: false },
 ];
 
@@ -38,6 +43,13 @@ async function openPage(
   await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
   if (diagrams) await expectDiagramsRendered(page);
   await page.evaluate(() => document.fonts.ready);
+  // Expressive Code's script makes a code block that scrolls sideways focusable, once the page is
+  // idle. Wait for it, or axe reports the block as a scroll region the keyboard can't reach.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll<HTMLElement>('.expressive-code pre')].every(
+      (pre) => pre.scrollWidth <= pre.clientWidth || pre.tabIndex === 0,
+    ),
+  );
 }
 
 /** Whether the element axe reported at `target` is one a known issue covers for `rule`. */

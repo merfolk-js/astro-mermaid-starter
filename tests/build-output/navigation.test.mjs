@@ -18,12 +18,12 @@ describe('site nav', () => {
     }
   });
 
-  it('links Home, then every doc in order', () => {
+  it('links Home, then every guide in order, then Examples', () => {
     const [nav] = navs(readBuilt('index.html'), 'Site');
     const labels = [...nav.matchAll(/<a href="\/[^>]*>\s*([^<]*?)\s*<\/a>/g)].map(
       ([, label]) => label,
     );
-    expect(labels).toEqual(['Home', 'Getting started', 'Diagram gallery', 'MDX components']);
+    expect(labels).toEqual(['Home', 'Getting started', 'Examples']);
   });
 
   it('ends with a GitHub link that opens in a new tab', () => {
@@ -36,12 +36,21 @@ describe('site nav', () => {
   it.each([
     ['index.html', 'Home'],
     ['docs/getting-started/index.html', 'Getting started'],
-    ['docs/diagram-gallery/index.html', 'Diagram gallery'],
+    ['examples/index.html', 'Examples'],
   ])('marks %s as the current page', (page, label) => {
     const [nav] = navs(readBuilt(page), 'Site');
     expect(nav).toMatch(new RegExp(`aria-current="page"[^>]*>\\s*${label}\\s*<`));
     expect(count(nav, /aria-current=/g)).toBe(1);
   });
+
+  it.each(['docs/diagram-gallery/index.html', 'docs/callouts/index.html'])(
+    'marks Examples as the current section on %s',
+    (page) => {
+      const [nav] = navs(readBuilt(page), 'Site');
+      expect(nav).toMatch(/aria-current="true"[^>]*>\s*Examples\s*</);
+      expect(count(nav, /aria-current=/g)).toBe(1);
+    },
+  );
 
   it('has an icon menu button named "Menu" for assistive tech', () => {
     const button = readBuilt('index.html').match(
@@ -75,7 +84,10 @@ describe('"On this page" nav', () => {
 
   it.each(tocPages)('%s links only to headings that exist', (page) => {
     const html = readBuilt(page);
-    const ids = new Set([...html.matchAll(/<h[23][^>]* id="([^"]+)"/g)].map(([, id]) => id));
+    // But the headings only assistive tech sees: the search dialog's, and the footnotes' label.
+    const ids = new Set(
+      [...html.matchAll(/<h[23](?![^>]*sr-only)[^>]* id="([^"]+)"/g)].map(([, id]) => id),
+    );
     const [toc] = navs(html, 'On this page');
     const targets = [...toc.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
     expect(targets.length).toBeGreaterThan(0);
@@ -88,16 +100,51 @@ describe('"On this page" nav', () => {
   });
 });
 
+describe('examples', () => {
+  const examples = [
+    'diagram-gallery',
+    'markdown',
+    'callouts',
+    'code-blocks',
+    'mdx-components',
+    'colours-and-type',
+  ];
+  const hrefs = examples.map((id) => `/docs/${id}/`);
+  const cardLinks = (html) =>
+    [...html.matchAll(/<li style="--c: var\(--logo-\w+\)"[^>]*>\s*<a href="([^"]+)"/g)].map(
+      ([, href]) => href,
+    );
+
+  it('are listed in order on /examples/ and on the home page', () => {
+    expect(cardLinks(readBuilt('examples/index.html'))).toEqual(hrefs);
+    expect(cardLinks(readBuilt('index.html'))).toEqual(hrefs);
+  });
+
+  it('each link back to the list, and to the examples before and after', () => {
+    examples.forEach((id, i) => {
+      const html = readBuilt(`docs/${id}/index.html`);
+      expect(html, id).toMatch(/<a href="\/examples\/"[^>]*>.*?Examples\s*<\/a>/s);
+      const [pager] = navs(html, 'More examples');
+      const linked = [...pager.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
+      expect(linked, id).toEqual([hrefs[i - 1], hrefs[i + 1]].filter(Boolean));
+    });
+  });
+
+  it('leave a guide without the list link or the pager', () => {
+    const html = readBuilt('docs/getting-started/index.html');
+    expect(navs(html, 'More examples')).toHaveLength(0);
+  });
+});
+
 describe('footer', () => {
   const footer = readBuilt('index.html').match(/<footer\b.*?<\/footer>/s)?.[0] ?? '';
 
-  it('credits Astro, Mermaid, mermaid-lint, astro-mermaid-kit and mermaid-lightbox', () => {
+  it('credits Mermaid, mermaid-lint and astro-mermaid-kit', () => {
     expect(footer).toMatch(
-      /Built with <a [^>]*>Astro<\/a>,\s+<a [^>]*>Mermaid<\/a>,\s+<a [^>]*>mermaid-lint<\/a>,\s+<a [^>]*>astro-mermaid-kit<\/a> and\s+<a [^>]*>mermaid-lightbox<\/a>\./,
+      /Built with <a [^>]*>Mermaid<\/a>,\s+<a [^>]*>mermaid-lint<\/a>, and\s+<a [^>]*>astro-mermaid-kit<\/a>\./,
     );
     expect(footer).toContain('href="https://mermaidlint.com"');
     expect(footer).toContain('href="https://merfolk-astro.jasonworden.com"');
-    expect(footer).toContain('href="https://merfolk-mermaid-lightbox.jasonworden.com"');
   });
 
   it('marks About as the current page only on the About page', () => {

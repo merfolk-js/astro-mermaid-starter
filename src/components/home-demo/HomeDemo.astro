@@ -10,10 +10,9 @@
 import { MermaidDiagram } from '@merfolk-js/astro-mermaid-kit/components';
 import { LINT_EXAMPLE, SHOWCASES } from './examples';
 
-const pane =
-  'flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700';
+const pane = 'flex min-w-0 flex-col overflow-hidden rounded-xl border border-rule';
 const paneHeader =
-  'flex min-h-10 items-center gap-2 border-b border-slate-200 px-4 py-2 text-xs font-semibold tracking-wider text-slate-600 uppercase dark:border-slate-700 dark:text-slate-300';
+  'flex min-h-10 items-center gap-2 border-b border-rule px-4 py-2 text-xs font-semibold tracking-wider text-muted uppercase';
 // The three things to try, each with the icon of the control it presses.
 const actions = [
   {
@@ -39,11 +38,7 @@ const actions = [
 
 <div class="home-demo not-prose mt-5">
   <div class={pane}>
-    <div
-      class="tabs border-b border-slate-200 dark:border-slate-700"
-      role="group"
-      aria-label="Example diagram"
-    >
+    <div class="tabs border-b border-rule" role="group" aria-label="Example diagram">
       {
         SHOWCASES.map(({ id, label }, i) => (
           <button type="button" class="tab" data-tab={id} aria-pressed={i === 0}>
@@ -52,7 +47,7 @@ const actions = [
         ))
       }
     </div>
-    <ul class="actions border-b border-slate-200 dark:border-slate-700">
+    <ul class="actions border-b border-rule">
       {
         actions.map(({ press, label, hint, icon }) => (
           <li>
@@ -62,7 +57,7 @@ const actions = [
               </svg>
               <span>
                 <span class="block font-semibold">{label}</span>
-                <span class="hint block text-sm text-slate-600 dark:text-slate-300">{hint}</span>
+                <span class="hint block text-sm text-muted">{hint}</span>
               </span>
             </button>
           </li>
@@ -81,7 +76,7 @@ const actions = [
   </div>
 
   <h3 class="mt-10 font-sans text-lg font-semibold">And a broken diagram never ships</h3>
-  <p class="mt-2 max-w-3xl text-base text-slate-600 dark:text-slate-300">
+  <p class="mt-2 max-w-3xl text-base text-muted">
     One bad line fails the lint step, on your machine and in CI, with the line and column to fix.
   </p>
   <div class="mt-4 grid gap-4 lg:grid-cols-2">
@@ -92,7 +87,7 @@ const actions = [
           {LINT_EXAMPLE.file}
         </span>
       </header>
-      <div class="code grow bg-slate-50 dark:bg-slate-900/40">
+      <div class="code grow bg-surface">
         {
           LINT_EXAMPLE.lines.map((line, n) => (
             <div class:list={['line', { bad: n + 1 === LINT_EXAMPLE.line }]}>

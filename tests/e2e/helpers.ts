@@ -1,12 +1,19 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
-/** Every docs page, from the content collection, plus the home and About pages, which have one. */
+const DOCS_DIR = new URL('../../src/content/docs/', import.meta.url);
+/** A `mermaid` fence that is not inside a longer fence, or the component, draws a diagram. */
+const drawsDiagram = (file: string) =>
+  /^```mermaid|<MermaidDiagram/m.test(
+    readFileSync(new URL(file, DOCS_DIR), 'utf8').replace(/^(````+)[^\n]*\n.*?\n\1$/gms, ''),
+  );
+
+/** Every docs page with a diagram, from the content collection, plus the home and About pages. */
 export const DIAGRAM_PAGES = [
   '/',
   '/about/',
-  ...readdirSync(new URL('../../src/content/docs/', import.meta.url))
-    .filter((file) => /\.mdx?$/.test(file))
+  ...readdirSync(DOCS_DIR)
+    .filter((file) => /\.mdx?$/.test(file) && drawsDiagram(file))
     .map((file) => `/docs/${file.replace(/\.mdx?$/, '')}/`),
 ];
 

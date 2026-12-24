@@ -1,0 +1,7 @@
+# Read by the `pagefind` command that `pnpm build` runs after Astro. Only what has
+# `data-pagefind-body` is indexed: the article in src/layouts/DocPage.astro.
+exclude_selectors:
+  # A diagram's source reads as nonsense when a result quotes it. Its caption stays searchable.
+  - '.mermaid-figure'
+  # The links to the examples either side carry other pages' titles.
+  - 'nav[aria-label="More examples"]'

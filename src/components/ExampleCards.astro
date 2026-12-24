@@ -1,0 +1,46 @@
+---
+// The example pages, a card each: every doc with `group: example`, in order. Used on /examples/
+// and on the home page. A page is added by adding a Markdown or MDX file with that frontmatter to
+// src/content/docs/.
+import { getCollection } from 'astro:content';
+import { byDocOrder } from '@/lib/nav';
+import { withBase } from '@/lib/url';
+
+interface Props {
+  /** The heading level of a card's title, under the heading the cards follow. */
+  level?: 2 | 3;
+}
+
+const { level = 2 } = Astro.props;
+const Title = `h${level}` as const;
+const examples = (await getCollection('docs', ({ data }) => data.group === 'example')).sort(
+  byDocOrder,
+);
+// The logo's three colours, in turn.
+const colors = ['pink', 'green', 'amber'];
+---
+
+<ul class="examples not-prose mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {
+    examples.map((doc, i) => (
+      <li style={`--c: var(--logo-${colors[i % colors.length]})`}>
+        <a
+          href={withBase(`docs/${doc.id}/`)}
+          class="group border-rule flex h-full flex-col rounded-xl border p-5 transition-colors"
+        >
+          <span aria-hidden="true" class="mb-4 block h-1.5 w-10 rounded-full bg-[var(--c)]" />
+          <Title class="text-heading group-hover:text-accent font-sans text-lg font-semibold">
+            {doc.data.title}
+          </Title>
+          <p class="text-muted mt-2 text-base leading-normal">{doc.data.description}</p>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .examples a:hover {
+    border-color: var(--c);
+  }
+</style>

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { byDocOrder, navCurrent, tocHeadings } from './nav';
+import { byDocOrder, navCurrent, neighbours, tocHeadings } from './nav';
 
 describe('tocHeadings', () => {
   it('keeps h2 and h3 in document order', () => {
@@ -24,6 +24,32 @@ describe('tocHeadings', () => {
 
   it('returns an empty list for a page with no sections', () => {
     expect(tocHeadings([])).toEqual([]);
+  });
+
+  it('drops the hidden heading above the footnotes', () => {
+    expect(
+      tocHeadings([
+        { depth: 2, slug: 'notes', text: 'Notes' },
+        { depth: 2, slug: 'footnote-label', text: 'Footnotes' },
+      ]),
+    ).toEqual([{ depth: 2, slug: 'notes', text: 'Notes' }]);
+  });
+});
+
+describe('neighbours', () => {
+  const pages = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+
+  it('gives the entries either side', () => {
+    expect(neighbours(pages, 'b')).toEqual({ previous: { id: 'a' }, next: { id: 'c' } });
+  });
+
+  it('has nothing before the first or after the last', () => {
+    expect(neighbours(pages, 'a')).toEqual({ previous: undefined, next: { id: 'b' } });
+    expect(neighbours(pages, 'c')).toEqual({ previous: { id: 'b' }, next: undefined });
+  });
+
+  it('has neither for an entry that is not in the list', () => {
+    expect(neighbours(pages, 'z')).toEqual({ previous: undefined, next: undefined });
   });
 });
 

@@ -1,0 +1,14 @@
+---
+// The example pages, listed. The cards are src/components/ExampleCards.astro.
+import ExampleCards from '@/components/ExampleCards.astro';
+import DocPage from '@/layouts/DocPage.astro';
+---
+
+<DocPage
+  title="Examples"
+  description="What the theme renders, one page per kind of content: Mermaid diagrams, Markdown, callouts, code blocks and MDX components."
+  toc={[]}
+  wide
+>
+  <ExampleCards />
+</DocPage>

@@ -1,0 +1,88 @@
+---
+title: Colours and type
+description: The theme's palette, fonts and shapes, each with its variable, its light and dark value and what it is for.
+order: 7
+group: example
+---
+
+import TokenSwatches from '@/components/TokenSwatches.astro';
+
+Everything on this site is drawn from a short list of named values. They live in one file,
+`src/styles/global.css`, so re-colouring the theme means editing that list, not hunting through
+components. The tables on this page read their values from that file when the site is built.
+
+Switch the theme with the button in the header: each swatch shows the colour in the theme you are
+looking at.
+
+## Theme colours
+
+Nine colours, named for what they are for. Each has a Tailwind utility, so markup says `text-muted`
+once and needs no `dark:` pair.
+
+<TokenSwatches group="theme" />
+
+Text colours hold at least 4.5:1 contrast on the page and on a surface, in both themes. A test,
+`src/styles/theme.test.ts`, fails if a new value falls short.
+
+## Callout colours
+
+One per kind of [callout](../callouts/). A diff's added and removed lines borrow two of them.
+
+<TokenSwatches group="callout" />
+
+## Logo colours
+
+The logo's three colours decorate: the home page's icons and the bar on each example card. They are
+not held to text contrast, so don't set text in them.
+
+<TokenSwatches group="logo" />
+
+## Diagram and code colours
+
+Two more palettes sit beside this one, each with a light and a dark side:
+
+- **Diagrams:** astro-mermaid-kit's `rose-teal` preset, set in `astro.config.ts`. See
+  [Mermaid diagrams](../diagram-gallery/).
+- **Code:** the theme's own, in `src/lib/code-theme.ts`. See [Code blocks](../code-blocks/).
+
+## Type
+
+Three font stacks, and nothing to download: each uses fonts that ship with the reader's system.
+
+| Stack | Variable       | Used for                              | Looks like                                                |
+| ----- | -------------- | ------------------------------------- | --------------------------------------------------------- |
+| Serif | `--font-serif` | Running text: paragraphs, lists       | <span class="font-serif">A page goes through lint.</span> |
+| Sans  | `--font-sans`  | Headings, navigation, buttons, labels | <span class="font-sans">A page goes through lint.</span>  |
+| Mono  | `--font-mono`  | Code                                  | <span class="font-mono">pnpm verify</span>                |
+
+The serif is Charter, which ships with macOS and iOS; other systems fall back to Sitka Text,
+Cambria or Bitstream Charter. To change it, edit `--font-serif` in `global.css`.
+
+Sizes come from Tailwind Typography (`prose`, and `prose-lg` from the `md` breakpoint), so headings
+and body text keep one scale:
+
+<div class="not-prose border-rule my-6 flex flex-col gap-3 rounded-lg border p-5">
+  <p class="text-heading font-sans text-4xl font-extrabold tracking-tight">Page title</p>
+  <p class="text-heading font-sans text-2xl font-bold">Section heading</p>
+  <p class="text-heading font-sans text-xl font-semibold">Subsection heading</p>
+  <p class="text-body font-serif text-lg">Body text, set in the serif at a comfortable measure.</p>
+  <p class="text-muted font-sans text-sm">A caption or a label, in the muted colour.</p>
+</div>
+
+## Shape
+
+| What          | Value                         | Where                                   |
+| ------------- | ----------------------------- | --------------------------------------- |
+| Corner radius | `0.5rem`                      | Code blocks and callouts                |
+| Card radius   | `0.75rem`                     | Example cards and the home page's cards |
+| Border        | `1px` in `--theme-rule`       | Around blocks, and between sections     |
+| Focus ring    | `2px` in `--theme-accent`     | Every link, button and field            |
+| Text width    | `48rem`, wider with a sidebar | A doc page, so lines stay easy to read  |
+| Breakpoints   | Tailwind's `md` and `lg`      | Larger type at `md`; a sidebar at `lg`  |
+
+## Changing them
+
+Edit the values under `:root` (light) and `html[data-theme='dark']` (dark) in
+`src/styles/global.css`, then run `pnpm test`: it checks contrast. "Colours" in
+[`docs/customizing.md`](https://github.com/merfolk-js/astro-mermaid-starter/blob/main/docs/customizing.md#colours)
+has the detail.

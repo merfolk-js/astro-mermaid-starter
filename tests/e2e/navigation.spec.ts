@@ -15,7 +15,7 @@ test('the menu button opens and closes the site nav', async ({ page }) => {
   await menu.click();
   await expect(nav).toBeVisible();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  await expect(nav.getByRole('link', { name: 'MDX components' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Examples' })).toBeVisible();
 
   await page.keyboard.press('Escape');
   await expect(nav).toBeHidden();
