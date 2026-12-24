@@ -63,8 +63,9 @@ After creating your repository, replace the template's details with your own:
   built with the site. Results quote the line that matched and open at its section, and nothing is
   downloaded until a reader reaches for it.
 - **Callouts:** `> [!NOTE]` and GitHub's four other kinds, each with its own colour and icon.
-- **Code blocks:** highlighted at build time by Shiki in the theme's own light and dark colours,
-  with tinted `diff` lines. No script reaches the browser.
+- **Code blocks:** drawn by [Expressive Code](https://expressive-code.com/) in the theme's own
+  light and dark colours, with file-name tabs, terminal frames, a copy button, marked lines and
+  tinted `diff` lines.
 - **Navigation:** a header nav (Home, each guide and Examples) that folds into a menu button on small screens, a
   footer with About and source links, and an "On this page" list of each doc's `h2` and `h3`
   headings: a sticky sidebar on wide screens, a collapsible block above the content on narrow ones.

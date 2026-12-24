@@ -87,9 +87,9 @@ describe('built MermaidDiagram component', () => {
     );
   });
 
-  it('holds a hidden source block that Shiki highlights as Mermaid', () => {
+  it('holds a hidden source block, highlighted as Mermaid', () => {
     expect(html).toMatch(
-      /<div class="mermaid-source" hidden>\s*<pre class="astro-code[^"]*"[^>]*data-language="mermaid"/,
+      /<div class="mermaid-source" hidden>\s*<div class="expressive-code">.*?<pre data-language="mermaid">/s,
     );
   });
 

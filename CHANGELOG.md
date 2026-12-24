@@ -18,8 +18,11 @@ All notable changes to this project are documented here. The format follows
   earlier version keeps working; to adopt the names, copy the `@theme` block and the variables.
 - Links, the current nav link, focus rings and the main button are teal, the logo's green, in
   place of Tailwind's blue.
-- Code blocks use the theme's own light and dark colours (`src/lib/code-theme.ts`) in place of
-  GitHub Light and GitHub Dark, on the theme's surface colour in both themes.
+- Code blocks are drawn by Expressive Code (`ec.config.mjs`), not plain Shiki, in the theme's own
+  light and dark colours (`src/lib/code-theme.ts`) in place of GitHub Light and GitHub Dark. Each
+  page with a code block loads one more stylesheet and a small script, about 5 KB gzipped
+  together. `markdown.shikiConfig` is gone from `astro.config.ts`; "Code blocks" in
+  `docs/customizing.md` says how to go back.
 - `pnpm build` runs Pagefind after Astro, to build the search index.
 
 - Captions say what each diagram shows, after its type: "A Mermaid `flowchart`: how a page gets
@@ -37,9 +40,9 @@ All notable changes to this project are documented here. The format follows
 - Example pages for Markdown, callouts and code blocks, beside the ones for Mermaid diagrams and
   MDX. A doc with `group: example` in its frontmatter joins them: it is listed on `/examples/` and
   links to the examples before and after it.
-- A `diff` code block tints its added and removed lines.
-- A code block has a header that names its language, and its file when the fence has
-  `title="..."`.
+- Code blocks have a copy button, a tab that names the file when the fence has `title="..."`, a
+  terminal frame for shell blocks, marked lines (`{4}`), and tinted added and removed lines in a
+  `diff` block.
 - A Markdown table scrolls sideways in its own box when it is wider than the page, and a
   task-list checkbox is named after its item for assistive tech.
 - Tests that hold the theme's text colours and the code colours to 4.5:1 contrast.

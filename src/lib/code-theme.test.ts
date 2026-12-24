@@ -2,14 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from './contrast';
-import {
-  CODE_THEMES,
-  type CodePalette,
-  DARK_CODE,
-  LIGHT_CODE,
-  codeHeading,
-  fenceTitle,
-} from './code-theme';
+import { CODE_THEMES, type CodePalette, DARK_CODE, LIGHT_CODE, TEXT_MARKERS } from './code-theme';
 
 const palettes = [
   ['light', LIGHT_CODE],
@@ -37,44 +30,18 @@ describe('code themes', () => {
     expect(palette.background).toBe(surfaces[type === 'light' ? 0 : 1]);
   });
 
-  it('has one theme of each kind, with the palette as its colours', () => {
-    expect(CODE_THEMES.light.type).toBe('light');
-    expect(CODE_THEMES.dark.type).toBe('dark');
-    expect(CODE_THEMES.light.colors?.['editor.background']).toBe(LIGHT_CODE.background);
-    expect(CODE_THEMES.dark.colors?.['editor.foreground']).toBe(DARK_CODE.text);
-  });
-});
-
-describe('fenceTitle', () => {
-  it('reads a title in double or single quotes', () => {
-    expect(fenceTitle('title="astro.config.ts"')).toBe('astro.config.ts');
-    expect(fenceTitle("wrap title='src/a b.ts'")).toBe('src/a b.ts');
+  it('has a dark theme, then a light one, with the palette as its colours', () => {
+    const [dark, light] = CODE_THEMES;
+    expect(dark?.type).toBe('dark');
+    expect(light?.type).toBe('light');
+    expect(light?.colors?.['editor.background']).toBe(LIGHT_CODE.background);
+    expect(dark?.colors?.['editor.foreground']).toBe(DARK_CODE.text);
   });
 
-  it('finds nothing without one', () => {
-    expect(fenceTitle(undefined)).toBeUndefined();
-    expect(fenceTitle('caption="how it works"')).toBeUndefined();
-    expect(fenceTitle('subtitle="no"')).toBeUndefined();
-    expect(fenceTitle('title=""')).toBeUndefined();
-  });
-});
-
-describe('codeHeading', () => {
-  it('names the language', () => {
-    expect(codeHeading('ts', undefined)).toEqual({ language: 'TypeScript' });
-    expect(codeHeading('bash', undefined)).toEqual({ language: 'Shell' });
-  });
-
-  it('shows a language it has no name for as written', () => {
-    expect(codeHeading('rust', undefined)).toEqual({ language: 'rust' });
-  });
-
-  it('adds the title', () => {
-    expect(codeHeading('ts', 'title="a.ts"')).toEqual({ title: 'a.ts', language: 'TypeScript' });
-  });
-
-  it('gives a block with no language a header only for a title', () => {
-    expect(codeHeading('plaintext', undefined)).toEqual({});
-    expect(codeHeading('text', 'title="dist/"')).toEqual({ title: 'dist/' });
+  it('gives each line marker a dark and a light colour, as hex', () => {
+    for (const [name, colours] of Object.entries(TEXT_MARKERS)) {
+      expect(colours, name).toHaveLength(2);
+      for (const colour of colours) expect(colour, name).toMatch(/^#[0-9a-f]{6}([0-9a-f]{2})?$/);
+    }
   });
 });

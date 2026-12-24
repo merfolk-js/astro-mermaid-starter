@@ -265,116 +265,82 @@ leave them alone; keep it.
 
 ## Code blocks
 
-Code blocks are highlighted by [Shiki](https://shiki.style/), the highlighter built into Astro,
-through `markdown.shikiConfig` in `astro.config.ts`. It runs at build time: a code block reaches
-the browser as coloured HTML, with no highlighting script and no extra CSS file.
+Code blocks are drawn by [Expressive Code](https://expressive-code.com/), the same highlighter
+[Starlight](https://starlight.astro.build/) uses. It highlights with Shiki at build time, and adds
+what a plain Shiki block lacks: a title tab, a terminal frame for shell blocks, a copy button and
+marked lines. Its options are in `ec.config.mjs`, and `expressiveCode()` in `astro.config.ts` turns
+it on, before `mdx()` so MDX pages get it too. `src/content/docs/code-blocks.md` shows each feature.
 
-### Why Shiki, not Expressive Code
+It adds one stylesheet and one small script (about 5 KB gzipped together) to each page with a code
+block. The script runs the copy button and makes a block that scrolls sideways focusable.
 
-[Expressive Code](https://expressive-code.com/) is the other common choice for Astro code blocks.
-[Starlight](https://starlight.astro.build/) uses it by default, and so do the
-[Starlight Mermaid starter](https://github.com/merfolk-js/starlight-mermaid-starter) and the
-[astro-mermaid-kit docs](https://merfolk-astro.jasonworden.com). This starter stays on Shiki because:
-
-- **It is Astro's default.** Astro's docs describe it, and the template shows the kit on a plain
-  Astro site. The Starlight starter shows it with Expressive Code.
-- **It ships nothing to the browser.** Trying Expressive Code on this starter added two files to
-  every page, about 5 KB gzipped (a stylesheet and a small script for the copy button).
-- **The pages don't need what it adds:** frames with titles, a copy button, line markers and
-  collapsible sections.
-
-Switch if your site needs those (see [Switching to Expressive Code](#switching-to-expressive-code)).
+The options are in `ec.config.mjs`, not inline in `astro.config.ts`, because astro-mermaid-kit
+draws each diagram's source view with Expressive Code's `<Code>` component, which reads them from
+that file.
 
 ### Light and dark code
 
 The colours are the site's own: `src/lib/code-theme.ts` holds a light and a dark palette, and
-builds a Shiki theme from each. A colour means the same in both: pink for keywords, blue for keys
-and tags, teal for functions and commands, amber for strings and violet for numbers and
-constants. Shiki writes the light colours inline and the dark ones as `--shiki-dark` variables,
-and `src/styles/components/code.css` switches to those under `data-theme="dark"`.
+builds a theme from each. A colour means the same in both: pink for keywords, blue for keys and
+tags, teal for functions and commands, amber for strings and violet for numbers and constants.
+`themeCssSelector` in `ec.config.mjs` ties each theme to the site's `data-theme`, so a block
+follows the theme toggle, not the system setting.
 
 To change a colour, edit it in both palettes. `src/lib/code-theme.test.ts` holds each one to the
 4.5:1 contrast that WCAG AA asks of text, and checks that a block's background is the site's
-`--theme-surface`. To use ready-made themes instead, set `themes` in `astro.config.ts` to the names
-of two of [Shiki's themes](https://shiki.style/themes) and delete `code-theme.ts` and its test. For
-one theme in both site themes, replace `themes` with `theme: '<name>'` and delete the dark rule in
-`code.css`.
+`--theme-surface`. To use ready-made themes instead, set `themes` in `ec.config.mjs` to the names
+of two of [Expressive Code's themes](https://expressive-code.com/guides/themes/), dark first, and
+delete the palettes.
 
-### Headers and titles
+The title bar and terminal bar take the site's colours through `styleOverrides.frames` in
+`ec.config.mjs`, as `var(--theme-*)` values.
 
-A block with a language has a header that names it, so a block of Markdown source is not mistaken
-for the thing it produces. A fence with `title="..."`, such as ` ```ts title="astro.config.ts" `,
-names its file there too. `codeHeader()` in `code-theme.ts` is the Shiki transformer that adds it:
-the block becomes a `<figure>` and the header its caption, styled by `.code-figure` and
-`.code-header` in `code.css`. `LANGUAGE_NAMES` in the same file maps a fence's language to what
-the header shows (`ts` to "TypeScript"); a language not listed is shown as written. A block with no
-language has no header. To drop headers, remove `codeHeader()` from `transformers` in
-`astro.config.ts`.
+### Titles, terminals and marked lines
 
-### Diffs
+Write these after a fence's language:
 
-A `diff` code block tints its added and removed lines. `diffLines()` in `code-theme.ts` is a Shiki
-transformer that gives those lines a class, and `code.css` draws the tint and the line down the
-edge.
+| Fence                        | What it does                                     |
+| ---------------------------- | ------------------------------------------------ |
+| ` ```ts title="src/nav.ts" ` | Names the file in a tab above the block          |
+| ` ```bash `                  | Draws a terminal window (`sh`, `zsh` and others) |
+| ` ```ts {4} ` or `{2-3}`     | Marks lines                                      |
+| ` ```diff `                  | Tints added and removed lines                    |
 
-The source view under a diagram follows `shikiConfig` like any code block, whether the diagram is a
-fence or the `<MermaidDiagram>` component (from astro-mermaid-kit 0.5.1).
+`TEXT_MARKERS` in `code-theme.ts` holds the colours of marked, added and removed lines, a dark and
+a light value each. Expressive Code's docs cover the rest:
+[frames](https://expressive-code.com/key-features/frames/) and
+[text markers](https://expressive-code.com/key-features/text-markers/).
 
 ### Languages
 
 A code block in any language [Shiki bundles](https://shiki.style/languages) is highlighted with no
-setup: Astro loads the grammar the first time it meets a block in that language. A language inside
-another one is different. Shiki does not load the grammars that a grammar embeds, so their part of
-the block stays one colour. The MDX grammar, for one, highlights imports, exports and JSX with the
-TSX grammar, which `astro.config.ts` loads through `shikiConfig.langs`. A fence shown inside a
-`markdown` or `mdx` code block is another: a `ts` fence in a Markdown example stays one colour
-until the TypeScript grammar is loaded. Add each grammar you need to the list:
+setup, and so is a language inside another one, such as the JSX in an `mdx` block. A `mermaid`
+fence shown inside a Markdown or MDX code block is covered too: `ec.config.mjs` loads
+astro-mermaid-kit's grammars for it, and for each diagram's source view. Add a grammar of your own
+to `shiki.langs` there.
 
-```ts
-import tsxGrammar from 'shiki/langs/tsx.mjs';
-import typescriptGrammar from 'shiki/langs/typescript.mjs';
+### After changing `ec.config.mjs`
 
-// in defineConfig:
-markdown: {
-  shikiConfig: {
-    themes: CODE_THEMES,
-    langs: [...tsxGrammar, ...typescriptGrammar],
-  },
-},
-```
+Astro keeps rendered Markdown between builds, with the address of Expressive Code's stylesheet in
+it. After a change to `ec.config.mjs` or `code-theme.ts`, a local build can show unstyled blocks
+until you delete `.astro/` and `node_modules/.astro/` and build again. A fresh checkout, such as
+CI, is not affected.
 
-A `mermaid` fence shown inside a Markdown or MDX code block is already covered: astro-mermaid-kit
-adds a grammar for it.
+### Going back to plain Shiki
 
-### Switching to Expressive Code
+For blocks with no script at all:
 
-1. Install it: `pnpm add astro-expressive-code`.
-2. Create `ec.config.mjs` in the project root. The options must be in this file, not inline in
-   `astro.config.ts`: the kit renders each diagram's source view with Expressive Code's `<Code>`
-   component, which reads them from here.
+1. Remove `expressiveCode()` from `integrations` in `astro.config.ts`, delete `ec.config.mjs` and
+   uninstall `astro-expressive-code`.
+2. Set `markdown.shikiConfig` in `astro.config.ts`: `themes: { light, dark }` with the two themes
+   from `code-theme.ts` (or two theme names), and `langs` with `shiki/langs/tsx.mjs` for `mdx`
+   blocks. astro-mermaid-kit adds its Mermaid grammar there itself.
+3. In `src/styles/components/code.css`, switch to the dark colours under the dark theme:
+   `html[data-theme='dark'] .astro-code-themes, html[data-theme='dark'] .astro-code-themes span { color: var(--shiki-dark) !important; }`,
+   and the same for `background-color` with `--shiki-dark-bg` on the block.
+4. Update the tests in `tests/build-output/` that match Expressive Code's markup.
 
-   ```js
-   import { defineEcConfig } from "astro-expressive-code";
-   import { mermaidGrammar, mermaidInMarkdown } from "@merfolk-js/astro-mermaid-kit/grammar";
-
-   export default defineEcConfig({
-     themes: ["github-dark", "github-light"],
-     // Follow the site's theme toggle (data-theme on <html>), not the system setting.
-     themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
-     useDarkModeMediaQuery: false,
-     shiki: { langs: [mermaidGrammar, mermaidInMarkdown] },
-   });
-   ```
-
-3. In `astro.config.ts`, import it with `import expressiveCode from 'astro-expressive-code'`, add
-   `expressiveCode()` to `integrations` before `mdx()`, and delete `markdown.shikiConfig` and its
-   `shiki/langs/tsx.mjs` import. Expressive Code loads embedded grammars itself.
-4. Delete `src/styles/components/code.css`'s Shiki rules, and `src/lib/code-theme.ts` or pass its
-   palettes to Expressive Code as themes.
-5. Update the tests in `tests/build-output/` that match Shiki's `astro-code` markup.
-
-astro-mermaid-kit notices Expressive Code and renders every source view with it, the
-`<MermaidDiagram>` component's included, so all of them follow the site theme.
+Titles, terminals, marked lines and the copy button go with it.
 
 ## Removing the lightbox
 

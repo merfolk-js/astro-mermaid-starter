@@ -18,13 +18,13 @@ small, generic and free of personal content, analytics and deploy configuration.
 - `astro.config.ts`: registers `mermaidKit()` from `@merfolk-js/astro-mermaid-kit`, with the diagram palette
   (the kit's `rose-teal` preset, dark `page` set to the site's dark background) and
   `figureClass: 'not-prose'` and `inject: { styles: false }`. The kit adds its Sätteri plugin, the
-  Mermaid grammar for Shiki, the browser runtime and the palette variables itself;
+  browser runtime and the palette variables itself;
   `src/styles/global.css` imports its stylesheet into Tailwind's `components` layer.
 - `src/plugins/`: Sätteri plugins, registered in `astro.config.ts`. `external-links.ts` opens
   outside links in a new tab, `callouts.ts` turns `> [!NOTE]` quotes into callouts, and `tables.ts`
   wraps tables in a box that scrolls and names task-list checkboxes.
-- `src/lib/code-theme.ts`: the code blocks' light and dark colours, as Shiki themes, and the
-  transformers that mark a `diff` block's lines and give a block its header.
+- `ec.config.mjs`: Expressive Code's options, for code blocks. `src/lib/code-theme.ts` holds
+  their light and dark colours, as themes, and the colours of marked and diff lines.
 - `src/lib/search-results.ts`: what a search result says. `src/components/Search.astro`,
   `src/scripts/search.ts` and `pagefind.yml` are the rest of search; `pnpm build` runs Pagefind
   after Astro, so search works under `pnpm preview`, not `pnpm dev`.
@@ -94,11 +94,12 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
 - Each kind of content the theme styles has an example page. When you add or change one, update
   its page, and add a page (`group: example`) for a new kind.
 - Let Prettier lay out diagram source: run `pnpm format` instead of re-indenting by hand.
-- Code blocks are highlighted by Shiki (`markdown.shikiConfig` in `astro.config.ts`), with a light
-  and a dark theme from `src/lib/code-theme.ts`, which `src/styles/components/code.css` switches
-  between. Change a colour in both palettes.
-  Don't add Expressive Code to the template: "Code blocks" in `docs/customizing.md` says why, and
-  how a site built from it can switch.
+- Code blocks are drawn by Expressive Code (`ec.config.mjs`), with a light and a dark theme from
+  `src/lib/code-theme.ts`. Change a colour in both palettes. Don't hand-write code block chrome
+  (headers, copy buttons): use Expressive Code's options and plugins. After changing
+  `ec.config.mjs` or the themes, delete `.astro/` and `node_modules/.astro/` before a local
+  build, or cached pages point at the old stylesheet. "Code blocks" in `docs/customizing.md` has
+  the rest.
 - Keep `compressHTML: true` in `astro.config.ts`. Astro 7's default joins words in `.astro` prose.
 - astro-mermaid-kit pins Mermaid's layout, look and flowchart sizing, which the palette is tuned
   for. Do not override them through its `mermaidConfig` option without checking every diagram.

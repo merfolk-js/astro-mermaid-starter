@@ -30,7 +30,7 @@ describe('callouts', () => {
 
   it('keeps lists and code inside a callout', () => {
     expect(html).toMatch(
-      /<div class="callout-body"><p>To add a page.*?<ol>.*?<pre class="astro-code/s,
+      /<div class="callout-body"><p>To add a page.*?<ol>.*?<div class="expressive-code">/s,
     );
   });
 
@@ -64,51 +64,41 @@ describe('task lists', () => {
 
 describe('code blocks', () => {
   const html = readBuilt('docs/code-blocks/index.html');
+  const blocks = html.match(/<div class="expressive-code">.*?<\/figure><\/div>/gs) ?? [];
+  const blockIn = (language) =>
+    blocks.find((block) => block.includes(`<pre data-language="${language}">`));
 
-  it("are highlighted in the site's own light and dark themes", () => {
-    const blocks = html.match(/<pre class="astro-code[^>]*>/g) ?? [];
-    expect(blocks.length).toBeGreaterThan(5);
-    for (const block of blocks) {
-      expect(block).toContain('astro-code-themes starter-light starter-dark');
-      expect(block).toMatch(/background-color:#f3f6f8;--shiki-dark-bg:#182238/i);
-    }
+  it('are drawn by Expressive Code', () => {
+    expect(blocks.length).toBeGreaterThan(8);
+    expect(html).not.toContain('astro-code');
   });
 
-  it('marks the added and removed lines of a diff', () => {
-    const diff = html.match(/<pre class="astro-code[^>]*data-language="diff".*?<\/pre>/s)?.[0];
+  it("put a fence's title in a tab", () => {
+    expect(html).toMatch(
+      /<figure class="frame has-title"><figcaption class="header"><span class="title">src\/lib\/nav\.ts<\/span><\/figcaption><pre data-language="ts">/,
+    );
+  });
+
+  it('draw a shell block as a terminal window', () => {
+    expect(blockIn('bash')).toMatch(/<figure class="frame (?:has-title )?is-terminal">/);
+  });
+
+  it('mark the added and removed lines of a diff', () => {
+    const diff = blockIn('diff');
     expect(diff).toBeDefined();
-    expect(count(diff, /<span class="line diff-add">/g)).toBe(2);
-    expect(count(diff, /<span class="line diff-remove">/g)).toBe(1);
+    expect(count(diff, /<div class="ec-line highlight ins">/g)).toBe(2);
+    expect(count(diff, /<div class="ec-line highlight del">/g)).toBe(1);
     // The line that did not change has no mark.
-    expect(count(diff, /<span class="line">/g)).toBe(1);
+    expect(count(diff, /<div class="ec-line">/g)).toBe(1);
   });
 
-  it('gives a block a header that names its language', () => {
-    expect(html).toMatch(
-      /<figure class="code-figure"><figcaption class="code-header"><span class="code-language" data-pagefind-ignore(="")?>JSON<\/span><\/figcaption><pre class="astro-code/,
-    );
+  it('mark the lines a fence names', () => {
+    expect(count(html, /<div class="ec-line highlight mark">/g)).toBe(1);
   });
 
-  it("puts a fence's title in the header, before the language", () => {
-    expect(html).toMatch(
-      /<figcaption class="code-header"><span class="code-title">src\/lib\/nav\.ts<\/span><span class="code-language"[^>]*>TypeScript<\/span><\/figcaption>/,
-    );
-  });
-
-  it('gives a block with no language no header', () => {
-    expect(html).toMatch(/<pre class="astro-code[^>]*data-language="plaintext"/);
-    expect(html).not.toMatch(/<\/figcaption><pre class="astro-code[^>]*data-language="plaintext"/);
-  });
-
-  it("leaves a diagram's source view without one", () => {
-    const gallery = readBuilt('docs/diagram-gallery/index.html');
-    expect(gallery).toContain('data-language="mermaid"');
-    expect(gallery).not.toContain('code-figure');
-  });
-
-  it('leaves the lines of other languages unmarked', () => {
-    const others = html.replace(/<pre class="astro-code[^>]*data-language="diff".*?<\/pre>/s, '');
-    expect(others).not.toMatch(/diff-(add|remove)/);
+  it('leave a block with no language plain', () => {
+    expect(blockIn('plaintext')).toBeDefined();
+    expect(blockIn('plaintext')).toMatch(/<figure class="frame">/);
   });
 });
 

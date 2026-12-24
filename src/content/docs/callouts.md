@@ -9,7 +9,7 @@ A callout sets a short passage apart from the text around it. Write one as a quo
 names its kind. GitHub reads the same syntax, so a `README.md` and a page on this site can share
 it.
 
-```markdown
+```markdown title="Markdown"
 > [!NOTE]
 > Diagrams are drawn in the browser, so the build never runs Mermaid.
 ```

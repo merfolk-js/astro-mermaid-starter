@@ -34,20 +34,17 @@ things to it:
   Sätteri plugin first in the processor's `mdastPlugins`, so the order of `integrations` does not
   matter. The plugin replaces every code block whose language is `mermaid` with:
   - a `div.mermaid-figure` holding `pre.mermaid`, an Enlarge `button` and a hidden
-    `div.mermaid-source` with the same source as a `mermaid` code block, which Shiki highlights, and
+    `div.mermaid-source` with the same source as a `mermaid` code block, which Expressive Code highlights, and
   - a `p.mermaid-caption` after it, such as "A Mermaid `flowchart`: how a page gets published". The
     type links to its Mermaid docs, in a new tab, and the text after the colon is the fence's
     `caption="..."`.
 
   Shiki's own Mermaid grammar has no rule for some diagram types, such as `timeline` and `kanban`,
-  and leaves their source one color. The kit registers its own grammar, Shiki's plus a rule for
-  `timeline` and a looser one for any type without a rule of its own, in
-  `markdown.shikiConfig.langs`. `astro.config.ts` sets the rest of `shikiConfig`: a light and a
-  dark code theme (the site's own pair, from `src/lib/code-theme.ts`), a transformer that marks the
-  lines of a `diff` block,
-  and Shiki's TSX grammar, which the MDX grammar needs. "Code blocks" in
-  `docs/customizing.md` covers both, why the starter uses Shiki, and how to switch to Expressive
-  Code.
+  and leaves their source one color. The kit has its own grammar, Shiki's plus a rule for
+  `timeline` and a looser one for any type without a rule of its own. Code blocks are drawn by
+  Expressive Code, and `ec.config.mjs` loads that grammar, with a light and a dark code theme (the
+  site's own pair, from `src/lib/code-theme.ts`). "Code blocks" in `docs/customizing.md` covers
+  both, and how to go back to plain Shiki.
 
   `figureClass: 'not-prose'` puts `not-prose` on the figure and caption, so the Tailwind Typography
   `prose` styles on Markdown pages (`src/layouts/DocPage.astro`) leave them alone.
