@@ -171,4 +171,5 @@ the fixes. Wrong or missing diagnostics belong in the
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Notices for work from other projects are in
+[THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES): keep that file in a site built from this template.
