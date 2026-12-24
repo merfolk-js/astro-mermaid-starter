@@ -89,7 +89,10 @@ describe('built MDX page', () => {
   it('shows the fence as code beside its figure, highlighted as Mermaid', () => {
     // The fence's backticks and its language are separate tokens, so look at the text.
     const fence = snippets.find((snippet) =>
-      snippet.replace(/<[^>]+>/g, '').includes('```mermaid'),
+      snippet
+        .split(/<[^>]+>/)
+        .join('')
+        .includes('```mermaid'),
     );
     expect(fence).toBeDefined();
     expect(tokenColour(fence, 'flowchart')).toBeDefined();

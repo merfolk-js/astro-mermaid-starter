@@ -168,7 +168,10 @@ interface Line {
 }
 
 /** Whether a line quotes a code fence or a diagram's arrows, which say little out of their block. */
-const isCode = (line: Segment[]) => /```|-->/.test(line.map(({ text }) => text).join(''));
+const isCode = (line: Segment[]) => {
+  const text = line.map((segment) => segment.text).join('');
+  return text.includes('```') || text.includes('-->');
+};
 
 /** Works out what to show for one page. */
 export function describeHit(doc: SearchDocument, query: string): SearchHit {
