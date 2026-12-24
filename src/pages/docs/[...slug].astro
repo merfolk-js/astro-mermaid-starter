@@ -1,16 +1,26 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Pager from '@/components/Pager.astro';
 import DocPage from '@/layouts/DocPage.astro';
-import { tocHeadings } from '@/lib/nav';
+import { byDocOrder, neighbours, tocHeadings } from '@/lib/nav';
 import { ogImagePath } from '@/lib/og-image';
+import { withBase } from '@/lib/url';
 
 export async function getStaticPaths() {
-  const docs = await getCollection('docs');
-  return docs.map((doc) => ({ params: { slug: doc.id }, props: { doc } }));
+  const docs = (await getCollection('docs')).sort(byDocOrder);
+  const examples = docs.filter((doc) => doc.data.group === 'example');
+  return docs.map((doc) => ({
+    params: { slug: doc.id },
+    // An example links to the ones before and after it; a guide stands alone.
+    props: { doc, ...neighbours(examples, doc.id) },
+  }));
 }
 
-const { doc } = Astro.props;
+const { doc, previous, next } = Astro.props;
 const { Content, headings } = await render(doc);
+const isExample = doc.data.group === 'example';
+const link = (entry: CollectionEntry<'docs'> | undefined) =>
+  entry && { title: entry.data.title, href: withBase(`docs/${entry.id}/`) };
 ---
 
 <DocPage
@@ -18,6 +28,8 @@ const { Content, headings } = await render(doc);
   description={doc.data.description}
   toc={tocHeadings(headings)}
   ogImage={ogImagePath(`docs/${doc.id}`)}
+  eyebrow={isExample ? { label: 'Examples', href: withBase('examples/') } : undefined}
 >
   <Content />
+  {isExample && <Pager previous={link(previous)} next={link(next)} />}
 </DocPage>

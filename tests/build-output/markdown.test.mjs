@@ -87,7 +87,10 @@ describe('built MDX page', () => {
     snippet.match(/^<pre [^>]*style="[^"]*;color:(#[0-9a-f]{6})/i)?.[1];
 
   it('shows the fence as code beside its figure, highlighted as Mermaid', () => {
-    const fence = snippets.find((snippet) => snippet.includes('```mermaid'));
+    // The fence's backticks and its language are separate tokens, so look at the text.
+    const fence = snippets.find((snippet) =>
+      snippet.replace(/<[^>]+>/g, '').includes('```mermaid'),
+    );
     expect(fence).toBeDefined();
     expect(tokenColour(fence, 'flowchart')).toBeDefined();
     expect(tokenColour(fence, 'flowchart')?.toLowerCase()).not.toBe(
@@ -117,7 +120,7 @@ describe('built code blocks', () => {
   it('carry a light and a dark theme', () => {
     expect(blocks.length).toBeGreaterThan(0);
     for (const block of blocks) {
-      expect(block).toContain('astro-code-themes github-light github-dark');
+      expect(block).toContain('astro-code-themes starter-light starter-dark');
       expect(block).toMatch(/--shiki-dark:#[0-9a-f]{6}/i);
       expect(block).toMatch(/--shiki-dark-bg:#[0-9a-f]{6}/i);
     }
@@ -130,7 +133,7 @@ describe('built code blocks', () => {
       page.match(/<div class="mermaid-source"[^>]*>\s*<pre class="astro-code[^"]*"[^>]*>/g) ?? [];
     expect(sources.length).toBeGreaterThan(0);
     for (const source of sources) {
-      expect(source).toContain('astro-code-themes github-light github-dark');
+      expect(source).toContain('astro-code-themes starter-light starter-dark');
       expect(source).toMatch(/--shiki-dark:#[0-9a-f]{6}/i);
     }
   });
@@ -143,10 +146,9 @@ describe('built code blocks', () => {
     expect(css).toMatch(/background-color:\s*var\(--shiki-dark-bg\)\s*!important/);
   });
 
-  it("put light code on the site's slate-100, not the theme's white", () => {
-    const css = builtStylesheets(html);
-    expect(css).toMatch(
-      /html:not\(\[data-theme=(["'])?dark\1?\]\) \.astro-code-themes\s*\{\s*background-color:\s*#f1f5f9\s*!important/,
-    );
+  it("sit on the theme's surface colour in both themes", () => {
+    for (const block of blocks) {
+      expect(block).toMatch(/background-color:#f3f6f8;--shiki-dark-bg:#182238/i);
+    }
   });
 });

@@ -43,7 +43,8 @@ things to it:
   and leaves their source one color. The kit registers its own grammar, Shiki's plus a rule for
   `timeline` and a looser one for any type without a rule of its own, in
   `markdown.shikiConfig.langs`. `astro.config.ts` sets the rest of `shikiConfig`: a light and a
-  dark code theme (GitHub Light with four token colours darkened for contrast, and GitHub Dark),
+  dark code theme (the site's own pair, from `src/lib/code-theme.ts`), a transformer that marks the
+  lines of a `diff` block,
   and Shiki's TSX grammar, which the MDX grammar needs. "Code blocks" in
   `docs/customizing.md` covers both, why the starter uses Shiki, and how to switch to Expressive
   Code.

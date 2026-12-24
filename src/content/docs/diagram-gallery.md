@@ -1,7 +1,8 @@
 ---
-title: Diagram gallery
+title: Mermaid diagrams
 description: Fourteen stable Mermaid diagram types, all validated by the lint step and themed for light and dark mode.
 order: 2
+group: example
 ---
 
 Each diagram below is a plain fenced code block with a caption on its opening line. They all pass

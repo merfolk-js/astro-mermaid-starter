@@ -15,6 +15,22 @@ export function byDocOrder(a: Orderable, b: Orderable): number {
   return rank(a) - rank(b) || a.id.localeCompare(b.id);
 }
 
+/** A link to the page before or after this one. */
+export interface PagerLink {
+  title: string;
+  href: string;
+}
+
+/** The entries either side of `id` in an ordered list, for the links at the foot of a page. */
+export function neighbours<T extends { id: string }>(
+  entries: readonly T[],
+  id: string,
+): { previous: T | undefined; next: T | undefined } {
+  const at = entries.findIndex((entry) => entry.id === id);
+  if (at < 0) return { previous: undefined, next: undefined };
+  return { previous: entries[at - 1], next: entries[at + 1] };
+}
+
 /** One entry in the "On this page" list. */
 export interface TocItem {
   depth: number;
@@ -22,14 +38,17 @@ export interface TocItem {
   text: string;
 }
 
+/** The id of the heading Markdown adds above a page's footnotes, which only assistive tech sees. */
+const FOOTNOTES_ID = 'footnote-label';
+
 /**
  * The headings to list in a doc's "On this page" nav: `h2` and `h3` only,
  * in document order. Headings without an id (empty slug) can't be linked to,
- * so they are dropped.
+ * so they are dropped, and so is the hidden one above the footnotes.
  */
 export function tocHeadings(headings: readonly MarkdownHeading[]): TocItem[] {
   return headings
-    .filter(({ depth, slug }) => depth >= 2 && depth <= 3 && slug !== '')
+    .filter(({ depth, slug }) => depth >= 2 && depth <= 3 && slug !== '' && slug !== FOOTNOTES_ID)
     .map(({ depth, slug, text }) => ({ depth, slug, text }));
 }
 

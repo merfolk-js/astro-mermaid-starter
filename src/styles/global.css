@@ -4,6 +4,10 @@
    by the integration (`inject: { styles: false }` in astro.config.ts), so it
    sits in Tailwind's components layer and the rules below win over it. */
 @import '@merfolk-js/astro-mermaid-kit/styles.css' layer(components);
+/* Code blocks, callouts and the search dialog. */
+@import './components/code.css';
+@import './components/callout.css';
+@import './components/search.css';
 /* Styles the Markdown pages (`prose` on the article in DocPage.astro). */
 @plugin '@tailwindcss/typography';
 
@@ -24,8 +28,44 @@
 /* Dark mode follows the data-theme attribute that ThemeProvider sets. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* The theme's colours, named by what they are for. Each has a light and a dark value below, and
+   Tailwind gets a utility for each (`bg-page`, `text-muted`, `border-rule`, `text-accent`), so
+   markup names a colour once and needs no `dark:` pair. To re-colour the site, change the values
+   here: "Colours" in docs/customizing.md lists what each one paints, and src/styles/theme.test.ts
+   holds them to WCAG AA contrast. */
+@theme inline {
+  --color-page: var(--theme-page);
+  --color-surface: var(--theme-surface);
+  --color-heading: var(--theme-heading);
+  --color-body: var(--theme-body);
+  --color-muted: var(--theme-muted);
+  --color-rule: var(--theme-rule);
+  --color-accent: var(--theme-accent);
+  --color-accent-strong: var(--theme-accent-strong);
+  --color-on-accent: var(--theme-on-accent);
+}
+
 :root {
   color-scheme: light;
+  --theme-page: #ffffff;
+  /* Behind code, cards and table headings: a step off the page. */
+  --theme-surface: #f3f6f8;
+  --theme-heading: #0f172b;
+  --theme-body: #334155;
+  /* Secondary text: descriptions, captions, the footer, nav links at rest. */
+  --theme-muted: #475569;
+  --theme-rule: #e2e8f0;
+  /* What you can click, and where you are: links, the current nav link, focus rings, buttons. */
+  --theme-accent: #0b7568;
+  --theme-accent-strong: #085c52;
+  /* Text on a filled accent button. */
+  --theme-on-accent: #ffffff;
+  /* Callouts (src/styles/components/callout.css), one colour per kind. */
+  --callout-note: #1d5fa8;
+  --callout-tip: #0b7568;
+  --callout-important: #6d3fb5;
+  --callout-warning: #8a5200;
+  --callout-caution: #b3204f;
   /* The logo's three colours, also used for the home page's icons. Brighter
      than the light diagram palette, which reads dull at small sizes. */
   --logo-pink: #e23d78;
@@ -34,6 +74,21 @@
 }
 html[data-theme='dark'] {
   color-scheme: dark;
+  /* Also the diagram palette's dark `page`, in astro.config.ts: change both together. */
+  --theme-page: #0f172b;
+  --theme-surface: #182238;
+  --theme-heading: #f8fafc;
+  --theme-body: #e2e8f0;
+  --theme-muted: #cbd5e1;
+  --theme-rule: #334155;
+  --theme-accent: #5fd4b3;
+  --theme-accent-strong: #8ee5cc;
+  --theme-on-accent: #0f172b;
+  --callout-note: #8dbdff;
+  --callout-tip: #5fd4b3;
+  --callout-important: #c9a4ff;
+  --callout-warning: #f2c56b;
+  --callout-caution: #ff8fb0;
   --logo-pink: #e58fb5;
   --logo-green: #5dc49b;
   --logo-amber: #e8b858;
@@ -41,12 +96,9 @@ html[data-theme='dark'] {
 
 /* Visible keyboard focus on every interactive element, in both themes. */
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--theme-accent);
   outline-offset: 2px;
   border-radius: 2px;
-}
-html[data-theme='dark'] :focus-visible {
-  outline-color: #60a5fa;
 }
 
 /* Site nav: once site-menu.ts has upgraded the header (data-enhanced), screens
@@ -75,8 +127,8 @@ html[data-theme='dark'] :focus-visible {
    background and its two rules out to the edges of the screen, without making
    the page scroll sideways. */
 .toc-bar {
-  --toc-bar-bg: #fff;
-  --toc-bar-rule: #e2e8f0;
+  --toc-bar-bg: var(--theme-page);
+  --toc-bar-rule: var(--theme-rule);
 
   position: sticky;
   top: 0;
@@ -88,10 +140,6 @@ html[data-theme='dark'] :focus-visible {
       var(--toc-bar-rule) calc(100% - 1px)
     )
     fill 0 / 0 / 0 100vmax;
-}
-html[data-theme='dark'] .toc-bar {
-  --toc-bar-bg: #0f172a;
-  --toc-bar-rule: #334155;
 }
 .toc-bar-panel {
   position: absolute;
@@ -122,42 +170,44 @@ html[data-theme='dark'] .toc-bar {
 /* Caption links take the hover colour of the site's other links, in place of
    astro-mermaid-kit's palette text colour. */
 .mermaid-caption a:hover {
-  color: #2563eb;
+  color: var(--theme-accent);
 }
-html[data-theme='dark'] .mermaid-caption a:hover {
-  color: #60a5fa;
+/* Markdown pages: Tailwind Typography's colours, set from the theme's, so `prose` needs no
+   `prose-invert` in the dark theme. */
+.prose {
+  --tw-prose-body: var(--theme-body);
+  --tw-prose-headings: var(--theme-heading);
+  --tw-prose-lead: var(--theme-muted);
+  --tw-prose-links: var(--theme-accent);
+  --tw-prose-bold: var(--theme-heading);
+  --tw-prose-counters: var(--theme-muted);
+  --tw-prose-bullets: var(--theme-rule);
+  --tw-prose-hr: var(--theme-rule);
+  --tw-prose-quotes: var(--theme-heading);
+  --tw-prose-quote-borders: var(--theme-rule);
+  --tw-prose-captions: var(--theme-muted);
+  --tw-prose-kbd: var(--theme-heading);
+  --tw-prose-code: var(--theme-heading);
+  --tw-prose-th-borders: var(--theme-rule);
+  --tw-prose-td-borders: var(--theme-rule);
 }
-/* Code blocks: Shiki writes the light theme's colours inline and the dark theme's
-   as --shiki-dark variables (markdown.shikiConfig.themes in astro.config.ts). Under
-   the dark site theme, use those. The `!important` beats Shiki's inline style.
-   Scoped to .astro-code-themes: a block with one theme has no --shiki-dark and
-   keeps its own colours. */
-html[data-theme='dark'] .astro-code-themes,
-html[data-theme='dark'] .astro-code-themes span {
-  color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
-}
-/* Light code: GitHub Light's colours on slate-100, the site's own grey, in place
-   of its white, so a block stands out from the white page. The token colours
-   that fall below 4.5:1 on it are darkened in astro.config.ts (githubLightAA);
-   if you change this colour, check them again. The dark theme keeps its own
-   background. */
-html:not([data-theme='dark']) .astro-code-themes {
-  background-color: #f1f5f9 !important;
-}
-.prose pre.astro-code-themes {
-  border: 1px solid #e2e8f0;
-}
-html[data-theme='dark'] .prose pre.astro-code-themes {
-  border-color: transparent;
+.prose a:hover {
+  color: var(--theme-accent-strong);
 }
 
-/* Inline code, in prose and captions: a boxy dotted outline (shared with
-   jasonworden.com) rather than a filled chip. Code inside a link stays inline,
-   so the link's underline and hover colour run through it. */
-.prose :where(:not(pre) > code),
-.mermaid-caption code {
-  border: 1px dotted #666;
-  border-radius: 2px;
-  padding: 0 0.15em;
+/* A table wider than the text scrolls sideways in its own box (src/plugins/tables.ts wraps each
+   one), so it never widens the page. The box takes over the table's margins. */
+.prose .table-scroll {
+  margin-block: 2em;
+  overflow-x: auto;
+}
+.prose .table-scroll > table {
+  margin-block: 0;
+}
+.prose .table-scroll thead th {
+  background: var(--theme-surface);
+  padding-block: 0.5em;
+}
+.prose .table-scroll :is(th, td):first-child {
+  padding-inline-start: 0.75em;
 }

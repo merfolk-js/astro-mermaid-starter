@@ -60,8 +60,9 @@ Save it and the dev server shows the page at `/docs/my-first-page/`, with the di
 current theme. Its caption reads "A Mermaid `flowchart`: how a page gets published". The build writes
 the first part and links the type to its Mermaid docs; `caption="..."` on the fence adds the rest.
 
-To choose where the page sits in the header, add a number such as `order: 4` to the frontmatter:
-lower numbers come first, and pages without one come last.
+The page is a guide, linked from the header by its title. Add `group: example` to the frontmatter
+to list it under [Examples](../../examples/) instead. To choose where it sits among the others, add
+a number such as `order: 4`: lower numbers come first, and pages without one come last.
 
 ## What happens to a diagram
 
@@ -108,5 +109,6 @@ links the full guide, with the exact files, GitHub Pages, and what to do for a p
 
 ## Next steps
 
-- Browse the [diagram gallery](../diagram-gallery/) for one example of each supported type.
+- Browse the [examples](../../examples/) to see what the theme renders: [Mermaid diagrams](../diagram-gallery/),
+  [Markdown](../markdown/), [callouts](../callouts/) and [code blocks](../code-blocks/).
 - See [MDX components](../mdx-components/) to build a diagram from data or use a component.

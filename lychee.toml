@@ -14,6 +14,8 @@ exclude = [
   # the sitemap and robots.txt point there, so checking it would test the deployed site, where a page
   # this build adds does not exist yet. tests/build-output/seo.test.mjs checks they match dist/.
   '^https://astro-starter\.merfolkjs\.com/',
+  # The same site at its temporary address, which `url` names for now.
+  '^https://merfolk-astro-starter\.jasonworden\.com/',
   # Temporary mirror of the astro-mermaid-kit docs; its DNS record isn't live yet. Remove this once
   # the host resolves.
   '^https://merfolk-astro\.jasonworden\.com',

@@ -4,12 +4,14 @@ Guidance for AI agents and contributors working in this repository.
 
 ## What this is
 
-`astro-mermaid-starter` is a public GitHub template for Astro 7 content sites with many Mermaid
-diagrams. It shows one recommended setup: the `astro-mermaid-kit` integration, which turns
+`astro-mermaid-starter` is a free Astro 7 theme, and a public GitHub template, for content sites
+with many Mermaid diagrams. Its own site is the theme's showcase: the pages under
+`src/content/docs/` with `group: example` show what it renders (diagrams, Markdown, callouts, code
+blocks, MDX), and are listed on `/examples/`. It shows one recommended setup: the `astro-mermaid-kit` integration, which turns
 `mermaid` fences into captioned figures and renders them in the browser (light and dark, with a
 lightbox), and Mermaid validation and formatting in the lint and Prettier steps. The Mermaid code
 itself lives in astro-mermaid-kit, not in this repository. It is a template, so keep it
-small, generic and free of personal content, themes, analytics and deploy configuration.
+small, generic and free of personal content, analytics and deploy configuration.
 
 ## Layout
 
@@ -18,8 +20,14 @@ small, generic and free of personal content, themes, analytics and deploy config
   `figureClass: 'not-prose'` and `inject: { styles: false }`. The kit adds its Sätteri plugin, the
   Mermaid grammar for Shiki, the browser runtime and the palette variables itself;
   `src/styles/global.css` imports its stylesheet into Tailwind's `components` layer.
-- `src/plugins/external-links.ts`: a Sätteri plugin that opens outside links in a new tab.
-  Registered in `astro.config.ts`.
+- `src/plugins/`: Sätteri plugins, registered in `astro.config.ts`. `external-links.ts` opens
+  outside links in a new tab, `callouts.ts` turns `> [!NOTE]` quotes into callouts, and `tables.ts`
+  wraps tables in a box that scrolls and names task-list checkboxes.
+- `src/lib/code-theme.ts`: the code blocks' light and dark colours, as Shiki themes, and the
+  transformer that marks a `diff` block's lines.
+- `src/lib/search-results.ts`: what a search result says. `src/components/Search.astro`,
+  `src/scripts/search.ts` and `pagefind.yml` are the rest of search; `pnpm build` runs Pagefind
+  after Astro, so search works under `pnpm preview`, not `pnpm dev`.
 - `src/lib/mermaid-icons.ts`: the few Iconify icons the About diagram uses, passed to the kit as
   `iconPacks` (see "Diagram icons" in `docs/customizing.md`).
 - `src/lib/url.ts`: `withBase()` for internal links, so they honor Astro's `base`.
@@ -28,14 +36,17 @@ small, generic and free of personal content, themes, analytics and deploy config
   and the share image. `src/lib/page-title.ts`: `pageTitle()`, the `<title>` with the site's name.
 - `src/pages/robots.txt.ts`: `robots.txt`, naming the sitemap that `@astrojs/sitemap` builds.
 - `src/components/`: `ThemeProvider.astro`, `ThemeToggle.astro` and `SiteLogo.astro` (the header
-  wordmark; the favicon is `public/favicon.svg`).
+  wordmark; the favicon is `public/favicon.svg`), `ExampleCards.astro` (the list of example pages)
+  and `Pager.astro` (an example's links to its neighbours).
 - `src/components/home-hero/`: the home page's hero, in `DocPage`'s `hero` slot, kept in one folder
   so a site built from the template can delete it.
 - `src/components/home-demo/`: the home page's "Try it" demo, kept in one folder so a site built
   from the template can delete it (`docs/customizing.md` lists the steps).
 - `src/scripts/`: the theme toggle (`theme-toggle.ts`) and the site menu.
 - `src/content/docs/`: sample Markdown and MDX pages, a content collection (`src/content.config.ts`).
-- `src/layouts/`, `src/pages/`, `src/styles/global.css`, `src/site.config.ts`: the minimal site.
+- `src/layouts/`, `src/pages/`, `src/site.config.ts`: the minimal site. `src/styles/global.css`
+  names the theme's colours (`--theme-*`, each with a light and a dark value) and gives Tailwind a
+  utility for each; `src/styles/components/` holds the code block, callout and search styles.
 - `tests/build-output/`: Vitest checks against the built `dist/`. `tests/e2e/`: Playwright smoke
   tests in Chromium against `astro preview`, for what only runs in a browser. `tests/lint/`: proves the
   Mermaid lint gate fails on a broken diagram.
@@ -52,7 +63,7 @@ CI's `compat` job checks 22 and 24. typos, lychee, actionlint and zizmor are not
 | Command                  | Purpose                                                                                        |
 | ------------------------ | ---------------------------------------------------------------------------------------------- |
 | `pnpm dev`               | Dev server.                                                                                    |
-| `pnpm build`             | Build to `dist/`.                                                                              |
+| `pnpm build`             | Build to `dist/`, then its search index.                                                       |
 | `pnpm format`            | Format everything, diagram source included.                                                    |
 | `pnpm lint`              | ESLint, Stylelint, markdownlint (with Mermaid validation), typos, knip, actionlint and zizmor. |
 | `pnpm lint:links`        | lychee over `dist/` and the docs; run `pnpm build` first.                                      |
@@ -76,9 +87,16 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
   writes that part ("A Mermaid `flowchart`: "). Start in lowercase, and leave off the final period.
   Change the generated wording or docs links per diagram type with the kit's `captions` option in
   `astro.config.ts`.
+- Colour markup with the theme's utilities (`bg-page`, `text-muted`, `border-rule`, `text-accent`),
+  not Tailwind's palette (`text-slate-600 dark:text-slate-300`), and CSS with the `--theme-*`
+  variables. A new colour gets a light and a dark value in `global.css` and a line in
+  `src/styles/theme.test.ts`, which holds text colours to 4.5:1.
+- Each kind of content the theme styles has an example page. When you add or change one, update
+  its page, and add a page (`group: example`) for a new kind.
 - Let Prettier lay out diagram source: run `pnpm format` instead of re-indenting by hand.
 - Code blocks are highlighted by Shiki (`markdown.shikiConfig` in `astro.config.ts`), with a light
-  and a dark theme that `src/styles/global.css` switches between. Keep both when you change one.
+  and a dark theme from `src/lib/code-theme.ts`, which `src/styles/components/code.css` switches
+  between. Change a colour in both palettes.
   Don't add Expressive Code to the template: "Code blocks" in `docs/customizing.md` says why, and
   how a site built from it can switch.
 - Keep `compressHTML: true` in `astro.config.ts`. Astro 7's default joins words in `.astro` prose.

@@ -8,6 +8,20 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The starter is now presented as an Astro theme, and its site shows the theme off. The header
+  links Examples in place of each sample page, the home page lists the example pages, and the
+  "Diagram gallery" page is titled "Mermaid diagrams". Its address has not changed.
+- Colours have names. `src/styles/global.css` defines `--theme-page`, `--theme-surface`,
+  `--theme-heading`, `--theme-body`, `--theme-muted`, `--theme-rule` and `--theme-accent`, each
+  with a light and a dark value, and markup uses the matching Tailwind utility (`bg-page`,
+  `text-muted`) in place of `text-slate-600 dark:text-slate-300` pairs. A site built from an
+  earlier version keeps working; to adopt the names, copy the `@theme` block and the variables.
+- Links, the current nav link, focus rings and the main button are teal, the logo's green, in
+  place of Tailwind's blue.
+- Code blocks use the theme's own light and dark colours (`src/lib/code-theme.ts`) in place of
+  GitHub Light and GitHub Dark, on the theme's surface colour in both themes.
+- `pnpm build` runs Pagefind after Astro, to build the search index.
+
 - Captions say what each diagram shows, after its type: "A Mermaid `flowchart`: how a page gets
   published". Write that part as `caption="..."` on the fence, or as the `caption` prop on
   `MermaidDiagram`. The word "Mermaid" is no longer a link. This comes with
@@ -16,6 +30,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Search: a button in the header, and <kbd>⌘</kbd> <kbd>K</kbd>, open a dialog that searches every
+  page with Pagefind. A result quotes the line that matched and opens at its section.
+- Callouts: a quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or
+  `[!CAUTION]`, as on GitHub, is drawn in its kind's colour with an icon.
+- Example pages for Markdown, callouts and code blocks, beside the ones for Mermaid diagrams and
+  MDX. A doc with `group: example` in its frontmatter joins them: it is listed on `/examples/` and
+  links to the examples before and after it.
+- A `diff` code block tints its added and removed lines.
+- A Markdown table scrolls sideways in its own box when it is wider than the page, and a
+  task-list checkbox is named after its item for assistive tech.
+- Tests that hold the theme's text colours and the code colours to 4.5:1 contrast.
 - `THIRD-PARTY-LICENSES`, with the notices for the Iconoir and Tabler icons in the theme toggle,
   and for the Cactus theme, which the toggle started from.
 - The template targets Baseline Widely available. Stylelint (`stylelint-plugin-use-baseline`) and

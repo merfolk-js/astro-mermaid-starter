@@ -1,0 +1,125 @@
+---
+// The search button and its dialog. src/scripts/search.ts opens it, asks Pagefind and lists what it
+// finds, drawn by src/lib/search-results.ts. Styles are in src/styles/components/search.css.
+// `pnpm build` makes the index after the site, so search answers under `pnpm preview`, not
+// `pnpm dev`. To remove search, see "Search" in docs/customizing.md.
+import { getCollection } from 'astro:content';
+import { byDocOrder } from '@/lib/nav';
+import { withBase } from '@/lib/url';
+
+// Shown before a search, and when one finds nothing.
+const pages = (await getCollection('docs')).sort(byDocOrder).map((doc) => ({
+  title: doc.data.title,
+  href: withBase(`docs/${doc.id}/`),
+}));
+---
+
+<button
+  aria-haspopup="dialog"
+  aria-keyshortcuts="Meta+K Control+K"
+  class="search-open"
+  id="search-open"
+  type="button"
+>
+  <svg
+    aria-hidden="true"
+    class="search-open-icon"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <circle cx="10.5" cy="10.5" r="6.5"></circle>
+    <path d="m15.5 15.5 5 5"></path>
+  </svg>
+  <!-- The word is only for assistive tech. The key shows where there's a mouse and room. -->
+  <span class="search-open-name">Search</span><kbd class="search-open-key" aria-hidden="true"
+    >⌘K</kbd
+  >
+</button>
+
+<!-- Inline, so that the key is right before the button is first drawn, and the header never shifts. -->
+<script is:inline>
+  if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
+    const key = document.querySelector('.search-open-key');
+    key.textContent = 'Ctrl K';
+    key.classList.add('is-long');
+  }
+</script>
+
+<dialog aria-labelledby="search-name" class="search-dialog" id="search-dialog">
+  <h2 class="sr-only" id="search-name">Search</h2>
+  <form class="search-bar" role="search">
+    <svg
+      aria-hidden="true"
+      class="search-field-icon"
+      fill="none"
+      focusable="false"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-width="1.75"
+      viewBox="0 0 24 24"
+    >
+      <circle cx="10.5" cy="10.5" r="6.5"></circle>
+      <path d="m15.5 15.5 5 5"></path>
+    </svg>
+    <!-- Not type="search", where Escape clears the text in some browsers and closes in others. -->
+    <input
+      aria-describedby="search-status"
+      aria-label="Search"
+      autocapitalize="off"
+      autocomplete="off"
+      autocorrect="off"
+      class="search-input"
+      data-1p-ignore
+      enterkeyhint="search"
+      id="search-input"
+      inputmode="search"
+      placeholder="Search"
+      role="searchbox"
+      spellcheck="false"
+      type="text"
+    />
+    <!-- search.ts adds it to the input's description while Enter has a result to open. -->
+    <span hidden id="search-enter-hint">Enter opens the first result</span>
+    <button class="search-close" id="search-close" type="button">
+      <span class="sr-only">Close search</span>
+      <!-- One of these shows: the key where there's a mouse and room, else the X. -->
+      <kbd>Esc</kbd>
+      <svg
+        aria-hidden="true"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="1.5"
+        viewBox="0 0 24 24"
+      >
+        <path d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+    </button>
+  </form>
+  <div class="search-body" id="search-body">
+    <p class="search-status" id="search-status" role="status"></p>
+    <ul class="search-hits" id="search-hits" role="list"></ul>
+    <button class="search-more" hidden id="search-more" type="button"></button>
+    <nav aria-labelledby="search-pages-name" class="search-pages" id="search-pages">
+      <p class="search-pages-name" id="search-pages-name">Pages</p>
+      <ul role="list">
+        {
+          pages.map(({ title, href }) => (
+            <li>
+              <a href={href}>{title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/search';
+</script>

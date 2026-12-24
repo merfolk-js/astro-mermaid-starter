@@ -1,0 +1,38 @@
+---
+// Links to the page before and the page after, at the foot of an example page.
+import type { PagerLink } from '@/lib/nav';
+
+interface Props {
+  previous?: PagerLink | undefined;
+  next?: PagerLink | undefined;
+}
+
+const { previous, next } = Astro.props;
+const card =
+  'group flex min-w-0 flex-1 basis-56 flex-col gap-1 rounded-xl border border-rule px-5 py-4 transition-colors hover:border-accent';
+const label = 'text-xs font-semibold tracking-wider text-muted uppercase';
+const title = 'font-semibold text-heading group-hover:text-accent';
+---
+
+{
+  (previous || next) && (
+    <nav aria-label="More examples" class="not-prose mt-16 flex flex-wrap gap-4">
+      {previous && (
+        <a href={previous.href} class={card}>
+          <span class={label}>
+            <span aria-hidden="true">←</span> Previous
+          </span>
+          <span class={title}>{previous.title}</span>
+        </a>
+      )}
+      {next && (
+        <a href={next.href} class:list={[card, 'items-end text-right']}>
+          <span class={label}>
+            Next <span aria-hidden="true">→</span>
+          </span>
+          <span class={title}>{next.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}

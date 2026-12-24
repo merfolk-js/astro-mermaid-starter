@@ -11,6 +11,10 @@ const PAGES = [
   { path: '/', diagrams: true },
   { path: '/about/', diagrams: true },
   { path: '/docs/getting-started/', diagrams: true },
+  { path: '/examples/', diagrams: false },
+  { path: '/docs/markdown/', diagrams: false },
+  { path: '/docs/callouts/', diagrams: false },
+  { path: '/docs/code-blocks/', diagrams: false },
   { path: '/no-such-page/', diagrams: false },
 ];
 

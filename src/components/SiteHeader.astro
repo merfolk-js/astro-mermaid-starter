@@ -3,37 +3,53 @@
 // behind a menu button (see src/scripts/site-menu.ts); without JavaScript it
 // shows as a row of links under the title instead.
 import { getCollection } from 'astro:content';
+import Search from '@/components/Search.astro';
 import SiteLogo from '@/components/SiteLogo.astro';
 import ThemeToggle from '@/components/ThemeToggle.astro';
 import { byDocOrder, navCurrent } from '@/lib/nav';
 import { withBase } from '@/lib/url';
 import { siteConfig } from '@/site.config';
 
-// Home, then every doc (ordered by frontmatter `order`). Adding a doc adds its
-// link; edit this list to add or remove the fixed links. The GitHub link after
-// them comes from `repoUrl` in src/site.config.ts. About is in the footer.
+// Home, then every guide (ordered by frontmatter `order`), then Examples, which lists the example
+// pages. Adding a guide adds its link; edit this list to add or remove the fixed links. The GitHub
+// link after them comes from `repoUrl` in src/site.config.ts. About is in the footer.
 const docs = (await getCollection('docs')).sort(byDocOrder);
-const links = [
-  { label: 'Home', href: withBase('') },
-  ...docs.map((doc) => ({ label: doc.data.title, href: withBase(`docs/${doc.id}/`) })),
-];
 const { pathname } = Astro.url;
+const hrefOf = (id: string) => withBase(`docs/${id}/`);
+const examplesHref = withBase('examples/');
+// An example page lives under /docs/, so the Examples link is told when one is open.
+const onExample = docs.some(
+  (doc) => doc.data.group === 'example' && navCurrent(pathname, hrefOf(doc.id)) === 'page',
+);
+const links = [
+  { label: 'Home', href: withBase(''), current: navCurrent(pathname, withBase('')) },
+  ...docs
+    .filter((doc) => doc.data.group === 'guide')
+    .map((doc) => ({
+      label: doc.data.title,
+      href: hrefOf(doc.id),
+      current: navCurrent(pathname, hrefOf(doc.id)),
+    })),
+  {
+    label: 'Examples',
+    href: examplesHref,
+    current: onExample ? ('true' as const) : navCurrent(pathname, examplesHref),
+  },
+];
 ---
 
 <header class="py-4">
   <site-menu class="flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-4">
-    <a href={withBase('')} class="mr-auto text-lg text-slate-700 sm:text-2xl dark:text-slate-100"
-      ><SiteLogo /></a
-    >
+    <a href={withBase('')} class="mr-auto text-lg text-heading sm:text-2xl"><SiteLogo /></a>
     <nav id="site-nav" aria-label="Site" class="order-last w-full lg:order-none lg:w-auto">
       <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium max-lg:flex-col max-lg:py-2">
         {
-          links.map(({ label, href }) => (
+          links.map(({ label, href, current }) => (
             <li>
               <a
                 href={href}
-                aria-current={navCurrent(pathname, href)}
-                class="block py-1 text-slate-600 underline-offset-4 hover:text-blue-600 hover:underline aria-[current]:text-slate-900 aria-[current]:underline dark:text-slate-300 dark:hover:text-blue-400 dark:aria-[current]:text-white"
+                aria-current={current}
+                class="block py-1 text-muted underline-offset-4 hover:text-accent hover:underline aria-[current]:text-heading aria-[current]:underline"
               >
                 {label}
               </a>
@@ -47,7 +63,7 @@ const { pathname } = Astro.url;
                 href={siteConfig.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-center gap-2 py-1 text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
+                class="flex items-center gap-2 py-1 text-muted hover:text-accent"
               >
                 <svg
                   aria-hidden="true"
@@ -65,10 +81,11 @@ const { pathname } = Astro.url;
         }
       </ul>
     </nav>
+    <Search />
     <button
       type="button"
       aria-controls="site-nav"
-      class="group h-9 w-9 cursor-pointer p-1.5 hover:text-blue-600 lg:hidden dark:hover:text-blue-400"
+      class="group h-9 w-9 cursor-pointer p-1.5 hover:text-accent lg:hidden"
       hidden
     >
       <span class="sr-only">Menu</span>
@@ -100,7 +117,7 @@ const { pathname } = Astro.url;
     </button>
     <!-- Divider between the nav (which ends in the GitHub icon) and the theme toggle: the two
          icons differ in size, and a rule between them keeps that from reading as a mistake. -->
-    <span aria-hidden="true" class="hidden h-5 w-px bg-slate-300 lg:block dark:bg-slate-700"></span>
+    <span aria-hidden="true" class="hidden h-5 w-px bg-rule lg:block"></span>
     <ThemeToggle />
   </site-menu>
 </header>
