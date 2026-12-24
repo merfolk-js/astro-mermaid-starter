@@ -24,6 +24,8 @@ All notable changes to this project are documented here. The format follows
   together. `markdown.shikiConfig` is gone from `astro.config.ts`; "Code blocks" in
   `docs/customizing.md` says how to go back.
 - `pnpm build` runs Pagefind after Astro, to build the search index.
+- The footer credits Mermaid, mermaid-lint and astro-mermaid-kit; Astro is named in "A free Astro
+  theme" beside them, and mermaid-lightbox comes with the kit.
 
 - Captions say what each diagram shows, after its type: "A Mermaid `flowchart`: how a page gets
   published". Write that part as `caption="..."` on the fence, or as the `caption` prop on
@@ -37,8 +39,9 @@ All notable changes to this project are documented here. The format follows
   page with Pagefind. A result quotes the line that matched and opens at its section.
 - Callouts: a quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or
   `[!CAUTION]`, as on GitHub, is drawn in its kind's colour with an icon.
-- Example pages for Markdown, callouts and code blocks, beside the ones for Mermaid diagrams and
-  MDX. A doc with `group: example` in its frontmatter joins them: it is listed on `/examples/` and
+- Example pages for Markdown, callouts, code blocks and the theme's colours and type, beside the
+  ones for Mermaid diagrams and MDX. The Colours and type page reads its swatches from
+  `src/styles/global.css`. A doc with `group: example` in its frontmatter joins them: it is listed on `/examples/` and
   links to the examples before and after it.
 - Code blocks have a copy button, a tab that names the file when the fence has `title="..."`, a
   terminal frame for shell blocks, marked lines (`{4}`), and tinted added and removed lines in a

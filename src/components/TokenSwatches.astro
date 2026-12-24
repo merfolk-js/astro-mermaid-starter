@@ -1,0 +1,72 @@
+---
+// A table of the theme's colours for the Colours and type page: a swatch in the current theme,
+// the variable, its Tailwind utility, and its light and dark values. The values are read from
+// src/styles/global.css at build time, so the table can't fall out of step with the site.
+import css from '@/styles/global.css?raw';
+import { THEME_SELECTORS, TOKEN_GROUPS, parseTokens } from '@/lib/theme-tokens';
+
+interface Props {
+  group: keyof typeof TOKEN_GROUPS;
+}
+
+const tokens: { name: string; use: string; utility?: string }[] = TOKEN_GROUPS[Astro.props.group];
+const light = parseTokens(css, THEME_SELECTORS.light);
+const dark = parseTokens(css, THEME_SELECTORS.dark);
+const hasUtility = tokens.some(({ utility }) => utility);
+---
+
+<div class="table-scroll" role="group" aria-label="Colours" tabindex="0">
+  <table class="token-swatches">
+    <thead>
+      <tr>
+        <th scope="col">Colour</th>
+        {hasUtility && <th scope="col">Utility</th>}
+        <th scope="col">Light</th>
+        <th scope="col">Dark</th>
+        <th scope="col">Paints</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        tokens.map(({ name, utility, use }) => (
+          <tr>
+            <th scope="row">
+              <span class="swatch" style={`background-color: var(${name})`} />
+              <code>{name}</code>
+            </th>
+            {hasUtility && <td>{utility && <code>{utility}</code>}</td>}
+            <td>
+              <code>{light[name]}</code>
+            </td>
+            <td>
+              <code>{dark[name]}</code>
+            </td>
+            <td>{use}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .token-swatches th[scope='row'] {
+    font-weight: 400;
+  }
+  .token-swatches :is(th, td) code {
+    white-space: nowrap;
+  }
+  /* The swatch is the colour in the theme being viewed; the ring keeps one that matches the page
+     visible. */
+  .swatch {
+    display: inline-block;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-inline-end: 0.625rem;
+    border: 1px solid var(--theme-rule);
+    border-radius: 0.375rem;
+    vertical-align: middle;
+    /* stylelint-disable-next-line plugin/use-baseline -- Print only: keeps the swatch on paper. */
+    print-color-adjust: exact;
+  }
+</style>

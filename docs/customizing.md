@@ -141,7 +141,14 @@ To re-colour the site, change the values there.
 | `--callout-*`           |                          | One per kind of callout; diffs use two of them           |
 
 `src/styles/theme.test.ts` holds every text colour to 4.5:1 on the page and on a surface, in both
-themes, so `pnpm test` fails on a value that is too faint. Two colours are repeated elsewhere, and
+themes, so `pnpm test` fails on a value that is too faint.
+
+The site shows all of this on its Colours and type page (`src/content/docs/colours-and-type.mdx`):
+a swatch of each colour with its light and dark value, the three font stacks, and the radii and
+widths in use. `src/components/TokenSwatches.astro` draws the tables from the values in
+`global.css`, and `TOKEN_GROUPS` in `src/lib/theme-tokens.ts` lists what each colour paints. Add a
+colour to `global.css` and a test fails until it is in that list, so the page stays complete.
+Delete the page, the component and the list if your site has no use for them. Two colours are repeated elsewhere, and
 tests check that they agree: the dark page is the diagram palette's dark `page` in
 `astro.config.ts`, and the surface is the code themes' background in `src/lib/code-theme.ts`. The
 logo's three colours, `--logo-*`, are separate, and only decorate.

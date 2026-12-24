@@ -46,7 +46,8 @@ small, generic and free of personal content, analytics and deploy configuration.
 - `src/content/docs/`: sample Markdown and MDX pages, a content collection (`src/content.config.ts`).
 - `src/layouts/`, `src/pages/`, `src/site.config.ts`: the minimal site. `src/styles/global.css`
   names the theme's colours (`--theme-*`, each with a light and a dark value) and gives Tailwind a
-  utility for each; `src/styles/components/` holds the code block, callout and search styles.
+  utility for each; `src/lib/theme-tokens.ts` reads them for the Colours and type page
+  (`src/components/TokenSwatches.astro`) and the contrast test; `src/styles/components/` holds the code block, callout and search styles.
 - `tests/build-output/`: Vitest checks against the built `dist/`. `tests/e2e/`: Playwright smoke
   tests in Chromium against `astro preview`, for what only runs in a browser. `tests/lint/`: proves the
   Mermaid lint gate fails on a broken diagram.
@@ -89,8 +90,9 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
   `astro.config.ts`.
 - Colour markup with the theme's utilities (`bg-page`, `text-muted`, `border-rule`, `text-accent`),
   not Tailwind's palette (`text-slate-600 dark:text-slate-300`), and CSS with the `--theme-*`
-  variables. A new colour gets a light and a dark value in `global.css` and a line in
-  `src/styles/theme.test.ts`, which holds text colours to 4.5:1.
+  variables. A new colour gets a light and a dark value in `global.css`, a line in
+  `src/styles/theme.test.ts`, which holds text colours to 4.5:1, and an entry in `TOKEN_GROUPS`
+  (`src/lib/theme-tokens.ts`), which puts it on the Colours and type page.
 - Each kind of content the theme styles has an example page. When you add or change one, update
   its page, and add a page (`group: example`) for a new kind.
 - Let Prettier lay out diagram source: run `pnpm format` instead of re-indenting by hand.

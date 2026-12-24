@@ -15,6 +15,7 @@ const PAGES = [
   { path: '/docs/markdown/', diagrams: false },
   { path: '/docs/callouts/', diagrams: false },
   { path: '/docs/code-blocks/', diagrams: false },
+  { path: '/docs/colours-and-type/', diagrams: false },
   { path: '/no-such-page/', diagrams: false },
 ];
 

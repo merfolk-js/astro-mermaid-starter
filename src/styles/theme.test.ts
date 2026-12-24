@@ -2,24 +2,13 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '../lib/contrast';
+import { THEME_SELECTORS, parseTokens } from '../lib/theme-tokens';
 
 const css = readFileSync(resolve('src/styles/global.css'), 'utf8');
 
-/** The custom properties a rule declares, by name. */
-function tokens(selector: string): Record<string, string> {
-  const start = css.indexOf(`${selector} {`);
-  expect(start, selector).toBeGreaterThanOrEqual(0);
-  const block = css.slice(start, css.indexOf('\n}', start));
-  const theme: Record<string, string> = {};
-  for (const [, name = '', value = ''] of block.matchAll(/(--[\w-]+): (#[0-9a-f]{6});/g)) {
-    theme[name] = value;
-  }
-  return theme;
-}
-
 const themes = [
-  ['light', tokens(':root')],
-  ['dark', tokens("html[data-theme='dark']")],
+  ['light', parseTokens(css, THEME_SELECTORS.light)],
+  ['dark', parseTokens(css, THEME_SELECTORS.dark)],
 ] as const;
 
 // What is drawn as text, and so needs 4.5:1 on the page and on a surface (WCAG AA).

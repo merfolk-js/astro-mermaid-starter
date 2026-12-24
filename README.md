@@ -82,8 +82,9 @@ After creating your repository, replace the template's details with your own:
   [lychee](https://lychee.cli.rs) link check of the built site.
 - **Automation:** a Husky pre-commit hook that runs lint-staged on staged files, GitHub Actions CI,
   CodeQL and Dependabot.
-- **Sample content:** a getting started guide and five example pages under `src/content/docs/`:
-  fourteen stable Mermaid diagram types, Markdown, callouts, code blocks and MDX components.
+- **Sample content:** a getting started guide and six example pages under `src/content/docs/`:
+  fourteen stable Mermaid diagram types, Markdown, callouts, code blocks, MDX components, and the
+  theme's colours and type.
 
 ## Scripts
 

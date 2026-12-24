@@ -101,7 +101,14 @@ describe('"On this page" nav', () => {
 });
 
 describe('examples', () => {
-  const examples = ['diagram-gallery', 'markdown', 'callouts', 'code-blocks', 'mdx-components'];
+  const examples = [
+    'diagram-gallery',
+    'markdown',
+    'callouts',
+    'code-blocks',
+    'mdx-components',
+    'colours-and-type',
+  ];
   const hrefs = examples.map((id) => `/docs/${id}/`);
   const cardLinks = (html) =>
     [...html.matchAll(/<li style="--c: var\(--logo-\w+\)"[^>]*>\s*<a href="([^"]+)"/g)].map(
@@ -132,13 +139,12 @@ describe('examples', () => {
 describe('footer', () => {
   const footer = readBuilt('index.html').match(/<footer\b.*?<\/footer>/s)?.[0] ?? '';
 
-  it('credits Astro, Mermaid, mermaid-lint, astro-mermaid-kit and mermaid-lightbox', () => {
+  it('credits Mermaid, mermaid-lint and astro-mermaid-kit', () => {
     expect(footer).toMatch(
-      /Built with <a [^>]*>Astro<\/a>,\s+<a [^>]*>Mermaid<\/a>,\s+<a [^>]*>mermaid-lint<\/a>,\s+<a [^>]*>astro-mermaid-kit<\/a> and\s+<a [^>]*>mermaid-lightbox<\/a>\./,
+      /Built with <a [^>]*>Mermaid<\/a>,\s+<a [^>]*>mermaid-lint<\/a>, and\s+<a [^>]*>astro-mermaid-kit<\/a>\./,
     );
     expect(footer).toContain('href="https://mermaidlint.com"');
     expect(footer).toContain('href="https://merfolk-astro.jasonworden.com"');
-    expect(footer).toContain('href="https://merfolk-mermaid-lightbox.jasonworden.com"');
   });
 
   it('marks About as the current page only on the About page', () => {

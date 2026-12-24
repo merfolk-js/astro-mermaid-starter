@@ -102,6 +102,18 @@ describe('code blocks', () => {
   });
 });
 
+describe('colours and type', () => {
+  const html = readBuilt('docs/colours-and-type/index.html');
+
+  it("shows each theme colour with the stylesheet's light and dark values", () => {
+    expect(html).toMatch(
+      /<span class="swatch"[^>]*style="background-color: var\(--theme-accent\)"[^>]*><\/span>\s*<code[^>]*>--theme-accent<\/code>.*?<code[^>]*>text-accent<\/code>.*?<code[^>]*>#0b7568<\/code>.*?<code[^>]*>#5fd4b3<\/code>/s,
+    );
+    // Nine theme colours, five callout colours and the logo's three.
+    expect(count(html, /<span class="swatch"/g)).toBe(17);
+  });
+});
+
 describe('search', () => {
   it('has a button and a dialog on every page', () => {
     for (const page of builtPages()) {
