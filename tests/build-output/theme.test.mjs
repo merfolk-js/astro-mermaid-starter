@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { builtPages, count, dist, readBuilt } from './helpers.mjs';
+import { builtPages, builtStylesheets, count, dist, readBuilt } from './helpers.mjs';
 
 // What the theme adds to Markdown, checked in the built example pages.
 
@@ -71,6 +71,12 @@ describe('code blocks', () => {
   it('are drawn by Expressive Code', () => {
     expect(blocks.length).toBeGreaterThan(8);
     expect(html).not.toContain('astro-code');
+  });
+
+  it('have room above and below, so two in a row do not touch', () => {
+    expect(builtStylesheets(html)).toMatch(
+      /:where\(\.prose\) \.expressive-code\{margin-block:1\.75em\}/,
+    );
   });
 
   it("put a fence's title in a tab", () => {
