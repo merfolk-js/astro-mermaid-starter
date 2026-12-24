@@ -16,6 +16,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `THIRD-PARTY-LICENSES`, with the notices for the Iconoir and Tabler icons in the theme toggle,
+  and for the Cactus theme, which the toggle started from.
 - The template targets Baseline Widely available. Stylelint (`stylelint-plugin-use-baseline`) and
   ESLint (`eslint-plugin-baseline-js`) flag CSS and JavaScript features outside it, and
   `vite.build.target` follows it, so the CSS gets the prefixes and fallbacks older Safari needs.
