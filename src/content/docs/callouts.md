@@ -14,13 +14,18 @@ it.
 > Diagrams are drawn in the browser, so the build never runs Mermaid.
 ```
 
+That Markdown gives this callout:
+
+> [!NOTE]
+> Diagrams are drawn in the browser, so the build never runs Mermaid.
+
 ## The five kinds
 
 ### Note
 
 > [!NOTE]
-> Something worth knowing, that the reader could still skip. Diagrams are drawn in the browser, so
-> the build never runs Mermaid.
+> Something worth knowing, that the reader could still skip. Each diagram on this site has a
+> button that shows its source.
 
 ### Tip
 

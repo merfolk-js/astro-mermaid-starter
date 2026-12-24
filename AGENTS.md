@@ -24,7 +24,7 @@ small, generic and free of personal content, analytics and deploy configuration.
   outside links in a new tab, `callouts.ts` turns `> [!NOTE]` quotes into callouts, and `tables.ts`
   wraps tables in a box that scrolls and names task-list checkboxes.
 - `src/lib/code-theme.ts`: the code blocks' light and dark colours, as Shiki themes, and the
-  transformer that marks a `diff` block's lines.
+  transformers that mark a `diff` block's lines and give a block its header.
 - `src/lib/search-results.ts`: what a search result says. `src/components/Search.astro`,
   `src/scripts/search.ts` and `pagefind.yml` are the rest of search; `pnpm build` runs Pagefind
   after Astro, so search works under `pnpm preview`, not `pnpm dev`.

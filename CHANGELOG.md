@@ -38,6 +38,8 @@ All notable changes to this project are documented here. The format follows
   MDX. A doc with `group: example` in its frontmatter joins them: it is listed on `/examples/` and
   links to the examples before and after it.
 - A `diff` code block tints its added and removed lines.
+- A code block has a header that names its language, and its file when the fence has
+  `title="..."`.
 - A Markdown table scrolls sideways in its own box when it is wider than the page, and a
   task-list checkbox is named after its item for assistive tech.
 - Tests that hold the theme's text colours and the code colours to 4.5:1 contrast.

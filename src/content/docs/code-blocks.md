@@ -10,11 +10,20 @@ page ships no highlighting script. The colours are the theme's own, in `src/lib/
 palette for the light theme and one for the dark, and a colour means the same in both. Switch the
 theme with the button in the header to compare them.
 
-## Languages
+## Languages and titles
 
-Name the language after the opening fence. TypeScript:
+Name the language after the opening fence, and the block's header shows it. Add `title="..."` to
+name the file the code belongs in:
 
-```ts
+````markdown
+```ts title="src/lib/nav.ts"
+export function tocHeadings(headings) {}
+```
+````
+
+That fence gives this block:
+
+```ts title="src/lib/nav.ts"
 import type { MarkdownHeading } from "astro";
 
 /** The headings to list under "On this page": h2 and h3 only. */

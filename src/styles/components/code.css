@@ -9,6 +9,49 @@
   line-height: 1.7;
 }
 
+/* A block with a header (src/lib/code-theme.ts) is a figure: the header names its file, its
+   language or both, and the block joins on under it. */
+.prose .code-figure {
+  border: 1px solid var(--theme-rule);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--theme-surface);
+}
+.prose .code-figure > pre.astro-code-themes {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.prose .code-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--theme-rule);
+  background: color-mix(in srgb, var(--theme-rule) 35%, var(--theme-surface));
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--theme-muted);
+}
+.code-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--theme-heading);
+}
+.code-language {
+  flex: none;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.code-title + .code-language {
+  margin-inline-start: auto;
+}
+
 /* A `diff` block: src/lib/code-theme.ts marks its added and removed lines, and each takes a tint
    and a line down its left edge. The lines are pulled out to the block's edges, so the tint is not
    a ragged strip behind the text. Tailwind Typography pads a block by different amounts at its

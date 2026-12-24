@@ -300,6 +300,17 @@ of two of [Shiki's themes](https://shiki.style/themes) and delete `code-theme.ts
 one theme in both site themes, replace `themes` with `theme: '<name>'` and delete the dark rule in
 `code.css`.
 
+### Headers and titles
+
+A block with a language has a header that names it, so a block of Markdown source is not mistaken
+for the thing it produces. A fence with `title="..."`, such as ` ```ts title="astro.config.ts" `,
+names its file there too. `codeHeader()` in `code-theme.ts` is the Shiki transformer that adds it:
+the block becomes a `<figure>` and the header its caption, styled by `.code-figure` and
+`.code-header` in `code.css`. `LANGUAGE_NAMES` in the same file maps a fence's language to what
+the header shows (`ts` to "TypeScript"); a language not listed is shown as written. A block with no
+language has no header. To drop headers, remove `codeHeader()` from `transformers` in
+`astro.config.ts`.
+
 ### Diffs
 
 A `diff` code block tints its added and removed lines. `diffLines()` in `code-theme.ts` is a Shiki

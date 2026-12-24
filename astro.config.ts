@@ -6,7 +6,7 @@ import { defineConfig } from 'astro/config';
 import tsxGrammar from 'shiki/langs/tsx.mjs';
 import mermaidKit from '@merfolk-js/astro-mermaid-kit';
 import { definePalette } from '@merfolk-js/astro-mermaid-kit/palettes';
-import { CODE_THEMES, diffLines } from './src/lib/code-theme';
+import { CODE_THEMES, codeHeader, diffLines } from './src/lib/code-theme';
 import { ICON_PACKS } from './src/lib/mermaid-icons';
 import { satteriCalloutsPlugin } from './src/plugins/callouts';
 import { satteriExternalLinksPlugin } from './src/plugins/external-links';
@@ -55,8 +55,9 @@ export default defineConfig({
       // --shiki-dark variables, which src/styles/global.css switches to under data-theme="dark".
       // The site's own pair, in src/lib/code-theme.ts.
       themes: CODE_THEMES,
-      // Tints the added and removed lines of a `diff` block.
-      transformers: [diffLines()],
+      // Tints the added and removed lines of a `diff` block, and gives each block a header that
+      // names its language, and its file when the fence has `title="..."`.
+      transformers: [diffLines(), codeHeader()],
       // The MDX grammar highlights imports, exports and JSX with the TSX grammar, which Shiki
       // doesn't load with it. Without this, an `mdx` code block is almost uncoloured.
       langs: tsxGrammar,

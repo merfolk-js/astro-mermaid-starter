@@ -83,6 +83,29 @@ describe('code blocks', () => {
     expect(count(diff, /<span class="line">/g)).toBe(1);
   });
 
+  it('gives a block a header that names its language', () => {
+    expect(html).toMatch(
+      /<figure class="code-figure"><figcaption class="code-header"><span class="code-language" data-pagefind-ignore(="")?>JSON<\/span><\/figcaption><pre class="astro-code/,
+    );
+  });
+
+  it("puts a fence's title in the header, before the language", () => {
+    expect(html).toMatch(
+      /<figcaption class="code-header"><span class="code-title">src\/lib\/nav\.ts<\/span><span class="code-language"[^>]*>TypeScript<\/span><\/figcaption>/,
+    );
+  });
+
+  it('gives a block with no language no header', () => {
+    expect(html).toMatch(/<pre class="astro-code[^>]*data-language="plaintext"/);
+    expect(html).not.toMatch(/<\/figcaption><pre class="astro-code[^>]*data-language="plaintext"/);
+  });
+
+  it("leaves a diagram's source view without one", () => {
+    const gallery = readBuilt('docs/diagram-gallery/index.html');
+    expect(gallery).toContain('data-language="mermaid"');
+    expect(gallery).not.toContain('code-figure');
+  });
+
   it('leaves the lines of other languages unmarked', () => {
     const others = html.replace(/<pre class="astro-code[^>]*data-language="diff".*?<\/pre>/s, '');
     expect(others).not.toMatch(/diff-(add|remove)/);
