@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -24,25 +24,57 @@ const svg = fixture(
     '<rect width="120" height="63" fill="#ff0000"/></svg>',
 );
 
+/** A post in the temporary folder with this frontmatter. Its text has a `src:` of its own. */
+function post(frontmatter: string, newline = '\n') {
+  const source = `---\ntitle: A post\n${frontmatter}\n---\n\ncover:\n  src: ./no.png\n`;
+  return { id: 'a-post', filePath: fixture('a-post.md', source.replaceAll('\n', newline)) };
+}
+
 describe('coverFile', () => {
-  const post = (frontmatter: string) => ({
-    id: 'a-post',
-    filePath: fixture('a-post.md', `---\ntitle: A post\n${frontmatter}\n---\n\nsrc: ./no.png\n`),
-  });
+  fixture('a,b}.svg', '<svg/>');
+  mkdirSync(path.join(folder, 'posts'));
 
   it.each([
-    'cover:\n  src: ./cover.svg\n  alt: Red.',
-    'cover:\n  alt: Red.\n  src: "./cover.svg"',
-    "cover:\n  src: './cover.svg' # the art\n  alt: Red.",
-    'cover: { src: ./cover.svg, alt: Red. }',
-    'cover: { alt: Red., src: cover.svg }',
-  ])('reads the path from the post: %j', (frontmatter) => {
-    expect(coverFile(post(frontmatter))).toBe(svg);
+    ['cover:\n  src: ./cover.svg\n  alt: Red.', 'cover.svg'],
+    ['cover:\n  alt: Red.\n  src: "./cover.svg"', 'cover.svg'],
+    ["cover:\n  src: './cover.svg' # the art\n  alt: Red.", 'cover.svg'],
+    ['cover:\n  # src: ./old.svg\n  src: ./cover.svg\n  alt: Red.', 'cover.svg'],
+    ['cover:\n  alt: "Set src: here"\n  src: ./cover.svg', 'cover.svg'],
+    ['cover:\n  src: ./a,b}.svg\n  alt: Red.', 'a,b}.svg'],
+    ['cover: { src: ./cover.svg, alt: Red. }', 'cover.svg'],
+    ['cover: { alt: "src: no", src: "cover.svg" }', 'cover.svg'],
+    ['cover: {\n  alt: Red.,\n  src: ./cover.svg,\n}', 'cover.svg'],
+  ])('reads the path from the post: %j', (frontmatter, name) => {
+    expect(coverFile(post(frontmatter), folder)).toBe(path.join(folder, name));
   });
 
-  it('names the post when the path leads to no file', () => {
-    expect(() => coverFile(post('cover:\n  src: "@/assets/a.png"\n  alt: A.'))).toThrow(
-      /Post "a-post".*path from the post's file/,
+  it('reads a post with Windows line endings', () => {
+    expect(coverFile(post('cover:\n  src: ./cover.svg\n  alt: Red.', '\r\n'), folder)).toBe(svg);
+  });
+
+  it("starts a relative post path at the root, and `../` at the post's folder", () => {
+    fixture('posts/a-post.md', '---\ncover:\n  src: ../cover.svg\n  alt: Red.\n---\n');
+    expect(coverFile({ id: 'a-post', filePath: 'posts/a-post.md' }, folder)).toBe(svg);
+  });
+
+  it('names the post and the path tried when there is no cover file', () => {
+    expect(() => coverFile(post('cover:\n  src: ./gone.png\n  alt: A.'), folder)).toThrow(
+      `Post "a-post": no cover file at ${path.join(folder, 'gone.png')}.`,
+    );
+    expect(() => coverFile(post('cover:\n  src: ./gone.png\n  alt: A.'), folder)).not.toThrow(
+      /alias/,
+    );
+  });
+
+  it('says that import aliases are not supported, for one', () => {
+    expect(() => coverFile(post('cover:\n  src: "@/assets/a.png"\n  alt: A.'), folder)).toThrow(
+      /Import aliases are not supported/,
+    );
+  });
+
+  it('names the post when its own file is not there', () => {
+    expect(() => coverFile({ id: 'a-post', filePath: 'gone.md' }, folder)).toThrow(
+      `Post "a-post": could not read its file, ${path.join(folder, 'gone.md')}`,
     );
   });
 });

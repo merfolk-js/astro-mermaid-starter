@@ -1,6 +1,8 @@
 // Builds each post's share image, og/blog/<id>.png: its cover, cropped to the card's size, or a
 // card drawn from its title. The cards of the other pages are built by ../[...key].png.ts.
+import { fileURLToPath } from 'node:url';
 import type { APIRoute, GetStaticPaths } from 'astro';
+import { root } from 'astro:config/server';
 import { coverFile, coverPng } from '@/components/blog/cover-image';
 import { getPosts } from '@/components/blog/get-posts';
 import { renderOgImage } from '@/lib/og-image';
@@ -18,7 +20,7 @@ export const getStaticPaths = (async () =>
     props: {
       title: post.data.title,
       description: post.data.description,
-      cover: post.data.cover && coverFile(post),
+      cover: post.data.cover && coverFile(post, fileURLToPath(root)),
     },
   }))) satisfies GetStaticPaths;
 
