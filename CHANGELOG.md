@@ -188,7 +188,7 @@ All notable changes to this project are documented here. The format follows
   figure markup is identical, and the stylesheet gains only the rules for the kit's new fence
   options and the lightbox's non-diagram items, which the template does not use. Kit 0.3.0 added
   written captions (` ```mermaid caption="..." `), per-diagram `width` and `align`, and an opt-in
-  ELK layout; see its [changelog](https://github.com/merfolk-js/astro-mermaid-kit/blob/main/CHANGELOG.md).
+  ELK layout; see its [changelog](https://github.com/merfolk-js/mermaid-kit/blob/main/CHANGELOG.md).
   GitHub links, `package.json`'s `repository`, `repoUrl` in `src/site.config.ts` and the
   `pnpm create astro --template` command now point to `merfolk-js/astro-mermaid-starter`.
 
