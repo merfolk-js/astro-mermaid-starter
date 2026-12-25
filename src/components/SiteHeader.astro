@@ -41,10 +41,15 @@ const links = [
 ---
 
 <header class="py-4 lg:py-6">
+  {
+    /* Below `sm` the logo's size follows the screen, so it shares a row with the three buttons down
+       to 320px. 9.5rem is the page's padding plus the buttons and their gaps. 13.5 is the logo's
+       width in ems in a wide fallback font, with a little spare: the logo's font differs by system. */
+  }
   <site-menu class="flex flex-wrap items-center gap-x-1 gap-y-2 sm:gap-x-4 lg:gap-x-6">
     <a
       href={withBase('')}
-      class="mr-auto flex min-h-9 items-center text-sm text-heading min-[360px]:text-lg sm:text-2xl"
+      class="mr-auto flex min-h-9 items-center text-[length:clamp(0.75rem,(100vw_-_9.5rem)_/_13.5,1.125rem)] text-heading sm:text-2xl"
       ><SiteLogo /></a
     >
     <nav id="site-nav" aria-label="Site" class="order-last w-full lg:order-none lg:w-auto">

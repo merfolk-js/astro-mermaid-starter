@@ -48,23 +48,38 @@ test('the text sits beside "On this page" where there is no room to centre it', 
   expect(scrolls).toBe(false);
 });
 
-for (const width of [320, 360, 390]) {
-  test(`the header's logo and buttons share one row at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 700 });
-    await page.goto(PAGE);
-    const tops = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('header site-menu > :not(nav)')]
-        .filter((part) => part.offsetWidth > 0)
-        .map((part) => {
-          const { top, height } = part.getBoundingClientRect();
-          return Math.round(top + height / 2);
-        }),
-    );
+// The logo is set in the system's rounded or default font, so its width differs by system. The
+// second pass sets it in a wide one, as a system without a rounded font may.
+const LOGO_FONTS = [
+  { name: "the system's font", css: '' },
+  {
+    name: 'a wide font',
+    css: '.site-logo { font-family: Verdana, "DejaVu Sans", sans-serif !important; }',
+  },
+];
 
-    // The logo, search, the menu button and the theme toggle.
-    expect(tops).toHaveLength(4);
-    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(2);
-  });
+for (const width of [320, 360, 390]) {
+  for (const font of LOGO_FONTS) {
+    test(`the header's logo and buttons share one row at ${width}px, in ${font.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto(PAGE);
+      if (font.css) await page.addStyleTag({ content: font.css });
+      const tops = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('header site-menu > :not(nav)')]
+          .filter((part) => part.offsetWidth > 0)
+          .map((part) => {
+            const { top, height } = part.getBoundingClientRect();
+            return Math.round(top + height / 2);
+          }),
+      );
+
+      // The logo, search, the menu button and the theme toggle.
+      expect(tops).toHaveLength(4);
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(2);
+    });
+  }
 }
 
 test('no footer link wraps at 320px', async ({ page }) => {
