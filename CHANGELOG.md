@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The header's links have more room: wider gaps between them on wide screens, and taller rows,
+  larger text and a rule above and below in the menu on narrow ones.
 - The footer is roomier: the logo over the credits, beside the site's links in columns (the guides
   and a few examples, the blog and its feed, About and the repository), in place of one line. It moved from
   `src/layouts/Base.astro` to `src/components/SiteFooter.astro`; a site that edited the old footer
