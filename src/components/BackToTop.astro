@@ -1,14 +1,14 @@
 ---
-// A round arrow in the corner of the screen, which appears once the header has scrolled out of
-// view and takes the reader back to the top (src/scripts/back-to-top.ts). Without JavaScript it
-// stays hidden. It sits after the header in the page, so after a click the Tab key carries on
-// into the page's text.
+// A round arrow in a thick accent ring, in the corner of the screen. It appears once the header
+// has scrolled out of view and takes the reader back to the top (src/scripts/back-to-top.ts).
+// Without JavaScript it stays hidden. It sits after the header in the page, so after a click the
+// Tab key carries on into the page's text.
 ---
 
 <button
   type="button"
   data-back-to-top
-  class="invisible fixed right-4 bottom-4 z-30 flex h-11 w-11 translate-y-2 cursor-pointer items-center justify-center rounded-full border border-rule bg-surface text-heading opacity-0 shadow-lg transition-[opacity,translate,visibility] duration-200 hover:border-accent hover:text-accent data-show:visible data-show:translate-y-0 data-show:opacity-100 motion-reduce:transition-none sm:right-6 sm:bottom-6 print:hidden"
+  class="invisible fixed right-4 bottom-4 z-30 flex h-12 w-12 translate-y-2 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-accent bg-page text-accent opacity-0 transition-[opacity,translate,visibility,background-color,color] duration-200 hover:bg-accent hover:text-on-accent data-show:visible data-show:translate-y-0 data-show:opacity-100 motion-reduce:transition-none sm:right-6 sm:bottom-6 print:hidden"
 >
   <span class="sr-only">Back to top</span>
   <svg
@@ -18,7 +18,7 @@
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="2.25"
+    stroke-width="2.6"
     stroke-linecap="round"
     stroke-linejoin="round"
   >
