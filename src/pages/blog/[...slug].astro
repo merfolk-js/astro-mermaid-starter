@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import { getPosts, type Post, postHref } from '@/components/blog/get-posts';
 import { seriesPlace } from '@/components/blog/posts';
@@ -21,7 +22,7 @@ export async function getStaticPaths() {
 
 const { post, place, previous, next } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, description, pubDate, updatedDate, tags } = post.data;
+const { title, description, pubDate, updatedDate, tags, cover } = post.data;
 const link = (entry: Post | undefined) =>
   entry && { title: entry.data.title, href: postHref(entry.id) };
 ---
@@ -31,10 +32,28 @@ const link = (entry: Post | undefined) =>
   {description}
   toc={tocHeadings(headings)}
   ogImage={ogImagePath(`blog/${post.id}`)}
+  ogImageAlt={cover?.alt}
   eyebrow={{ label: 'Blog', href: withBase('blog/') }}
   article={{ publishedTime: pubDate, modifiedTime: updatedDate, tags }}
 >
   <PostMeta slot="meta" {post} />
+  {
+    cover && (
+      <Fragment slot="meta">
+        <Image
+          src={cover.src}
+          alt={cover.alt}
+          width={1536}
+          widths={[768, 1536]}
+          sizes="(min-width: 48rem) 48rem, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="not-prose mb-8 aspect-[1200/630] w-full rounded-xl object-cover"
+          data-pagefind-ignore
+        />
+      </Fragment>
+    )
+  }
   {place && <SeriesNav slot="meta" {place} position="top" />}
   <Content />
   {place && <SeriesNav {place} position="end" />}

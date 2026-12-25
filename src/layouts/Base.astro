@@ -27,6 +27,8 @@ interface Props {
    * Defaults to the site-wide card, which shows the site's title and description.
    */
   ogImage?: string | undefined;
+  /** What `ogImage` shows. Defaults to the title it is drawn with. */
+  ogImageAlt?: string | undefined;
   /**
    * Keep the page out of search results and the sitemap, while crawlers still follow its links. For
    * the 404 page, which is served at whatever address was missing, so it gets no canonical link.
@@ -44,6 +46,7 @@ const {
   description = siteConfig.description,
   wide = false,
   ogImage,
+  ogImageAlt = ogImage ? title : siteConfig.title,
   noindex = false,
   article,
 } = Astro.props;
@@ -53,7 +56,6 @@ const {
 const canonicalUrl = noindex ? undefined : new URL(Astro.url.pathname, Astro.site).href;
 
 const ogImageUrl = new URL(withBase(ogImage ?? ogImagePath('default')), Astro.site).href;
-const ogImageAlt = ogImage ? title : siteConfig.title;
 ---
 
 <html lang="en">

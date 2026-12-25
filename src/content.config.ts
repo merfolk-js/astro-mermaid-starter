@@ -40,7 +40,16 @@ const blog = defineCollection({
       /** A draft shows under `pnpm dev`, marked as one, and is left out of `pnpm build`. */
       draft: z.boolean().default(false),
       /** An image beside the post, at least 1200 pixels wide unless it is an SVG. */
-      cover: z.object({ src: image(), alt: z.string() }).optional(),
+      cover: z
+        .preprocess(
+          // `file` keeps the path as written: the share image reads an SVG cover's file from it.
+          (cover) =>
+            typeof cover === 'object' && cover && 'src' in cover
+              ? { ...cover, file: cover.src }
+              : cover,
+          z.object({ src: image(), file: z.string(), alt: z.string() }),
+        )
+        .optional(),
     }),
 });
 

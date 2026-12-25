@@ -1,7 +1,8 @@
 ---
 // The posts, a card each, newest first. The title's link covers its card, so there is one link
 // per post and its name is the title. The tags' links sit above it. A series post also says
-// which part it is.
+// which part it is. A cover tops its post's card, where other cards have a coloured bar.
+import { Image } from 'astro:assets';
 import { getPosts, type Post, postHref } from './get-posts';
 import { formatDate, isoDate, seriesPlace } from './posts';
 import TagList from './TagList.astro';
@@ -28,7 +29,19 @@ const cards = posts.map((post) => ({ ...post, place: seriesPlace(post.id, all) }
         style={`--c: var(--logo-${colors[i % colors.length]})`}
         class="group relative flex flex-col rounded-xl border border-rule bg-surface p-5 transition-colors hover:border-[var(--c)] has-[[data-title]:focus-visible]:outline-2 has-[[data-title]:focus-visible]:outline-offset-2 has-[[data-title]:focus-visible]:outline-accent"
       >
-        <span aria-hidden="true" class="mb-4 block h-1.5 w-10 rounded-full bg-[var(--c)]" />
+        {data.cover ? (
+          // Flush with the card's top: pulled out over its padding, its corners inside the border.
+          <Image
+            src={data.cover.src}
+            alt={data.cover.alt}
+            width={960}
+            widths={[480, 960]}
+            sizes="(min-width: 64rem) 31rem, (min-width: 40rem) 50vw, 100vw"
+            class="-mx-5 -mt-5 mb-4 aspect-[1200/630] w-[calc(100%+2.5rem)] max-w-none rounded-t-[calc(var(--radius-xl)-1px)] object-cover"
+          />
+        ) : (
+          <span aria-hidden="true" class="mb-4 block h-1.5 w-10 rounded-full bg-[var(--c)]" />
+        )}
         <p class="flex flex-wrap items-center gap-2 font-sans text-sm text-muted">
           {data.draft && (
             <span class="rounded border border-rule px-1.5 py-0.5 text-xs font-semibold tracking-wider text-heading uppercase">

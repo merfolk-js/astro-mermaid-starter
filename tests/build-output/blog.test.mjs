@@ -18,6 +18,7 @@ const posts = fs
     const field = (name) => source.match(new RegExp(`^${name}: (.+)$`, 'm'))?.[1];
     // The frontmatter alone: a post's text can show a `series` block as an example.
     const series = source.split(/^---$/m)[1].match(/^series:\n {2}name: (.+)\n {2}part: (\d+)$/m);
+    const cover = source.split(/^---$/m)[1].match(/^cover:\n {2}src: .+\n {2}alt: (.+)$/m);
     return {
       slug: file.replace(/\.mdx?$/, ''),
       title: field('title'),
@@ -25,6 +26,7 @@ const posts = fs
       pubDate: field('pubDate'),
       updatedDate: field('updatedDate'),
       draft: field('draft') === 'true',
+      cover: cover && { alt: cover[1].replace(/^(["'])(.*)\1$/, '$2') },
       series: series && { name: series[1], part: Number(series[2]) },
       // An inline YAML array, lower-cased with repeats dropped, as the schema does.
       tags: [
@@ -320,6 +322,86 @@ describe('series', () => {
         .find(Boolean);
       expect(textOf(`<li style="--c:${card}`), post.slug).not.toMatch(/Part \d+ ·/);
     }
+  });
+});
+
+describe('covers', () => {
+  const covered = published.filter((post) => post.cover);
+  const plain = published.filter((post) => !post.cover);
+
+  /** The `<img>` tags in a piece of HTML, as their attributes. */
+  const images = (html) =>
+    [...html.matchAll(/<img\b[^>]*>/g)].map(([tag]) =>
+      Object.fromEntries(
+        [...tag.matchAll(/ ([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, decodeEntities(v)]),
+      ),
+    );
+  // A post page's cover comes before the text, where a post's own images cannot.
+  const coverOf = (post) => images(pageOf(post).split('id="page-text"')[0]);
+  const cardImages = (post) =>
+    images(
+      builtPages()
+        .filter((file) => /^blog\/(\d+\/)?index\.html$/.test(file))
+        .flatMap((file) => readBuilt(file).split('<li style="--c:').slice(1))
+        .find((html) => html.includes(`href="/blog/${post.slug}/"`))
+        .split('</li>')[0],
+    );
+  /** Every file a srcset names is in the build. */
+  const missingFrom = (srcset) =>
+    srcset
+      .split(',')
+      .map((candidate) => candidate.trim().split(' ')[0])
+      .filter((url) => !fs.existsSync(path.join(dist, url)));
+
+  it('has posts with and without a cover, which the tests below rely on', () => {
+    expect(covered.length).toBeGreaterThan(0);
+    expect(plain.length).toBeGreaterThan(0);
+  });
+
+  it.each(covered)('$slug shows its cover on its page, loaded at once', (post) => {
+    const found = coverOf(post);
+    expect(found).toHaveLength(1);
+    const [img] = found;
+    expect(img.alt).toBe(post.cover.alt);
+    expect(img.loading).toBe('eager');
+    expect(img.fetchpriority).toBe('high');
+    expect(Number(img.width)).toBeGreaterThan(0);
+    expect(Number(img.height)).toBeGreaterThan(0);
+    expect(img.srcset).toMatch(/ 768w,.* 1536w/);
+    expect(missingFrom(img.srcset)).toEqual([]);
+    // Under the byline, above the series box.
+    const html = pageOf(post);
+    expect(html.indexOf('<time')).toBeLessThan(html.indexOf('<img'));
+    if (post.series) {
+      expect(html.indexOf('<img')).toBeLessThan(html.indexOf(`aria-label="${post.series.name},`));
+    }
+  });
+
+  it.each(covered)('$slug shows its cover on its card, loaded lazily', (post) => {
+    const found = cardImages(post);
+    expect(found).toHaveLength(1);
+    const [img] = found;
+    expect(img.alt).toBe(post.cover.alt);
+    expect(img.loading).toBe('lazy');
+    expect(Number(img.width)).toBeGreaterThan(0);
+    expect(Number(img.height)).toBeGreaterThan(0);
+    expect(img.srcset).toMatch(/ 480w,.* 960w/);
+    expect(missingFrom(img.srcset)).toEqual([]);
+  });
+
+  it.each(covered)('$slug has its cover, at 1200×630, as its share image', (post) => {
+    const meta = readMetaTags(pageOf(post));
+    expect(meta['og:image:alt']).toBe(post.cover.alt);
+    const png = fs.readFileSync(path.join(dist, new URL(meta['og:image']).pathname));
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(png.subarray(12, 16).toString('latin1')).toBe('IHDR');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  it.each(plain)('$slug, without a cover, has no cover image', (post) => {
+    expect(coverOf(post)).toEqual([]);
+    expect(cardImages(post)).toEqual([]);
+    expect(readMetaTags(pageOf(post))['og:image:alt']).toBe(post.title);
   });
 });
 
