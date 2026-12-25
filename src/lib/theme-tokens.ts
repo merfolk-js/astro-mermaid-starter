@@ -52,6 +52,9 @@ export const TOKEN_GROUPS = {
   logo: [
     { name: '--logo-pink', use: 'The logo, home page icons, example cards' },
     { name: '--logo-green', use: 'The logo, home page icons, example cards' },
-    { name: '--logo-amber', use: 'The logo, home page icons, example cards' },
+    {
+      name: '--logo-amber',
+      use: "The logo, home page icons, example cards, the dark theme toggle's sun under the mouse",
+    },
   ],
 } satisfies Record<string, TokenInfo[]>;

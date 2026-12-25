@@ -120,6 +120,20 @@ describe('colours and type', () => {
   });
 });
 
+describe('theme toggle', () => {
+  it('has masks with ids no other drawing on the page uses', () => {
+    for (const page of builtPages()) {
+      const html = readBuilt(page);
+      const ids = [...html.matchAll(/<mask id="([^"]+)"/g)].map(([, id]) => id);
+      expect(ids.length, page).toBeGreaterThanOrEqual(2);
+      for (const id of ids) {
+        expect(html.split(`id="${id}"`).length - 1, `${id} on ${page}`).toBe(1);
+        expect(html, page).toContain(`mask="url(#${id})"`);
+      }
+    }
+  });
+});
+
 describe('search', () => {
   it('has a button and a dialog on every page', () => {
     for (const page of builtPages()) {

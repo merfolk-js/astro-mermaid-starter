@@ -51,6 +51,14 @@ describe('theme colours', () => {
     }
   });
 
+  // The theme toggle's icon under the mouse: a moon in the accent colour on the light page, and an
+  // amber sun on the dark one.
+  it('draws the theme toggle at 3:1 or more on the page', () => {
+    const [[, light], [, dark]] = themes;
+    expect(contrastRatio(light['--theme-accent']!, light['--theme-page']!)).toBeGreaterThan(3);
+    expect(contrastRatio(dark['--logo-amber']!, dark['--theme-page']!)).toBeGreaterThan(3);
+  });
+
   it("matches the dark page to the diagram palette's, so pie gaps and label boxes blend in", () => {
     const config = readFileSync(resolve('astro.config.ts'), 'utf8');
     expect(config).toContain(`dark: { page: '${themes[1][1]['--theme-page']}' }`);

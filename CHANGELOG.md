@@ -24,6 +24,10 @@ All notable changes to this project are documented here. The format follows
   together. `markdown.shikiConfig` is gone from `astro.config.ts`; "Code blocks" in
   `docs/customizing.md` says how to go back.
 - `pnpm build` runs Pagefind after Astro, to build the search index.
+- The theme toggle's icon is one drawing: the sun turns into the moon as a shadow slides over it.
+  Under the mouse it shows the icon of the theme a click switches to, the moon in the accent colour
+  or the sun in amber. After a click it keeps the new theme's icon until the mouse leaves. A touch
+  has no preview, and with reduced motion the icon changes at once.
 - The footer credits Mermaid, mermaid-lint and astro-mermaid-kit; Astro is named in "A free Astro
   theme" beside them, and mermaid-lightbox comes with the kit.
 

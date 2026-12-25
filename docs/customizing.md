@@ -151,7 +151,8 @@ colour to `global.css` and a test fails until it is in that list, so the page st
 Delete the page, the component and the list if your site has no use for them. Two colours are repeated elsewhere, and
 tests check that they agree: the dark page is the diagram palette's dark `page` in
 `astro.config.ts`, and the surface is the code themes' background in `src/lib/code-theme.ts`. The
-logo's three colours, `--logo-*`, are separate, and only decorate.
+logo's three colours, `--logo-*`, are separate, and decorate. The theme toggle's sun is also
+`--logo-amber` when it shows under the mouse, on the dark page, where a test holds it to 3:1.
 
 ## Navigation
 
