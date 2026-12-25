@@ -37,6 +37,7 @@ const link = (entry: Post | undefined) =>
   article={{ publishedTime: pubDate, modifiedTime: updatedDate, tags }}
 >
   <PostMeta slot="meta" {post} />
+  {place && <SeriesNav slot="meta" {place} position="top" />}
   {
     cover && (
       <Fragment slot="meta">
@@ -54,8 +55,10 @@ const link = (entry: Post | undefined) =>
       </Fragment>
     )
   }
-  {place && <SeriesNav slot="meta" {place} position="top" />}
   <Content />
   {place && <SeriesNav {place} position="end" />}
-  <Pager label="More posts" previous={link(previous)} next={link(next)} />
+  {
+    // A part of a series ends with the way through its series, and nothing else to choose from.
+    !place && <Pager label="More posts" previous={link(previous)} next={link(next)} />
+  }
 </DocPage>

@@ -63,8 +63,9 @@ All notable changes to this project are documented here. The format follows
   file named with a number alone, `tags`, or under `tags/`, which the blog's own pages use.
 - Tag pages: `/blog/tags/` lists every tag with its number of posts, and `/blog/tags/<slug>/` the
   posts with one. Search leaves out tag pages and the later pages of the post list.
-- Series: posts that share a `series.name` link to each other, in the order of `series.part`, above
-  and below their text.
+- Series: posts that share a `series.name` form a series, in the order of `series.part`. Each says
+  which part it is under its byline, and ends with the parts before and after as stops on a line,
+  in place of the links to the posts before and after.
 - Cover images: a post's `cover` tops its card and its page, and is its share image. The build
   refuses a bitmap under 1200 pixels wide; 2400×1260 is the size to make.
 - An RSS feed at `/blog/rss.xml`, linked from every page's `<head>`. Each item carries the post's

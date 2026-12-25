@@ -1,57 +1,296 @@
 ---
-// A series post's place: which part it is, and links to the parts before and after. It is drawn
-// above the text and again below it. Search leaves it out of a result's text.
+// A series post's place. Under the byline it is one line: which part this is, and of what. After
+// the text it is the way on: the part before, this one and the part after, as stops on a line.
+// This part's stop is filled, and dashes past a link say there are more parts that way. The line
+// runs across, or down the left where the column is narrow. Search leaves both out of a result.
 import { postHref } from './get-posts';
-import type { SeriesPart, SeriesPlace } from './posts';
+import type { SeriesPlace } from './posts';
 
 interface Props {
   place: SeriesPlace;
-  /** Where the box sits. The two need different names for assistive tech. */
   position: 'top' | 'end';
 }
 
 const { place, position } = Astro.props;
 const { name, number, total, previous, next } = place;
-const label = `${name}, part ${String(number)} of ${String(total)}`;
-const links: { rel: 'prev' | 'next'; part: SeriesPart }[] = [
-  ...(previous ? [{ rel: 'prev' as const, part: previous }] : []),
-  ...(next ? [{ rel: 'next' as const, part: next }] : []),
-];
 ---
 
-<nav
-  aria-label={position === 'top' ? label : `${label}, continued`}
-  class:list={[
-    'not-prose rounded-xl border border-rule bg-surface p-5 text-base',
-    position === 'top' ? 'mb-8' : 'mt-12',
-  ]}
-  data-pagefind-ignore
->
-  <p class="font-sans text-sm text-muted">
-    Part {number} of {total} · <cite class="font-medium text-heading not-italic">{name}</cite>
-  </p>
-  <ul class="mt-3 grid gap-3 sm:grid-cols-2">
-    {
-      links.map(({ rel, part }) => (
-        <li class:list={['min-w-0 font-sans', rel === 'next' && 'sm:col-start-2 sm:text-right']}>
-          <a href={postHref(part.id)} rel={rel} class="group flex flex-col gap-1">
-            <span class="text-xs font-semibold tracking-wider text-muted uppercase">
-              {rel === 'prev' ? (
-                <>
-                  <span aria-hidden="true">←</span> Previous
-                </>
-              ) : (
-                <>
-                  Next <span aria-hidden="true">→</span>
-                </>
-              )}
-            </span>
-            <span class="font-semibold text-heading group-hover:text-accent">
-              Part {part.number} · {part.title}
-            </span>
-          </a>
+{
+  position === 'top' ? (
+    <p
+      class="not-prose mb-8 flex items-center gap-3 font-sans text-sm text-muted"
+      data-series-line
+      data-pagefind-ignore
+    >
+      <span aria-hidden="true" class="series-dot" />
+      <span>
+        Part {number} of {total} in <cite class="font-medium text-heading not-italic">{name}</cite>
+      </span>
+    </p>
+  ) : (
+    <nav
+      aria-label={`${name}, part ${String(number)} of ${String(total)}`}
+      class="series-nav not-prose"
+      data-pagefind-ignore
+    >
+      <ol class="series-line">
+        {previous && (
+          <li class:list={['series-part', previous.number > 1 && 'series-more-before']}>
+            <a href={postHref(previous.id)} rel="prev">
+              <span aria-hidden="true" class="series-stop" />
+              <span class="series-go">
+                <span aria-hidden="true" class="series-back" />
+                <span class="sr-only">Previous: </span>Part {previous.number}
+              </span>
+              <span class="series-title">{previous.title}</span>
+            </a>
+          </li>
+        )}
+        <li class="series-part series-here" aria-current="page">
+          <span aria-hidden="true" class="series-stop" />
+          <span class="series-go">
+            Part {number} of {total}
+          </span>
+          <cite class="series-name">{name}</cite>
         </li>
-      ))
+        {next && (
+          <li class:list={['series-part', next.number < total && 'series-more-after']}>
+            <a href={postHref(next.id)} rel="next">
+              <span aria-hidden="true" class="series-stop" />
+              <span class="series-go">
+                <span class="sr-only">Next: </span>Part {next.number}
+                <span aria-hidden="true" class="series-on" />
+              </span>
+              <span class="series-title">{next.title}</span>
+            </a>
+          </li>
+        )}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  /* The line and its stops take the logo's green. Text keeps the theme's own colours. */
+  .series-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--logo-green);
+  }
+
+  .series-nav {
+    --line: 2.5px;
+    --stop: 0.875rem;
+    --here: 1.25rem;
+    --dashes: 1.5rem;
+    /* Where the line runs: the middle of a row of stops. */
+    --rail: calc(var(--here) / 2);
+
+    container-type: inline-size;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--theme-rule);
+  }
+
+  /* Down the left: each stop beside its text. */
+  .series-line {
+    display: grid;
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .series-part {
+    position: relative;
+    min-width: 0;
+    padding-left: 2.25rem;
+    font-family: var(--font-sans);
+  }
+
+  .series-part > a {
+    display: block;
+    border-radius: 0.375rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .series-part > a:focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 4px;
+  }
+
+  .series-stop {
+    box-sizing: border-box;
+    position: absolute;
+    z-index: 1; /* over the line */
+    top: 0.75rem;
+    left: var(--rail);
+    width: var(--stop);
+    height: var(--stop);
+    border: var(--line) solid var(--logo-green);
+    border-radius: 50%;
+    background: var(--theme-page);
+    translate: -50% -50%;
+    transition: background-color 150ms;
+  }
+
+  /* This part's stop is larger and filled, by its border, which forced colours keep. */
+  .series-here > .series-stop {
+    width: var(--here);
+    height: var(--here);
+    border-width: calc(var(--here) / 2);
+  }
+
+  .series-part > a:hover > .series-stop {
+    background: var(--logo-green);
+  }
+
+  /* From each stop to the next. */
+  .series-part:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    left: calc(var(--rail) - var(--line) / 2);
+    height: calc(100% + 1.75rem);
+    border-left: var(--line) solid var(--logo-green);
+  }
+
+  /* More parts past a link: dashes carrying the line on. */
+  .series-more-before,
+  .series-more-after {
+    --gap: calc(var(--stop) / 2 + 0.25rem);
+  }
+
+  .series-more-before::before,
+  .series-more-after::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--rail) - var(--line) / 2);
+    height: var(--dashes);
+    border-left: var(--line) dashed var(--logo-green);
+  }
+
+  .series-more-before {
+    margin-top: var(--dashes);
+  }
+
+  .series-more-before::before {
+    bottom: calc(100% - 0.75rem + var(--gap));
+  }
+
+  .series-more-after {
+    padding-bottom: var(--dashes);
+  }
+
+  .series-more-after::before {
+    top: calc(0.75rem + var(--gap));
+  }
+
+  .series-go {
+    display: flex;
+    gap: 0.4em;
+    color: var(--theme-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+
+  /* The arrows point the way the line runs. */
+  .series-back::before {
+    content: '↑';
+  }
+
+  .series-on::before {
+    content: '↓';
+  }
+
+  .series-here > .series-go {
+    color: var(--theme-heading);
+  }
+
+  .series-title {
+    display: block;
+    margin-top: 0.125rem;
+    color: var(--theme-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .series-part > a:hover > .series-title {
+    color: var(--theme-accent);
+  }
+
+  .series-name {
+    display: block;
+    margin-top: 0.125rem;
+    color: var(--theme-muted);
+    line-height: 1.35;
+  }
+
+  /* Across, where there is room: the stops in a row, each above its text. */
+  @container (min-width: 36rem) {
+    .series-line {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 2rem;
     }
-  </ul>
-</nav>
+
+    .series-back::before {
+      content: '←';
+    }
+
+    .series-on::before {
+      content: '→';
+    }
+
+    .series-part {
+      padding-top: 2.25rem;
+      padding-left: 0;
+    }
+
+    .series-stop {
+      top: var(--rail);
+    }
+
+    .series-part:not(:last-child)::after {
+      top: calc(var(--rail) - var(--line) / 2);
+      left: var(--rail);
+      width: calc(100% + 2rem);
+      height: 0;
+      border-top: var(--line) solid var(--logo-green);
+      border-left: 0;
+    }
+
+    .series-more-before::before,
+    .series-more-after::before {
+      top: calc(var(--rail) - var(--line) / 2);
+      bottom: auto;
+      width: var(--dashes);
+      height: 0;
+      border-top: var(--line) dashed var(--logo-green);
+      border-left: 0;
+    }
+
+    .series-more-before {
+      margin-top: 0;
+      margin-left: calc(var(--dashes) + var(--gap));
+    }
+
+    .series-more-before::before {
+      left: calc(-1 * var(--dashes));
+    }
+
+    .series-more-after {
+      padding-bottom: 0;
+    }
+
+    .series-more-after::before {
+      left: calc(var(--rail) + var(--gap));
+    }
+  }
+</style>

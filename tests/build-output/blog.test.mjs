@@ -268,23 +268,25 @@ describe('series', () => {
     expect(outside.length).toBeGreaterThan(0);
   });
 
-  it.each(parts)('$slug has a series box above and below its text', (post) => {
+  it.each(parts)('$slug says its part above its text, and has the series nav after it', (post) => {
     const navs = seriesNavs(post);
-    const name = `${post.name}, part ${post.number} of ${post.total}`;
     expect(navs.map((nav) => decodeEntities(nav.match(/aria-label="([^"]*)"/)[1]))).toEqual([
-      name,
-      `${name}, continued`,
+      `${post.name}, part ${post.number} of ${post.total}`,
     ]);
     const html = pageOf(post);
     const text = html.indexOf('id="page-text"');
     expect(text).toBeGreaterThan(-1);
-    expect(html.indexOf(navs[0])).toBeLessThan(text);
-    expect(html.indexOf(navs[1])).toBeGreaterThan(text);
-    expect(html.indexOf(navs[1])).toBeLessThan(html.indexOf('<nav aria-label="More posts"'));
+    const line = html.match(/<p [^>]*data-series-line[^>]*>[^]*?<\/p>/)?.[0];
+    expect(line).toMatch(/data-pagefind-ignore/);
+    expect(textOf(line)).toBe(`Part ${post.number} of ${post.total} in ${post.name}`);
+    expect(html.indexOf(line)).toBeLessThan(text);
+    expect(html.indexOf(navs[0])).toBeGreaterThan(text);
+    // The series nav is the only way on: no second "previous" and "next" beside it.
+    expect(html).not.toContain('<nav aria-label="More posts"');
 
     for (const nav of navs) {
       expect(nav).toMatch(/^<nav [^>]*data-pagefind-ignore/);
-      expect(textOf(nav)).toContain(`Part ${post.number} of ${post.total} · ${post.name}`);
+      expect(textOf(nav)).toContain(`Part ${post.number} of ${post.total} ${post.name}`);
       for (const [rel, part, offset, label] of [
         ['prev', post.previous, -1, 'Previous'],
         ['next', post.next, 1, 'Next'],
@@ -293,7 +295,8 @@ describe('series', () => {
         expect(link?.[0], rel).toBe(part && `/blog/${part.slug}/`);
         if (part) {
           expect(link[1]).toContain(label);
-          expect(link[1]).toContain(`Part ${post.number + offset} · ${part.title}`);
+          expect(link[1]).toContain(`Part ${post.number + offset}`);
+          expect(link[1]).toContain(part.title);
         }
       }
       expect([...nav.matchAll(/<a /g)]).toHaveLength(
@@ -385,7 +388,7 @@ describe('covers', () => {
     expect(Number(img.height)).toBeGreaterThan(0);
     expect(img.srcset).toMatch(/ 768w,.* 1536w/);
     expect(missingFrom(img.srcset)).toEqual([]);
-    // Under the byline, above the series box.
+    // Under the byline and the series line.
     const html = pageOf(post);
     expect(html.indexOf('<time')).toBeLessThan(html.indexOf('<img'));
     if (post.series) {
@@ -487,10 +490,15 @@ describe('post pages', () => {
   });
 
   it('links the post before and the post after', () => {
-    const [newest, second] = published;
+    // Two posts outside a series, next to each other: a part of a series has its series nav instead.
+    const at = published.findIndex(
+      (post, i) => !post.series && !published[i + 1]?.series && published[i + 1],
+    );
+    expect(at).toBeGreaterThan(-1);
+    const newest = published[at];
+    const second = published[at + 1];
     const pager = (post) => pageOf(post).match(/<nav aria-label="More posts"[^]*?<\/nav>/)?.[0];
     expect(pager(newest)).toContain(`href="/blog/${second.slug}/"`);
-    expect(pager(newest)).not.toContain('Next');
     expect(pager(second)).toMatch(new RegExp(`href="/blog/${newest.slug}/"[^]*Next`));
   });
 

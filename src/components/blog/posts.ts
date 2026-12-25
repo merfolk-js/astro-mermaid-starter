@@ -114,7 +114,7 @@ interface SeriesPost {
   data: { title: string; series?: { name: string; part: number } | undefined };
 }
 
-export interface SeriesPart {
+interface SeriesPart {
   number: number;
   id: string;
   title: string;
