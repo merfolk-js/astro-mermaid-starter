@@ -126,7 +126,7 @@ Posts with the same `series.name` form a series, and you can have any number of 
 positive whole number that orders them; readers see them counted 1, 2, 3 and so on, whatever gaps
 you leave. A post in a series says which part it is under its byline, and ends with the series
 nav: the series' name over a list of every part. The post you are reading is marked "This post",
-and the part after it is a card labelled "Next", so the way on stands out. That nav takes the
+and the part after it is a taller row labelled "Next", so the way on stands out. That nav takes the
 place of the links to the posts before and after, so a reader has one way on. Its card says "Part 2 · <name>".
 
 Two posts of one series with the same `part` stop the build. A series with only one built post

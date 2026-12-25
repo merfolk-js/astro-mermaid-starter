@@ -1,7 +1,7 @@
 ---
 // A series post's place. Under the byline it is one line: which part this is, and of what. After
 // the text it is the way on: the series' name over a list of every part, down a line of stops.
-// This part's stop is filled and its row is not a link. The part after it is a card that says
+// This part's stop is filled and its row is not a link. The part after it is a taller row that says
 // "Next", so the way on stands out from the rest of the list. Search leaves both out of a result.
 import { postHref } from './get-posts';
 import type { SeriesPlace } from './posts';
@@ -245,7 +245,8 @@ const { name, number, total, parts } = place;
     white-space: nowrap;
   }
 
-  /* The way on: a card, so it is the one thing in the list that asks to be pressed. */
+  /* The way on: a taller row between two rules, with larger type and an arrow, so it is the one
+     thing in the list that asks to be pressed. */
   .series-next {
     --row: 4.75rem; /* the card's height when its title fits a line, to centre the stop on it */
 
@@ -259,15 +260,14 @@ const { name, number, total, parts } = place;
     align-items: center;
     min-height: var(--row);
     box-sizing: border-box;
-    padding: 0.75rem 1.25rem;
-    border: 1px solid var(--theme-accent);
-    border-radius: 0.75rem;
-    background: var(--theme-surface);
-    transition: background-color 150ms;
+    padding: 0.75rem 0.25rem 0.75rem 0;
+    border-block: 1px solid var(--theme-rule);
+    border-radius: 0;
+    transition: border-color 150ms;
   }
 
   .series-next > a:hover {
-    background: color-mix(in srgb, var(--theme-accent) 10%, var(--theme-surface));
+    border-color: var(--theme-accent);
   }
 
   .series-go {

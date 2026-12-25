@@ -64,7 +64,7 @@ All notable changes to this project are documented here. The format follows
 - Tag pages: `/blog/tags/` lists every tag with its number of posts, and `/blog/tags/<slug>/` the
   posts with one. Search leaves out tag pages and the later pages of the post list.
 - Series: posts that share a `series.name` form a series, in the order of `series.part`. Each says
-  which part it is under its byline, and ends with a list of every part, the next one as a card
+  which part it is under its byline, and ends with a list of every part, the next one as a taller row
   labelled "Next", in place of the links to the posts before and after.
 - Cover images: a post's `cover` tops its card and its page, and is its share image. The build
   refuses a bitmap under 1200 pixels wide; 2400×1260 is the size to make.
