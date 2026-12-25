@@ -5,9 +5,9 @@
 
 **Live demo: [merfolk-astro-starter.jasonworden.com](https://merfolk-astro-starter.jasonworden.com)**, deployed from `main`.
 
-A free [Astro](https://astro.build/) theme for content sites with lots of
-[Mermaid](https://mermaid.js.org/) diagrams: docs, guides and engineering blogs. It comes with a
-light and a dark palette, search, callouts, its own code colours and
+A free [Astro](https://astro.build/) docs theme for sites with lots of
+[Mermaid](https://mermaid.js.org/) diagrams. It comes with a light and a dark palette, search,
+callouts, its own code colours and
 [example pages](https://merfolk-astro-starter.jasonworden.com/examples/) for each. Authors write a
 plain `mermaid` fence in Markdown or MDX. The build turns it into a
 captioned figure, the browser renders it as SVG in the current light or dark theme with a zoomable
