@@ -14,6 +14,6 @@ export const siteConfig: SiteConfig = {
   title: 'Astro Mermaid Starter',
   url: 'https://merfolk-astro-starter.jasonworden.com',
   description:
-    'An Astro theme for Mermaid-heavy content sites, with linted, zoomable diagrams, callouts, code themes and search.',
+    'An Astro docs theme with linted and zoomable Mermaid diagrams, callouts, code themes and search.',
   repoUrl: 'https://github.com/merfolk-js/astro-mermaid-starter',
 };

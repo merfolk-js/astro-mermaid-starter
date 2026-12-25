@@ -34,20 +34,22 @@ const benefits = [
 ];
 // What `pnpm verify` runs, for the third card's picture.
 const checks = ['format', 'lint', 'types', 'tests', 'build', 'e2e', 'links'];
-const description =
-  'An Astro theme for sites that explain with diagrams. Write Mermaid as text beside your prose and publish themed, zoomable figures, checked before they ship.';
+// The hero's line under the heading, which already says what this is. Search results and share
+// cards don't show the heading, so DocPage gets the site's description for them instead.
+const heroDescription =
+  'For docs and guides that explain with diagrams. Write Mermaid as text beside your prose and publish themed, zoomable figures, checked before they ship.';
 // The home page has no "On this page" sidebar (`toc` is empty); `wide` lets it
 // use the full page width instead.
 ---
 
 <DocPage
   title={siteConfig.title}
-  heading="Mermaid diagrams for Astro, linted and zoomable"
-  {description}
+  heading="An Astro docs theme with linted and zoomable Mermaid diagrams"
+  description={siteConfig.description}
   toc={[]}
   wide
 >
-  <HomeHero slot="hero" {description} />
+  <HomeHero slot="hero" description={heroDescription} />
 
   <h2 id="try-it" class="not-prose text-heading mt-2 text-xl font-semibold">Try it</h2>
   <HomeDemo />

@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- The starter is now presented as an Astro theme, and its site shows the theme off. The header
+- The starter is now presented as an Astro docs theme, and its site shows the theme off. The header
   links Examples in place of each sample page, the home page lists the example pages, and the
   "Diagram gallery" page is titled "Mermaid diagrams". Its address has not changed.
 - Colours have names. `src/styles/global.css` defines `--theme-page`, `--theme-surface`,

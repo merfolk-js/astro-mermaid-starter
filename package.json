@@ -2,7 +2,7 @@
   "name": "astro-mermaid-starter",
   "type": "module",
   "version": "0.2.0",
-  "description": "Astro theme for Mermaid-heavy content sites, with search, callouts, code themes, and Mermaid rendering, linting and formatting wired in.",
+  "description": "Astro docs theme for Mermaid-heavy sites, with search, callouts, code themes, and Mermaid rendering, linting and formatting wired in.",
   "keywords": [
     "astro-template",
     "astro-theme",
