@@ -7,7 +7,7 @@ import {
   isListed,
   seriesPlace,
   tagCounts,
-  tagSlug,
+  tagPath,
 } from './posts';
 
 export type Post = CollectionEntry<'blog'>;
@@ -36,5 +36,5 @@ export function postHref(id: string): string {
 
 /** The address of a tag's list of posts, or of a later page of it. */
 export function tagHref(tag: string, page = 1): string {
-  return withBase(`blog/tags/${tagSlug(tag)}/${page > 1 ? `${String(page)}/` : ''}`);
+  return withBase(tagPath(tag, page));
 }

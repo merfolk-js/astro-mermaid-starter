@@ -4,7 +4,7 @@ import type { GetStaticPaths, Page } from 'astro';
 import { getPosts, type Post } from '@/components/blog/get-posts';
 import Pagination from '@/components/blog/Pagination.astro';
 import PostList from '@/components/blog/PostList.astro';
-import { POSTS_PER_PAGE } from '@/components/blog/posts';
+import { postCount, POSTS_PER_PAGE } from '@/components/blog/posts';
 import DocPage from '@/layouts/DocPage.astro';
 import { withBase } from '@/lib/url';
 
@@ -30,10 +30,8 @@ const link = 'text-accent underline hover:text-accent-strong';
   <PostList posts={page.data} />
   <Pagination {page} />
   <p class="not-prose mt-8 font-sans text-sm text-muted">
-    {page.total}
-    {page.total === 1 ? 'post' : 'posts'}. <a class={link} href={withBase('blog/tags/')}
-      >Browse by tag</a
-    > or follow along with the
+    {postCount(page.total)}. <a class={link} href={withBase('blog/tags/')}>Browse by tag</a> or follow
+    along with the
     <a class={link} href={withBase('blog/rss.xml')}>RSS feed</a>.
   </p>
 </DocPage>

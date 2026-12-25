@@ -44,12 +44,29 @@ export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** A post's tags as the blog keeps them: trimmed and lower-cased, with repeats dropped. */
+export function normaliseTags(tags: string[]): string[] {
+  return [...new Set(tags.map((tag) => tag.normalize('NFC').trim().toLowerCase()))];
+}
+
 /** A tag as its address writes it: "Getting Started" is `getting-started`. */
 export function tagSlug(tag: string): string {
-  return tag
+  // A word is letters and digits, with the marks, such as accents, that belong to them.
+  const words = tag
+    .normalize('NFC')
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, '-')
-    .replace(/^-|-$/g, '');
+    .match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu);
+  return words?.join('-') ?? '';
+}
+
+/** The path of a tag's list of posts, or of a later page of it, without the site's `base`. */
+export function tagPath(tag: string, page = 1): string {
+  return `blog/tags/${tagSlug(tag)}/${page > 1 ? `${String(page)}/` : ''}`;
+}
+
+/** A number of posts in words: "1 post", "2 posts". */
+export function postCount(count: number): string {
+  return `${String(count)} ${count === 1 ? 'post' : 'posts'}`;
 }
 
 export interface TagCount {

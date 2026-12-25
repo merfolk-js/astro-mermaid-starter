@@ -26,7 +26,7 @@ const textOf = (node: ElementContent): string => {
   return node.type === 'element' ? node.children.map(textOf).join('') : '';
 };
 
-/** The first element at or under `node` that passes `test`, and every one of them. */
+/** Every element at or under `node` that passes `test`, outermost only: a match is not searched. */
 function findAll(node: Element, test: (node: Element) => boolean): Element[] {
   if (test(node)) return [node];
   return node.children.flatMap((child) => (child.type === 'element' ? findAll(child, test) : []));
@@ -34,20 +34,30 @@ function findAll(node: Element, test: (node: Element) => boolean): Element[] {
 
 /**
  * An Expressive Code block as `<pre><code>` with its lines as text, after its file name or
- * terminal title if it has one. Line numbers and marks are left behind.
+ * terminal title if it has one. Line numbers and colours are left behind. Added and removed lines
+ * start with `+ ` and `- `, since their tint is all that says which is which.
  */
 function codeBlock(block: Element): Element[] {
   const [pre] = findAll(block, (node) => node.tagName === 'pre');
   if (!pre) return [];
   const [title] = findAll(block, (node) => hasClass(node, 'title'));
-  const lines = findAll(pre, (node) => hasClass(node, 'code'));
-  const code = element('code', [
-    {
-      type: 'text',
-      // An empty line is drawn as a line break, which the join supplies.
-      value: lines.map((line) => textOf(line).replace(/\n$/, '')).join('\n'),
-    },
-  ]);
+  const lines = findAll(pre, (node) => hasClass(node, 'ec-line')).map((line) => ({
+    sign: hasClass(line, 'ins') ? '+' : hasClass(line, 'del') ? '-' : '',
+    // An empty line is drawn as a line break, which the join below supplies.
+    text: findAll(line, (node) => hasClass(node, 'code'))
+      .map(textOf)
+      .join('')
+      .replace(/\n$/, ''),
+  }));
+  const isDiff = lines.some(({ sign }) => sign);
+  const value = lines
+    .map(({ sign, text }) => {
+      if (!isDiff) return text;
+      const prefix = `${sign || ' '} `;
+      return text ? prefix + text : prefix.trim();
+    })
+    .join('\n');
+  const code = element('code', [{ type: 'text', value }]);
   const language = pre.properties.dataLanguage;
   if (typeof language === 'string') code.properties.className = [`language-${language}`];
   const name = title ? textOf(title) : '';
@@ -60,9 +70,15 @@ function codeBlock(block: Element): Element[] {
 /** Drops what a feed reader has no use for from an element's properties, and resolves addresses. */
 function cleanProperties(node: Element, postUrl: string): void {
   const { properties } = node;
-  const absolute = (address: string) => new URL(address, postUrl).href;
+  const absolute = (address: string) => {
+    if (!URL.canParse(address, postUrl)) {
+      throw new Error(`The post ${postUrl} has an address that is not a URL: "${address}"`);
+    }
+    return new URL(address, postUrl).href;
+  };
   for (const name of Object.keys(properties)) {
-    if (/^(data[A-Z-]|aria[A-Z])/.test(name) || ['style', 'role', 'tabIndex'].includes(name)) {
+    // `on…` covers event handlers, which hast names `onClick` or, when unknown, `onfoo`.
+    if (/^(data[A-Z-]|aria[A-Z]|on)/.test(name) || ['style', 'role', 'tabIndex'].includes(name)) {
       delete properties[name];
     }
   }

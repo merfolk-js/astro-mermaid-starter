@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { normaliseTags } from './components/blog/posts';
 
 const docs = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/docs' }),
@@ -31,12 +32,11 @@ const blog = defineCollection({
       updatedDate: z.coerce.date().optional(),
       author: z.string().optional(),
       /** Lower-cased and trimmed, with repeats dropped. Each has a page at `/blog/tags/<tag>/`. */
-      tags: z
-        .array(z.string())
-        .default([])
-        .transform((tags) => [...new Set(tags.map((tag) => tag.trim().toLowerCase()))]),
+      tags: z.array(z.string()).default([]).transform(normaliseTags),
       /** Posts with one series `name` link to each other, in the order of `part`. */
-      series: z.object({ name: z.string(), part: z.number().int().positive() }).optional(),
+      series: z
+        .object({ name: z.string().trim().min(1), part: z.number().int().positive() })
+        .optional(),
       /** A draft shows under `pnpm dev`, marked as one, and is left out of `pnpm build`. */
       draft: z.boolean().default(false),
       /** An image beside the post, at least 1200 pixels wide unless it is an SVG. */

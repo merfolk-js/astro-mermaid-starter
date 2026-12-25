@@ -1,7 +1,7 @@
 // Builds each tag page's share image, og/blog/tags/<slug>.png.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getPosts } from '@/components/blog/get-posts';
-import { tagCounts } from '@/components/blog/posts';
+import { postCount, tagCounts } from '@/components/blog/posts';
 import { renderOgImage } from '@/lib/og-image';
 
 // A type rather than an interface: Astro's props must be assignable to an index signature.
@@ -15,7 +15,7 @@ export const getStaticPaths = (async () =>
     params: { tag: slug },
     props: {
       title: `Posts tagged "${tag}"`,
-      description: `${String(count)} ${count === 1 ? 'post' : 'posts'}`,
+      description: postCount(count),
     },
   }))) satisfies GetStaticPaths;
 

@@ -1,7 +1,7 @@
 ---
 // Every tag of a built post, the most used first, each with how many posts it has.
 import { getPosts, tagHref } from '@/components/blog/get-posts';
-import { tagCounts } from '@/components/blog/posts';
+import { postCount, tagCounts } from '@/components/blog/posts';
 import DocPage from '@/layouts/DocPage.astro';
 import { withBase } from '@/lib/url';
 
@@ -24,9 +24,7 @@ const tags = tagCounts(await getPosts());
             class="flex items-baseline gap-2 rounded-full border border-rule px-4 py-1.5 font-sans transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <span class="font-medium text-heading">{tag}</span>
-            <span class="text-sm text-muted">
-              {count} {count === 1 ? 'post' : 'posts'}
-            </span>
+            <span class="text-sm text-muted">{postCount(count)}</span>
           </a>
         </li>
       ))

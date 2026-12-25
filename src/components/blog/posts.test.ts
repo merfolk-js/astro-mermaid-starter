@@ -6,8 +6,11 @@ import {
   formatDate,
   isListed,
   isoDate,
+  normaliseTags,
+  postCount,
   seriesPlace,
   tagCounts,
+  tagPath,
   tagSlug,
 } from './posts';
 
@@ -70,6 +73,46 @@ describe('tagSlug', () => {
 
   it('keeps letters outside ASCII', () => {
     expect(tagSlug('Café crème')).toBe('café-crème');
+  });
+
+  it('reads an accent written as a separate mark as part of its letter', () => {
+    expect(tagSlug('Cafe\u0301 cre\u0300me')).toBe('café-crème');
+  });
+
+  it('keeps marks that have no combined form, so they do not split a word', () => {
+    expect(tagSlug('हिन्दी')).toBe('हिन्दी');
+  });
+
+  it('has nothing for marks without a letter', () => {
+    expect(tagSlug('\u26a0\ufe0f')).toBe('');
+  });
+});
+
+describe('normaliseTags', () => {
+  it('trims and lower-cases tags, and drops repeats', () => {
+    expect(normaliseTags([' RSS ', 'rss', 'Writing Tips'])).toEqual(['rss', 'writing tips']);
+  });
+
+  it('takes the two ways of writing an accent as one tag', () => {
+    expect(normaliseTags(['café', 'cafe\u0301'])).toEqual(['café']);
+  });
+});
+
+describe('tagPath', () => {
+  it("gives a tag's first page no number, and later pages theirs", () => {
+    expect(tagPath('Writing tips')).toBe('blog/tags/writing-tips/');
+    expect(tagPath('rss', 1)).toBe('blog/tags/rss/');
+    expect(tagPath('rss', 3)).toBe('blog/tags/rss/3/');
+  });
+});
+
+describe('postCount', () => {
+  it.each([
+    [0, '0 posts'],
+    [1, '1 post'],
+    [2, '2 posts'],
+  ])('writes %i as "%s"', (count, text) => {
+    expect(postCount(count)).toBe(text);
   });
 });
 

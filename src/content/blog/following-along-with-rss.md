@@ -2,7 +2,6 @@
 title: Following along with RSS
 description: The blog publishes a feed at /blog/rss.xml. Here is what is in it, and how to change what it sends.
 pubDate: 2026-12-01
-tags: [blog, rss]
 ---
 
 Every build writes the blog's feed to `/blog/rss.xml`. Each page of the site points to it from its

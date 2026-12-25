@@ -208,7 +208,8 @@ describe('tags', () => {
     expect(pills(card)).toEqual(hrefs);
   });
 
-  it('draws no empty tag list', () => {
+  it('draws no empty tag list, though a post has no tags', () => {
+    expect(published.filter((post) => post.tags.length === 0).length).toBeGreaterThan(0);
     const empty = builtPages().filter((page) =>
       /<ul aria-label="Tags"[^>]*>\s*<\/ul>/.test(readBuilt(page)),
     );
@@ -269,7 +270,8 @@ describe('series', () => {
       `${name}, continued`,
     ]);
     const html = pageOf(post);
-    const text = html.indexOf('id="page-text"') === -1 ? 0 : html.indexOf('id="page-text"');
+    const text = html.indexOf('id="page-text"');
+    expect(text).toBeGreaterThan(-1);
     expect(html.indexOf(navs[0])).toBeLessThan(text);
     expect(html.indexOf(navs[1])).toBeGreaterThan(text);
     expect(html.indexOf(navs[1])).toBeLessThan(html.indexOf('<nav aria-label="More posts"'));
@@ -303,6 +305,7 @@ describe('series', () => {
     const card = listFiles()
       .map((file) => cardOf(file, post))
       .find(Boolean);
+    expect(card).toBeDefined();
     expect(textOf(`<li style="--c:${card}`)).toContain(`Part ${post.number} · ${post.name}`);
   });
 
@@ -313,7 +316,11 @@ describe('series', () => {
     const [post, tag] = parts
       .flatMap((post) => post.tags.map((tag) => [post, tag]))
       .find(([post, tag]) => onlySome(post, tag));
-    const card = cardOf(`blog/tags/${tagSlug(tag)}/index.html`, post);
+    const card = builtPages()
+      .filter((file) => new RegExp(`^blog/tags/${tagSlug(tag)}/(\\d+/)?index\\.html$`).test(file))
+      .map((file) => cardOf(file, post))
+      .find(Boolean);
+    expect(card).toBeDefined();
     expect(textOf(`<li style="--c:${card}`)).toContain(`Part ${post.number} · ${post.name}`);
   });
 
@@ -322,6 +329,7 @@ describe('series', () => {
       const card = listFiles()
         .map((file) => cardOf(file, post))
         .find(Boolean);
+      expect(card, post.slug).toBeDefined();
       expect(textOf(`<li style="--c:${card}`), post.slug).not.toMatch(/Part \d+ ·/);
     }
   });
@@ -572,8 +580,12 @@ describe('feed', () => {
     const covered = published.filter((post) => post.cover);
     expect(covered.length).toBeGreaterThan(0);
     for (const post of published) {
-      const image = `<p><img src="${SITE_ORIGIN}/og/blog/${post.slug}.png" alt="${post.cover?.alt}"></p>`;
-      expect(itemOf(post).startsWith(image), post.slug).toBe(Boolean(post.cover));
+      const [, src, alt] = itemOf(post).match(/^<p><img src="([^"]*)" alt="([^"]*)"><\/p>/) ?? [];
+      expect(src, post.slug).toBe(
+        post.cover ? `${SITE_ORIGIN}/og/blog/${post.slug}.png` : undefined,
+      );
+      // The item's HTML still escapes the alt once the XML around it is decoded.
+      expect(alt === undefined ? alt : decodeEntities(alt), post.slug).toBe(post.cover?.alt);
     }
   });
 

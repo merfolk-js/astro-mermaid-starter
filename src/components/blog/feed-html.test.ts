@@ -54,7 +54,7 @@ describe('feedHtml', () => {
     const lines = [
       line('<span style="--0:#fff">const</span><span> a = "&lt;b>";</span>', 'highlight mark'),
       line('\n'),
-      line('<span class="indent"><span>  </span></span><span>a();</span>', 'highlight ins'),
+      line('<span class="indent"><span>  </span></span><span>a();</span>', 'highlight mark'),
     ].join('');
     expect(await clean(block('src/a.js', lines))).toBe(
       '<p><strong>src/a.js</strong></p>' +
@@ -67,6 +67,35 @@ describe('feedHtml', () => {
       '<pre><code class="language-js">a</code></pre>',
     );
   });
+
+  it('marks the added and removed lines of a diff with + and -, and lines up the rest', async () => {
+    const lines = [
+      line('<span>old();</span>', 'highlight del'),
+      line('<span>new();</span>', 'highlight ins'),
+      line('<span>same();</span>'),
+      line('\n'),
+      line('\n', 'highlight ins'),
+    ].join('');
+    expect(await clean(block('', lines))).toBe(
+      '<pre><code class="language-js">- old();\n+ new();\n  same();\n\n+</code></pre>',
+    );
+  });
+
+  it('removes event handlers', async () => {
+    const html = await clean(
+      '<img src="/a.png" alt="" onerror="go()" onload="go()"><p onclick="go()" onmade-up="x">A</p>',
+    );
+    expect(html).toBe('<img src="https://example.com/a.png" alt=""><p>A</p>');
+  });
+
+  it.each(['<a href="http://[">x</a>', '<img srcset="/a.png 1x, http://[ 2x" alt="">'])(
+    'names the post when an address is not a URL: %s',
+    async (html) => {
+      await expect(clean(html)).rejects.toThrow(
+        `${URL_} has an address that is not a URL: "http://["`,
+      );
+    },
+  );
 
   it('makes links and images absolute against the post', async () => {
     const html = await clean(
