@@ -42,6 +42,13 @@ small, generic and free of personal content, analytics and deploy configuration.
   so a site built from the template can delete it.
 - `src/components/home-demo/`: the home page's "Try it" demo, kept in one folder so a site built
   from the template can delete it (`docs/customizing.md` lists the steps).
+- The blog, which a site built from the template can also delete ("Blog" in `docs/customizing.md`
+  lists the steps): `src/content/blog/` (the posts, a content collection), `src/components/blog/`
+  (`posts.ts` has the draft filter, the date sort and the date format; `get-posts.ts` reads the
+  collection through them; `PostList.astro` and `PostMeta.astro` draw the cards and the byline),
+  `src/pages/blog/` (the list, a post, and the feed at `rss.xml`) and `src/pages/og/blog/` (a
+  post's share image). Get posts with `getPosts()`, never `getCollection('blog')`, so a draft stays
+  out of a production build. A post page is `DocPage` with its `meta` slot and `article` prop.
 - `src/scripts/`: the theme toggle (`theme-toggle.ts`) and the site menu.
 - `src/content/docs/`: sample Markdown and MDX pages, a content collection (`src/content.config.ts`).
 - `src/layouts/`, `src/pages/`, `src/site.config.ts`: the minimal site. `src/styles/global.css`
@@ -93,6 +100,8 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
   variables. A new colour gets a light and a dark value in `global.css`, a line in
   `src/styles/theme.test.ts`, which holds text colours to 4.5:1, and an entry in `TOKEN_GROUPS`
   (`src/lib/theme-tokens.ts`), which puts it on the Colours and type page.
+- Write a date with `formatDate()` and `isoDate()` from `src/components/blog/posts.ts`, which use
+  UTC. A frontmatter date is midnight UTC, so the machine's own time zone can show the day before.
 - Each kind of content the theme styles has an example page. When you add or change one, update
   its page, and add a page (`group: example`) for a new kind.
 - Let Prettier lay out diagram source: run `pnpm format` instead of re-indenting by hand.

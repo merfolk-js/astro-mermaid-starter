@@ -11,7 +11,7 @@ import { withBase } from '@/lib/url';
 import { siteConfig } from '@/site.config';
 
 // Home, then every guide (ordered by frontmatter `order`), then Examples, which lists the example
-// pages. Adding a guide adds its link; edit this list to add or remove the fixed links. The GitHub
+// pages, then Blog. Adding a guide adds its link; edit this list to add or remove the fixed links. The GitHub
 // link after them comes from `repoUrl` in src/site.config.ts. About is in the footer.
 const docs = (await getCollection('docs')).sort(byDocOrder);
 const { pathname } = Astro.url;
@@ -35,6 +35,8 @@ const links = [
     href: examplesHref,
     current: onExample ? ('true' as const) : navCurrent(pathname, examplesHref),
   },
+  // Marked as the current section on a post too, since posts live under /blog/.
+  { label: 'Blog', href: withBase('blog/'), current: navCurrent(pathname, withBase('blog/')) },
 ];
 ---
 

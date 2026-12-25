@@ -75,16 +75,17 @@
 }
 html[data-theme='dark'] {
   color-scheme: dark;
+  /* A neutral near-black, so the teal accent and the logo's colours are the only colour. */
   /* Also the diagram palette's dark `page`, in astro.config.ts: change both together. */
-  --theme-page: #0f172b;
-  --theme-surface: #182238;
-  --theme-heading: #f8fafc;
-  --theme-body: #e2e8f0;
-  --theme-muted: #cbd5e1;
-  --theme-rule: #334155;
-  --theme-accent: #5fd4b3;
-  --theme-accent-strong: #8ee5cc;
-  --theme-on-accent: #0f172b;
+  --theme-page: #18181b;
+  --theme-surface: #1f1f22;
+  --theme-heading: #ededed;
+  --theme-body: #d4d4d4;
+  --theme-muted: #a0a0ab;
+  --theme-rule: #343437;
+  --theme-accent: #00e5c5;
+  --theme-accent-strong: #7df2e0;
+  --theme-on-accent: #18181b;
   --callout-note: #8dbdff;
   --callout-tip: #5fd4b3;
   --callout-important: #c9a4ff;

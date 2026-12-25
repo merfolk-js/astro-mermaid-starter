@@ -37,10 +37,10 @@ export const LIGHT_CODE: CodePalette = {
 };
 
 export const DARK_CODE: CodePalette = {
-  background: '#182238',
-  text: '#e6ebf5',
-  punctuation: '#a3adc2',
-  comment: '#93a0b8',
+  background: '#1f1f22',
+  text: '#e4e4e7',
+  punctuation: '#a0a0ab',
+  comment: '#94949f',
   keyword: '#f590b8',
   key: '#8dbdff',
   function: '#5fd4b3',

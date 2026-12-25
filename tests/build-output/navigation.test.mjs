@@ -18,12 +18,13 @@ describe('site nav', () => {
     }
   });
 
+  // The blog's link comes after these; tests/build-output/blog.test.mjs checks it.
   it('links Home, then every guide in order, then Examples', () => {
     const [nav] = navs(readBuilt('index.html'), 'Site');
     const labels = [...nav.matchAll(/<a href="\/[^>]*>\s*([^<]*?)\s*<\/a>/g)].map(
       ([, label]) => label,
     );
-    expect(labels).toEqual(['Home', 'Getting started', 'Examples']);
+    expect(labels.slice(0, 3)).toEqual(['Home', 'Getting started', 'Examples']);
   });
 
   it('ends with a GitHub link that opens in a new tab', () => {

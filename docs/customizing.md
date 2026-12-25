@@ -13,7 +13,7 @@ branches and xychart plots. To restyle every diagram, override roles per mode in
 const palette = definePalette({
   preset: "rose-teal",
   light: { accent: "#2563eb" },
-  dark: { page: "#0f172b", accent: "#60a5fa" },
+  dark: { page: "#18181b", accent: "#60a5fa" },
 });
 ```
 
@@ -66,13 +66,75 @@ that runs the linter over them. To remove it, delete that folder and
 `tests/e2e/home-demo.spec.ts`, then take the `HomeDemo` import and the "Try it" section out of
 `src/pages/index.astro`.
 
+## Blog
+
+The site has a small blog beside its docs: a list at `/blog/`, a page per post and an RSS feed at
+`/blog/rss.xml`. It is a docs theme first, so the blog is one header link and nothing on the home
+page.
+
+### Writing a post
+
+Add a Markdown or MDX file to `src/content/blog/`. Its file name is its address:
+`hello-world.md` is published at `/blog/hello-world/`.
+
+```md
+---
+title: Hello, world
+description: One or two sentences. Lists, search results and share images show them.
+pubDate: 2026-10-06
+updatedDate: 2026-10-20
+author: Your name
+tags: [news]
+draft: true
+---
+```
+
+`title`, `description` and `pubDate` are required; the schema is in `src/content.config.ts`. Posts
+are listed newest first. A post shows its dates, author and tags under its title, an "On this page"
+list of its headings, and links to the posts before and after it. Dates are written in UTC, so a
+post never shows the day before its `pubDate`.
+
+A post with `draft: true` shows under `pnpm dev`, marked "Draft". `pnpm build` leaves it out of the
+list, the feed, the sitemap, the search index and the share images. The sample draft is
+`src/content/blog/an-unfinished-idea.md`; delete it when you have seen it.
+
+### The feed
+
+`src/pages/blog/rss.xml.ts` builds the feed with `@astrojs/rss`, and every page links it from its
+`<head>` (in `src/layouts/Base.astro`), so a feed reader finds it from any address. An item is the
+post's title, description, date, tags and an absolute link, built from `url` in
+`src/site.config.ts` and Astro's `base`. It does not carry the post's text: diagrams are drawn in
+the browser, and a feed reader would show their source. To send the text anyway, add `content` to
+each item.
+
+### Changing how it looks
+
+The blog's own code is in `src/components/blog/`: `PostList.astro` draws the cards on `/blog/`,
+and `PostMeta.astro` the byline under a post's title. A post page is the docs layout,
+`src/layouts/DocPage.astro`, so a change there changes both. To list recent posts somewhere else,
+such as the home page, pass `(await getPosts()).slice(0, 3)` to `PostList`.
+
+### Removing the blog
+
+1. Delete `src/content/blog/`, `src/components/blog/`, `src/pages/blog/`, `src/pages/og/blog/`
+   and `tests/build-output/blog.test.mjs`.
+2. In `src/content.config.ts`, delete the `blog` collection and take `blog` out of `collections`.
+3. In `src/components/SiteHeader.astro`, delete the Blog entry of `links`.
+4. In `src/layouts/Base.astro`, delete the `<link rel="alternate">` to the feed.
+5. In `tests/e2e/a11y.spec.ts`, delete the two `/blog/` entries of `PAGES`.
+6. Run `pnpm remove @astrojs/rss`.
+
+The `article` prop and the `meta` slot of `DocPage` can stay: they do nothing until a page uses
+them. Run `pnpm verify` to check that nothing else pointed at the blog.
+
 ## Share images
 
 When a page's link is pasted into a chat app or a social site, the preview shows a share image (an
 Open Graph card): the site's wordmark over the page's title and description, with a stripe in the
 logo's colors along the bottom. The
 build makes one PNG per doc (`og/docs/<id>.png`) and one site-wide card (`og/default.png`) for the
-home, About and 404 pages, from `src/pages/og/[...key].png.ts`. `Base.astro` links the page's image
+home, About and 404 pages, from `src/pages/og/[...key].png.ts`, and one per blog post
+(`og/blog/<id>.png`) from `src/pages/og/blog/[...slug].png.ts`. `Base.astro` links the page's image
 in its `og:image` tag; pass `ogImage={ogImagePath('…')}` to `Base` or `DocPage` to use another one.
 
 Set `url` in `src/site.config.ts` to your site's address before you deploy. Astro's `site` comes
@@ -156,8 +218,8 @@ logo's three colours, `--logo-*`, are separate, and decorate. The theme toggle's
 
 ## Navigation
 
-The header links Home, then every guide in the docs collection, then Examples; About is linked from
-the footer. A doc is a guide unless its frontmatter says `group: example`. Adding a guide adds its
+The header links Home, then every guide in the docs collection, then Examples and Blog; About is
+linked from the footer. A doc is a guide unless its frontmatter says `group: example`. Adding a guide adds its
 link; set `order` in its frontmatter to place it (docs without one come last, by file name).
 The fixed links live in the `links` array in `src/components/SiteHeader.astro`; pass each href
 through `withBase()`. A GitHub icon link ends the nav (the word "GitHub" in the narrow-screen menu);

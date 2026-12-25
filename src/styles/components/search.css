@@ -83,7 +83,7 @@
 }
 
 .search-dialog::backdrop {
-  background: color-mix(in srgb, #0f172b 65%, transparent);
+  background: color-mix(in srgb, #09090b 65%, transparent);
 }
 
 /* The page behind stays put. */

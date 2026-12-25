@@ -1,0 +1,45 @@
+---
+// The posts, a card each, newest first. The title's link covers its card, so there is one link
+// per post and its name is the title.
+import type { Post } from './get-posts';
+import { postHref } from './get-posts';
+import { formatDate, isoDate } from './posts';
+
+interface Props {
+  posts: Post[];
+  /** The heading level of a card's title, under the heading the cards follow. */
+  level?: 2 | 3;
+}
+
+const { posts, level = 2 } = Astro.props;
+const Title = `h${level}` as const;
+// The logo's three colours, in turn, as on the example cards.
+const colors = ['green', 'pink', 'amber'];
+---
+
+<ul class="not-prose grid gap-4 sm:grid-cols-2">
+  {
+    posts.map(({ id, data }, i) => (
+      <li
+        style={`--c: var(--logo-${colors[i % colors.length]})`}
+        class="group relative flex flex-col rounded-xl border border-rule bg-surface p-5 transition-colors hover:border-[var(--c)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent"
+      >
+        <span aria-hidden="true" class="mb-4 block h-1.5 w-10 rounded-full bg-[var(--c)]" />
+        <p class="flex flex-wrap items-center gap-2 font-sans text-sm text-muted">
+          {data.draft && (
+            <span class="rounded border border-rule px-1.5 py-0.5 text-xs font-semibold tracking-wider text-heading uppercase">
+              Draft
+            </span>
+          )}
+          <time datetime={isoDate(data.pubDate)}>{formatDate(data.pubDate)}</time>
+        </p>
+        <Title class="mt-2 font-sans text-xl leading-snug font-semibold text-balance text-heading group-hover:text-accent">
+          <a href={postHref(id)} class="outline-none after:absolute after:inset-0">
+            {data.title}
+          </a>
+        </Title>
+        <p class="mt-2 text-base leading-normal text-muted">{data.description}</p>
+      </li>
+    ))
+  }
+</ul>
