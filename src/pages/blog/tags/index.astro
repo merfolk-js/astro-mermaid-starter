@@ -1,11 +1,19 @@
 ---
-// Every tag of a built post, the most used first, each with how many posts it has.
+// Every tag of a built post, the most used first: a card each, with how many posts it has and
+// the title of its newest one.
 import { getPosts, tagHref } from '@/components/blog/get-posts';
 import { postCount, tagCounts } from '@/components/blog/posts';
 import DocPage from '@/layouts/DocPage.astro';
 import { withBase } from '@/lib/url';
 
-const tags = tagCounts(await getPosts());
+const posts = await getPosts();
+// Each tag with its newest post, to say what it is about. Posts come newest first.
+const tags = tagCounts(posts).map((entry) => ({
+  ...entry,
+  latest: posts.find((post) => post.data.tags.includes(entry.tag))?.data.title,
+}));
+// The logo's three colours, in turn, as on the post cards.
+const colors = ['green', 'pink', 'amber'];
 ---
 
 <DocPage
@@ -19,16 +27,26 @@ const tags = tagCounts(await getPosts());
     tags.length === 0 ? (
       <p>No tags yet.</p>
     ) : (
-      <ul class="not-prose flex flex-wrap gap-3" data-pagefind-ignore>
-        {tags.map(({ tag, count }) => (
-          <li class="flex">
-            <a
-              href={tagHref(tag)}
-              class="flex items-baseline gap-2 rounded-full border border-rule px-4 py-1.5 font-sans transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <span class="font-medium text-heading">{tag}</span>
-              <span class="text-sm text-muted">{postCount(count)}</span>
-            </a>
+      <ul class="not-prose grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-pagefind-ignore>
+        {tags.map(({ tag, count, latest }, i) => (
+          <li
+            style={`--c: var(--logo-${colors[i % colors.length]})`}
+            class="group relative flex flex-col rounded-xl border border-rule bg-surface p-5 transition-colors hover:border-[var(--c)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent"
+          >
+            <span aria-hidden="true" class="mb-4 block h-1.5 w-10 rounded-full bg-[var(--c)]" />
+            <div class="flex items-baseline justify-between gap-3">
+              <h2 class="font-sans text-xl leading-snug font-semibold text-heading group-hover:text-accent">
+                <a href={tagHref(tag)} class="outline-none after:absolute after:inset-0">
+                  {tag}
+                </a>
+              </h2>
+              <p class="shrink-0 font-sans text-sm text-muted">{postCount(count)}</p>
+            </div>
+            {latest && (
+              <p class="mt-2 text-base leading-normal text-muted">
+                <span class="font-sans text-sm">Latest:</span> {latest}
+              </p>
+            )}
           </li>
         ))}
       </ul>
