@@ -21,7 +21,7 @@ flowchart TB
     Figure --> Runtime
 ```
 
-The Mermaid code lives in the [astro-mermaid-kit](https://github.com/merfolk-js/astro-mermaid-kit)
+The Mermaid code lives in the [astro-mermaid-kit](https://github.com/merfolk-js/mermaid-kit)
 package, an Astro integration. Its README is the reference for its options and markup; this page
 says how this site uses it.
 

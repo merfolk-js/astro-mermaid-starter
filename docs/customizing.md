@@ -2,7 +2,7 @@
 
 ## Diagram palette
 
-Diagrams are drawn by [astro-mermaid-kit](https://github.com/merfolk-js/astro-mermaid-kit), set up
+Diagrams are drawn by [astro-mermaid-kit](https://github.com/merfolk-js/mermaid-kit), set up
 in `astro.config.ts`. Their colors are its `palette` option: the kit's `rose-teal` preset, with the
 dark `page` color set to this site's dark background. A palette has 27 named roles per mode, such
 as `text`, `node`, `accent` and `note`, plus `series`, eight distinct hues for pie slices, git

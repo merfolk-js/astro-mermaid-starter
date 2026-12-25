@@ -52,7 +52,7 @@ After creating your repository, replace the template's details with your own:
 
 ## What's included
 
-- **Rendering:** the [astro-mermaid-kit](https://github.com/merfolk-js/astro-mermaid-kit)
+- **Rendering:** the [astro-mermaid-kit](https://github.com/merfolk-js/mermaid-kit)
   integration, set up in `astro.config.ts`. It turns `mermaid` fences into captioned figures, and
   its `MermaidDiagram` component (for `.astro` and MDX pages) produces identical ones. A client
   runtime follows the light and dark theme, and an Enlarge button comes from
