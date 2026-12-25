@@ -36,9 +36,6 @@ const { name, number, total, parts } = place;
       <p class="series-head">
         <span class="series-kicker">Series</span>
         <cite class="series-name">{name}</cite>
-        <span class="series-count">
-          Part {number} of {total}
-        </span>
       </p>
       <ol class="series-line">
         {parts.map((part) =>
@@ -103,19 +100,15 @@ const { name, number, total, parts } = place;
   }
 
   /* Over the list: what the whole list is. "Series" is a small label over the name, both starting
-     where the rows' text starts, and the count is at the right, on the name's line. */
+     where the rows' text starts. The list itself says which part this is, so the heading doesn't. */
   .series-head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 1rem;
-    align-items: baseline;
     margin: 0 0 1rem;
     padding-left: 2.25rem;
     font-family: var(--font-sans);
   }
 
   .series-kicker {
-    grid-column: 1 / -1;
     /* Text, so the accent: the logo's green is too faint for small type on the light page. */
     color: var(--theme-accent);
     font-size: 0.75rem;
@@ -131,12 +124,6 @@ const { name, number, total, parts } = place;
     font-style: normal;
     font-weight: 600;
     line-height: 1.35;
-  }
-
-  .series-count {
-    color: var(--theme-muted);
-    font-size: 0.875rem;
-    white-space: nowrap;
   }
 
   .series-line {
