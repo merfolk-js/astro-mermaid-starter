@@ -201,14 +201,25 @@ const digits = String(total).length;
     background: var(--logo-green);
   }
 
-  /* From each stop to the next. */
+  /* The line. Each row draws it twice: down to its own stop from the row above, and on from its
+     stop to its own foot. So it meets every stop whatever a row's height, its gap or where its
+     stop sits. The first piece reaches up over the widest gap between rows. */
+  .series-part:not(:first-child)::before,
   .series-part:not(:last-child)::after {
     content: '';
     position: absolute;
-    top: calc(var(--row) / 2);
     left: calc(var(--rail) - var(--line) / 2);
-    height: calc(100% + 0.5rem);
     border-left: var(--line) solid var(--logo-green);
+  }
+
+  .series-part:not(:first-child)::before {
+    top: -1rem;
+    height: calc(1rem + var(--row) / 2);
+  }
+
+  .series-part:not(:last-child)::after {
+    top: calc(var(--row) / 2);
+    bottom: 0;
   }
 
   .series-number {

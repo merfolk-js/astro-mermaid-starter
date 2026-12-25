@@ -25,3 +25,39 @@ test('the rest of a card leads to its post', async ({ page }) => {
   await card.click({ position: { x: 12, y: 12 } });
   await expect(page).toHaveURL((url) => url.pathname === href);
 });
+
+test('the line down a series joins every stop, and ends at the last', async ({ page }) => {
+  // A middle part of the long series: plain rows, this post's row and the taller "Next" row.
+  await page.goto('/blog/state-diagrams-what-can-happen-next/');
+  const rows = await page.locator('.series-part').evaluateAll((parts) =>
+    parts.map((part) => {
+      const { top, bottom } = part.getBoundingClientRect();
+      const stop = part.querySelector('.series-stop')!.getBoundingClientRect();
+      const piece = (pseudo: string) => {
+        const style = getComputedStyle(part, pseudo);
+        if (style.content === 'none') return undefined;
+        const from = top + Number.parseFloat(style.top);
+        return { from, to: from + Number.parseFloat(style.height) };
+      };
+      return {
+        top,
+        bottom,
+        stop: stop.top + stop.height / 2,
+        above: piece('::before'),
+        below: piece('::after'),
+      };
+    }),
+  );
+  expect(rows.length).toBe(5);
+  expect(rows[0]!.above).toBeUndefined();
+  expect(rows.at(-1)!.below).toBeUndefined();
+  for (const [i, row] of rows.entries()) {
+    const before = rows[i - 1];
+    if (!before) continue;
+    // From the stop above to this row's stop, with no gap and nothing past either stop.
+    expect(before.below!.from).toBeCloseTo(before.stop, 0);
+    expect(before.below!.to).toBeGreaterThanOrEqual(row.above!.from);
+    expect(row.above!.from).toBeGreaterThan(before.stop);
+    expect(row.above!.to).toBeCloseTo(row.stop, 0);
+  }
+});
