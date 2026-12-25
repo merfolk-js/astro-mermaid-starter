@@ -143,10 +143,12 @@ describe('search', () => {
     }
   });
 
-  it('indexes every page but the 404 page, by its article', () => {
+  it('indexes every page but the 404 page and repeated lists, by its article', () => {
     for (const page of builtPages()) {
       const indexed = /<article [^>]*data-pagefind-body/.test(readBuilt(page));
-      expect(indexed, page).toBe(page !== '404.html');
+      // A tag's page, or a later page of the blog's list, only repeats posts.
+      const repeats = /^blog\/(\d+|tags\/[^/]+(\/\d+)?)\/index\.html$/.test(page);
+      expect(indexed, page).toBe(page !== '404.html' && !repeats);
     }
   });
 

@@ -68,9 +68,9 @@ that runs the linter over them. To remove it, delete that folder and
 
 ## Blog
 
-The site has a small blog beside its docs: a list at `/blog/`, a page per post and an RSS feed at
-`/blog/rss.xml`. It is a docs theme first, so the blog is one header link and nothing on the home
-page.
+The site has a small blog beside its docs: a list at `/blog/`, a page per post, pages for tags and
+an RSS feed at `/blog/rss.xml`. It is a docs theme first, so the blog is one header link and a
+footer column, and nothing on the home page.
 
 ### Writing a post
 
@@ -84,7 +84,13 @@ description: One or two sentences. Lists, search results and share images show t
 pubDate: 2026-10-06
 updatedDate: 2026-10-20
 author: Your name
-tags: [news]
+tags: [news, releases]
+series:
+  name: Getting set up
+  part: 1
+cover:
+  src: ./covers/hello.webp
+  alt: What the picture shows, for readers who can't see it.
 draft: true
 ---
 ```
@@ -94,39 +100,118 @@ are listed newest first. A post shows its dates, author and tags under its title
 list of its headings, and links to the posts before and after it. Dates are written in UTC, so a
 post never shows the day before its `pubDate`.
 
+The blog uses some addresses itself, so a post's address cannot be a number alone (as `2.md` would
+be), `tags`, anything under `tags/`, or `rss.xml`: the build stops and names the post.
+
 A post with `draft: true` shows under `pnpm dev`, marked "Draft". `pnpm build` leaves it out of the
-list, the feed, the sitemap, the search index and the share images. The sample draft is
+list, the tag pages, any series, the feed, the sitemap, the search index and the share images. Its
+cover and the images its text names by a relative path are not published either, unless a published
+post uses them too; a file in `public/` always is. The sample draft is
 `src/content/blog/an-unfinished-idea.md`; delete it when you have seen it.
+
+### Tags
+
+Each tag under a post's title, and on its card, links to `/blog/tags/<slug>/`, the posts with that
+tag. `/blog/tags/` lists every tag on one wrapped line, the most used first. A tag is larger the
+more posts have it, and a tag with more than one post shows its number.
+
+Tags are trimmed and lower-cased, and repeats are dropped. A tag's address is its slug: its letters
+and digits, with the spaces and punctuation between words turned into one hyphen, so
+`Writing tips` is at `/blog/tags/writing-tips/`. The build stops if two different tags share a slug
+(`c` and `c++`), or if a tag has no letter or digit.
+
+### Series
+
+Posts with the same `series.name` form a series, and you can have any number of them. `part` is a
+positive whole number that orders them; readers see them counted 1, 2, 3 and so on, whatever gaps
+you leave. A post in a series says which part it is under its byline, and ends with the series
+nav: the series' name over a list of every part. The post you are reading is marked "This post",
+and the part after it is a taller row labelled "Next", so the way on stands out. That nav takes the
+place of the links to the posts before and after, so a reader has one way on. Its card says "Part 2 · <name>".
+
+Two posts of one series with the same `part` stop the build. A series with only one built post
+shows none of this, so a first part can go out before the second is ready. The name must match
+exactly, capitals included: a misspelling starts a second series.
+
+The sample posts hold two series: "Writing a series" has two parts, and "Mermaid by example" has
+five, so you can see the nav at a first part, a last part and the parts between.
+
+### Pages of posts
+
+`/blog/` and each tag page hold six posts; the rest follow at `/blog/2/`, `/blog/tags/<slug>/2/`
+and so on, with "Newer" and "Older" links between them. To change the number, set `POSTS_PER_PAGE`
+in `src/components/blog/posts.ts`.
+
+### Cover images
+
+`cover` is optional. Its `alt` is required. Its `src` is a path from the post's own file, such as
+`./covers/name.webp` or `../../assets/name.jpg`. Import aliases such as `@/assets/name.webp` are not
+supported: the build stops and names the post.
+
+Make a cover 2400×1260 pixels, the share image's 1.91:1 shape at twice its size. Other shapes are
+accepted and cropped to the centre. A bitmap under 1200 pixels wide stops the build. An SVG is
+accepted at any size, and the card and post use the file as it is, without resizing it.
+
+The one file is used in three places:
+
+- on the post's card, on `/blog/` and tag pages;
+- under the byline on the post's page;
+- as the post's share image, cropped to a 1200×630 PNG, with any transparency filled white.
+
+A post without a cover keeps a plain card and a share image drawn from its title. The theme does
+not make cover art: bring your own image. The sample covers are in `src/content/blog/covers/`.
 
 ### The feed
 
 `src/pages/blog/rss.xml.ts` builds the feed with `@astrojs/rss`, and every page links it from its
 `<head>` (in `src/layouts/Base.astro`), so a feed reader finds it from any address. An item is the
-post's title, description, date, tags and an absolute link, built from `url` in
-`src/site.config.ts` and Astro's `base`. It does not carry the post's text: diagrams are drawn in
-the browser, and a feed reader would show their source. To send the text anyway, add `content` to
-each item.
+post's title, description, date, tags, absolute link and whole text. The links are built from
+`url` in `src/site.config.ts` and Astro's `base`.
+
+The route renders each post with Astro's container API, which is marked experimental, so check the
+feed when you upgrade Astro. `src/components/blog/feed-html.ts` then cleans the HTML for a reader:
+
+- scripts, styles, buttons, hidden elements, event handlers and the site's classes go, and links and
+  images become absolute;
+- a code block becomes plain code, after its file name if it has one, and added and removed lines
+  start with `+` and `-`;
+- a diagram becomes a link to the post, followed by its caption. The link reads as the diagram's
+  `accTitle` and `accDescr` if it has them, otherwise its type, such as "A flowchart";
+- a post with a cover opens with its share image.
+
+#### Diagrams as images in the feed
+
+To send a picture of each diagram instead of a link, change `mode: 'link'` to `mode: 'image'` in
+the `feedFigure()` call in `feed-html.ts`, and update the unit test beside it that expects `link`.
+The kit then draws each diagram with Playwright's Chromium at build time, into `dist/_mermaid/`, so
+every machine that builds the site needs `pnpm exec playwright install chromium`: your deploy
+host, and each CI job that builds. In `.github/workflows/ci.yml` only `e2e` installs it, so add the
+step to `site`, `compat` and `scaffold`, which build without it. Without Chromium the feed carries the diagram's source and the
+build logs a warning; pass `feed: { onUnavailable: 'error' }` to `mermaidKit()` to fail the build
+instead. The kit's README, under "Feeds", lists the other modes and options.
 
 ### Changing how it looks
 
-The blog's own code is in `src/components/blog/`: `PostList.astro` draws the cards on `/blog/`,
-and `PostMeta.astro` the byline under a post's title. A post page is the docs layout,
-`src/layouts/DocPage.astro`, so a change there changes both. To list recent posts somewhere else,
-such as the home page, pass `(await getPosts()).slice(0, 3)` to `PostList`.
+The blog's own code is in `src/components/blog/`: `PostList.astro` draws the cards, `PostMeta.astro`
+the byline under a post's title, `TagList.astro` the tags, `SeriesNav.astro` a series post's place and
+`Pagination.astro` the links between pages. The pages are in `src/pages/blog/`. A post page is the
+docs layout, `src/layouts/DocPage.astro`, so a change there changes both. To list recent posts
+somewhere else, such as the home page, pass `(await getPosts()).slice(0, 3)` to `PostList`.
 
 ### Removing the blog
 
-1. Delete `src/content/blog/`, `src/components/blog/`, `src/pages/blog/`, `src/pages/og/blog/`
-   and `tests/build-output/blog.test.mjs`.
-2. In `src/content.config.ts`, delete the `blog` collection and take `blog` out of `collections`.
+1. Delete `src/content/blog/`, `src/components/blog/`, `src/pages/blog/`, `src/pages/og/blog/`,
+   `tests/build-output/blog.test.mjs` and `tests/e2e/blog.spec.ts`.
+2. In `src/content.config.ts`, delete the `blog` collection and the `normaliseTags` and `postsLoader`
+   imports, and take `blog` out of `collections`.
 3. In `src/components/SiteHeader.astro`, delete the Blog entry of `links`.
 4. In `src/components/SiteFooter.astro`, delete the Blog column of `columns`.
 5. In `src/layouts/Base.astro`, delete the `<link rel="alternate">` to the feed.
-6. In `tests/e2e/a11y.spec.ts`, delete the two `/blog/` entries of `PAGES`.
-7. Run `pnpm remove @astrojs/rss`.
+6. In `tests/e2e/a11y.spec.ts`, delete the entries of `PAGES` whose path starts with `/blog/`.
+7. Run `pnpm remove @astrojs/rss hast-util-from-html hast-util-to-html`.
 
-The `article` prop and the `meta` slot of `DocPage` can stay: they do nothing until a page uses
-them. Run `pnpm verify` to check that nothing else pointed at the blog.
+The `article` prop, the `meta` slot, `search` and `ogImageAlt` of `DocPage` can stay: they do
+nothing until a page uses them. Run `pnpm verify` to check that nothing else pointed at the blog.
 
 ## Share images
 
@@ -134,8 +219,9 @@ When a page's link is pasted into a chat app or a social site, the preview shows
 Open Graph card): the site's wordmark over the page's title and description, with a stripe in the
 logo's colors along the bottom. The
 build makes one PNG per doc (`og/docs/<id>.png`) and one site-wide card (`og/default.png`) for the
-home, About and 404 pages, from `src/pages/og/[...key].png.ts`, and one per blog post
-(`og/blog/<id>.png`) from `src/pages/og/blog/[...slug].png.ts`. `Base.astro` links the page's image
+home, About and 404 pages, from `src/pages/og/[...key].png.ts`; one per blog post
+(`og/blog/<id>.png`: its cover, or a drawn card) from `src/pages/og/blog/[...slug].png.ts`; and one
+per tag page (`og/blog/tags/<slug>.png`) from `src/pages/og/blog/tags/[tag].png.ts`. `Base.astro` links the page's image
 in its `og:image` tag; pass `ogImage={ogImagePath('…')}` to `Base` or `DocPage` to use another one.
 
 Set `url` in `src/site.config.ts` to your site's address before you deploy. Astro's `site` comes
@@ -269,7 +355,8 @@ The header's search button, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a dialog that 
 `pnpm dev`. Nothing of it is downloaded until a reader reaches for the button.
 
 - **What is indexed:** the `<article>` of every page that uses `src/layouts/DocPage.astro`, which
-  marks it `data-pagefind-body`. `pagefind.yml` leaves out diagram source. Add
+  marks it `data-pagefind-body`, unless the page passes `search={false}`, as the blog's tag pages and
+  later list pages do. `pagefind.yml` leaves out diagram source. Add
   `data-pagefind-ignore` to anything else a result should not quote.
 - **What a result shows:** `src/lib/search-results.ts` picks one line that says why the page
   matched, and links to the section it came from. It has no DOM, and its tests sit beside it.
@@ -279,7 +366,9 @@ The header's search button, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a dialog that 
 To remove search, delete those five files and `pagefind.yml`, the `<Search />` line in
 `SiteHeader.astro`, the `data-pagefind-*` attributes and `PAGE_TEXT_ID` in `DocPage.astro`, the
 stylesheet's `@import` in `global.css`, `&& pagefind --site dist` from the `build` script and
-`pagefind` from `package.json`, and `tests/e2e/search.spec.ts`.
+`pagefind` from `package.json`, and `tests/e2e/search.spec.ts`. Delete the `search` prop of
+`DocPage` too, which ESLint would report as unused, and where `src/pages/blog/[...page].astro` and
+`src/pages/blog/tags/[tag]/[...page].astro` pass it.
 
 ## Tables and task lists
 

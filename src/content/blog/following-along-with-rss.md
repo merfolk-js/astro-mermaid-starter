@@ -1,8 +1,7 @@
 ---
 title: Following along with RSS
-description: The blog publishes a feed at /blog/rss.xml. Here is what is in it, and how to change what it sends.
+description: The blog publishes a feed at /blog/rss.xml. Here is what is in it, and what changes on the way.
 pubDate: 2026-12-01
-tags: [blog, rss]
 ---
 
 Every build writes the blog's feed to `/blog/rss.xml`. Each page of the site points to it from its
@@ -10,29 +9,27 @@ Every build writes the blog's feed to `/blog/rss.xml`. Each page of the site poi
 
 ## What an item holds
 
-An item is a post's title, description, date, tags and an absolute link. The route that builds it
-is short enough to read in one go:
+An item is a post's title, description, date, tags, absolute link and whole text. The route that
+builds it renders each post, then cleans it up for a feed reader:
 
-```ts title="src/pages/blog/rss.xml.ts" {4-10}
-return rss({
-  title: `${siteConfig.title} blog`,
-  description: siteConfig.description,
-  site: new URL(withBase("blog/"), site).href,
-  items: posts.map(({ id, data }) => ({
-    title: data.title,
-    description: data.description,
-    pubDate: data.pubDate,
-    link: new URL(postHref(id), site).href,
-    categories: data.tags,
-  })),
-});
+```ts title="src/pages/blog/rss.xml.ts" {9}
+const { Content } = await render(post);
+const link = new URL(postHref(id), site).href;
+return {
+  title: data.title,
+  description: data.description,
+  pubDate: data.pubDate,
+  link,
+  categories: data.tags,
+  content: await feedHtml(await container.renderToString(Content), link),
+};
 ```
 
 The links are built from `url` in `src/site.config.ts`, and they honour Astro's `base`, so the feed
 is right when the site is served from a subpath.
 
-## Sending the whole post
+## What changes on the way
 
-To send a post's text as well, add a `content` field to each item. Render the post to HTML first,
-and leave diagrams out or replace them with a link: they are drawn by a script in the browser, and
-a feed reader runs none.
+A diagram is drawn by a script in the browser, and a feed reader runs none, so it arrives as its
+caption with a link to the post. Code blocks arrive as plain code, without their colours or copy
+buttons, and a post with a cover opens with its share image.

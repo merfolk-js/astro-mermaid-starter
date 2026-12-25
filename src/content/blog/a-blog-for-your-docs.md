@@ -34,7 +34,9 @@ The post starts here.
 | ------------- | --------------------------------------------------------------- |
 | `updatedDate` | Adds "Updated" and a second date under the title                |
 | `author`      | Adds a byline                                                   |
-| `tags`        | Listed under the title, and sent with the post in the feed      |
+| `tags`        | Links under the title to [lists of posts](../tags/) with them   |
+| `series`      | Links the parts of a series to each other                       |
+| `cover`       | A picture for the post, its card and its share image            |
 | `draft`       | Keeps the post out of the built site until you remove the field |
 
 ## Drafts

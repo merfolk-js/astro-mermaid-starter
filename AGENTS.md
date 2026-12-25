@@ -44,12 +44,17 @@ small, generic and free of personal content, analytics and deploy configuration.
 - `src/components/home-demo/`: the home page's "Try it" demo, kept in one folder so a site built
   from the template can delete it (`docs/customizing.md` lists the steps).
 - The blog, which a site built from the template can also delete ("Blog" in `docs/customizing.md`
-  lists the steps): `src/content/blog/` (the posts, a content collection), `src/components/blog/`
-  (`posts.ts` has the draft filter, the date sort and the date format; `get-posts.ts` reads the
-  collection through them; `PostList.astro` and `PostMeta.astro` draw the cards and the byline),
-  `src/pages/blog/` (the list, a post, and the feed at `rss.xml`) and `src/pages/og/blog/` (a
-  post's share image). Get posts with `getPosts()`, never `getCollection('blog')`, so a draft stays
-  out of a production build. A post page is `DocPage` with its `meta` slot and `article` prop.
+  lists the steps): `src/content/blog/` (the posts, a content collection, and their covers),
+  `src/components/blog/` (`posts.ts` has the rules with no Astro imports: the draft filter, the
+  date sort and format, tags, series and what fails the build; `get-posts.ts` reads the collection
+  through them; `PostList`, `PostMeta`, `TagList`, `SeriesNav` and `Pagination` draw the pages;
+  `cover-image.ts` cuts a cover into a share image; `posts-loader.ts`, the collection's loader, drops
+  drafts from a production build, so their images are not published; `feed-html.ts` cleans a post
+  for the feed),
+  `src/pages/blog/` (the paged list, a post, the tag index and tag pages, and the feed at
+  `rss.xml`) and `src/pages/og/blog/` (the share images of posts and tag pages). Get posts with
+  `getPosts()`, never `getCollection('blog')`, so a draft stays out of a production build. A post
+  page is `DocPage` with its `meta` slot and `article` prop.
 - `src/scripts/`: the theme toggle (`theme-toggle.ts`) and the site menu.
 - `src/content/docs/`: sample Markdown and MDX pages, a content collection (`src/content.config.ts`).
 - `src/layouts/`, `src/pages/`, `src/site.config.ts`: the minimal site. `src/styles/global.css`

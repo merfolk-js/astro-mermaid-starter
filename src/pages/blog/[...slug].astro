@@ -1,7 +1,10 @@
 ---
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import { getPosts, type Post, postHref } from '@/components/blog/get-posts';
+import { seriesPlace } from '@/components/blog/posts';
 import PostMeta from '@/components/blog/PostMeta.astro';
+import SeriesNav from '@/components/blog/SeriesNav.astro';
 import Pager from '@/components/Pager.astro';
 import DocPage from '@/layouts/DocPage.astro';
 import { neighbours, tocHeadings } from '@/lib/nav';
@@ -13,13 +16,13 @@ export async function getStaticPaths() {
   const posts = (await getPosts()).reverse();
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post, ...neighbours(posts, post.id) },
+    props: { post, place: seriesPlace(post.id, posts), ...neighbours(posts, post.id) },
   }));
 }
 
-const { post, previous, next } = Astro.props;
+const { post, place, previous, next } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, description, pubDate, updatedDate, tags } = post.data;
+const { title, description, pubDate, updatedDate, tags, cover } = post.data;
 const link = (entry: Post | undefined) =>
   entry && { title: entry.data.title, href: postHref(entry.id) };
 ---
@@ -29,10 +32,33 @@ const link = (entry: Post | undefined) =>
   {description}
   toc={tocHeadings(headings)}
   ogImage={ogImagePath(`blog/${post.id}`)}
+  ogImageAlt={cover?.alt}
   eyebrow={{ label: 'Blog', href: withBase('blog/') }}
   article={{ publishedTime: pubDate, modifiedTime: updatedDate, tags }}
 >
   <PostMeta slot="meta" {post} />
+  {place && <SeriesNav slot="meta" {place} position="top" />}
+  {
+    cover && (
+      <Fragment slot="meta">
+        <Image
+          src={cover.src}
+          alt={cover.alt}
+          width={1536}
+          widths={[768, 1536]}
+          sizes="(min-width: 48rem) 48rem, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="not-prose mb-8 aspect-[1200/630] w-full rounded-xl object-cover"
+          data-pagefind-ignore
+        />
+      </Fragment>
+    )
+  }
   <Content />
-  <Pager label="More posts" previous={link(previous)} next={link(next)} />
+  {place && <SeriesNav {place} position="end" />}
+  {
+    // A part of a series ends with the way through its series, and nothing else to choose from.
+    !place && <Pager label="More posts" previous={link(previous)} next={link(next)} />
+  }
 </DocPage>

@@ -1,0 +1,40 @@
+---
+// The links between the pages of a list of posts, at its foot. Nothing for a list of one page.
+import type { Page } from 'astro';
+
+interface Props {
+  page: Page;
+}
+
+const { currentPage, lastPage, url } = Astro.props.page;
+// Astro's addresses already include `base`, but have no trailing slash, which the site's do.
+const href = (address: string) => address.replace(/\/?$/, '/');
+const link = 'font-medium text-accent hover:text-accent-strong hover:underline';
+---
+
+{
+  lastPage > 1 && (
+    <nav
+      aria-label="Pages"
+      class="not-prose mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4 font-sans text-sm"
+    >
+      <span>
+        {url.prev && (
+          <a href={href(url.prev)} rel="prev" class={link}>
+            <span aria-hidden="true">←</span> Newer
+          </a>
+        )}
+      </span>
+      <span class="text-muted">
+        Page {currentPage} of {lastPage}
+      </span>
+      <span class="text-right">
+        {url.next && (
+          <a href={href(url.next)} rel="next" class={link}>
+            Older <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </span>
+    </nav>
+  )
+}

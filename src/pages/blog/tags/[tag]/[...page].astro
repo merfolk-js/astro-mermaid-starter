@@ -1,0 +1,47 @@
+---
+// The posts with one tag, newest first, in pages.
+import type { GetStaticPaths, Page } from 'astro';
+import { getPosts, type Post } from '@/components/blog/get-posts';
+import Pagination from '@/components/blog/Pagination.astro';
+import PostList from '@/components/blog/PostList.astro';
+import { postCount, POSTS_PER_PAGE, tagCounts, tagTitle } from '@/components/blog/posts';
+import DocPage from '@/layouts/DocPage.astro';
+import { ogImagePath } from '@/lib/og-image';
+import { withBase } from '@/lib/url';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getPosts();
+  return tagCounts(posts).flatMap(({ tag, slug }) =>
+    paginate(
+      posts.filter((post) => post.data.tags.includes(tag)),
+      { params: { tag: slug }, props: { tag, slug }, pageSize: POSTS_PER_PAGE },
+    ),
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<Post>;
+  tag: string;
+  slug: string;
+}
+
+const { page, tag, slug } = Astro.props;
+const title = tagTitle(tag);
+const description =
+  page.total === 1
+    ? `Posts tagged ${tag}. There is 1 post on the blog with this tag so far, listed here.`
+    : `Posts tagged ${tag}. ${postCount(page.total)} on the blog with this tag, listed here newest first.`;
+---
+
+<DocPage
+  title={page.currentPage === 1 ? title : `${title}, page ${String(page.currentPage)}`}
+  {description}
+  toc={[]}
+  wide
+  ogImage={ogImagePath(`blog/tags/${slug}`)}
+  eyebrow={{ label: 'All tags', href: withBase('blog/tags/') }}
+  search={false}
+>
+  <PostList posts={page.data} />
+  <Pagination {page} />
+</DocPage>

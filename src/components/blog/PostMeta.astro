@@ -3,6 +3,7 @@
 // its tags. Search leaves it out of a result's text.
 import type { Post } from './get-posts';
 import { formatDate, isoDate } from './posts';
+import TagList from './TagList.astro';
 
 interface Props {
   post: Post;
@@ -51,13 +52,5 @@ const { pubDate, updatedDate, author, tags, draft } = Astro.props.post.data;
       }
     </span>
   </p>
-  {
-    tags.length > 0 && (
-      <ul aria-label="Tags" class="mt-3 flex flex-wrap gap-2">
-        {tags.map((tag) => (
-          <li class="rounded-full border border-rule px-2.5 py-0.5 font-sans text-xs">{tag}</li>
-        ))}
-      </ul>
-    )
-  }
+  <TagList {tags} />
 </div>

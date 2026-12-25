@@ -6,10 +6,11 @@ Thanks for helping improve astro-mermaid-starter. This project follows the
 ## Scope
 
 The template shows one recommended Astro setup for Mermaid-heavy content sites, and it is meant to
-stay small. It ships a theme, search, share images and a small blog with an RSS feed. These are
-out of scope: personal content, analytics, deploy workflows, cross-browser or visual-regression
-testing, an npm package or Astro integration, and more blog features (tag pages, pagination,
-comments, a newsletter form, author pages, reading time or a CMS). Bug fixes,
+stay small. It ships a theme, search, share images and a small blog with tags, series, cover
+images and an RSS feed. These are out of scope: personal content, analytics, deploy workflows,
+cross-browser or visual-regression testing, an npm package or Astro integration, cover art
+generation, and more blog features (comments, a newsletter form, author pages, pinned posts,
+reading time or a CMS). Bug fixes,
 accuracy and clarity improvements to docs, and keeping the setup current with Astro, Mermaid and
 mermaid-lint are welcome. For anything larger, open an issue first.
 

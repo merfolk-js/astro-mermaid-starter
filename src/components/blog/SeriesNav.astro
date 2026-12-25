@@ -1,0 +1,328 @@
+---
+// A series post's place. Under the byline it is one line: which part this is, and of what. After
+// the text it is the way on: the series' name over a list of every part, down a line of stops.
+// This part's stop is filled and its row is not a link. The part after it is a taller row that says
+// "Next", so the way on stands out from the rest of the list. Search leaves both out of a result.
+import { postHref } from './get-posts';
+import type { SeriesPlace } from './posts';
+
+interface Props {
+  place: SeriesPlace;
+  position: 'top' | 'end';
+}
+
+const { place, position } = Astro.props;
+const { name, number, total, parts } = place;
+// How many digits the last part's number has, so every row keeps the same room for its number.
+const digits = String(total).length;
+---
+
+{
+  position === 'top' ? (
+    <p
+      class="not-prose mb-8 flex items-center gap-3 font-sans text-sm text-muted"
+      data-series-line
+      data-pagefind-ignore
+    >
+      <span aria-hidden="true" class="series-dot" />
+      <span>
+        Part {number} of {total} in <cite class="font-medium text-heading not-italic">{name}</cite>
+      </span>
+    </p>
+  ) : (
+    <nav
+      aria-label={`${name}, part ${String(number)} of ${String(total)}`}
+      class="series-nav not-prose"
+      style={`--digits: ${String(digits)}`}
+      data-pagefind-ignore
+    >
+      <p class="series-head">
+        <span aria-hidden="true" class="series-number" />
+        <span class="series-kicker">Series</span>
+        <cite class="series-name">{name}</cite>
+      </p>
+      <ol class="series-line">
+        {parts.map((part) =>
+          part.number === number ? (
+            <li class="series-part series-here" aria-current="page">
+              <span aria-hidden="true" class="series-stop" />
+              <span class="series-number">{part.number}</span>
+              <span class="series-title">{part.title}</span>
+              <span class="series-you">This post</span>
+            </li>
+          ) : part.number === number + 1 ? (
+            <li class="series-part series-next">
+              <span aria-hidden="true" class="series-stop" />
+              <a href={postHref(part.id)} rel="next">
+                <span class="series-go">Next</span>
+                <span class="series-number">{part.number}</span>
+                <span class="series-title">{part.title}</span>
+                <span aria-hidden="true" class="series-arrow">
+                  →
+                </span>
+              </a>
+            </li>
+          ) : (
+            <li class="series-part">
+              <span aria-hidden="true" class="series-stop" />
+              <a href={postHref(part.id)} rel={part.number === number - 1 ? 'prev' : undefined}>
+                <span class="series-number">{part.number}</span>
+                {part.number === number - 1 && <span class="sr-only">Previous: </span>}
+                <span class="series-title">{part.title}</span>
+              </a>
+            </li>
+          ),
+        )}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  /* The line and its stops take the logo's green. Text keeps the theme's own colours. */
+  .series-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--logo-green);
+  }
+
+  .series-nav {
+    --line: 2.5px;
+    --stop: 0.875rem;
+    --here: 1.25rem;
+    /* Where the line runs: the middle of the column of stops. */
+    --rail: calc(var(--here) / 2);
+    /* The height of a row's first line of text, which its stop is centred on. */
+    --row: 1.75rem;
+
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--theme-rule);
+    font-family: var(--font-sans);
+  }
+
+  /* Over the list: what the whole list is. "Series" is a small label over the name. Both start
+     where the rows' titles start: an empty number holds the same room as a row's number does.
+     The list itself says which part this is, so the heading doesn't. */
+  .series-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.75rem;
+    margin: 0 0 1rem;
+    padding-left: 2.25rem;
+    font-family: var(--font-sans);
+  }
+
+  .series-head > .series-number {
+    grid-row: 1 / span 2;
+  }
+
+  .series-kicker {
+    /* Text, so the accent: the logo's green is too faint for small type on the light page. */
+    color: var(--theme-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  .series-name {
+    color: var(--theme-heading);
+    font-size: 1.25rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .series-line {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A row: its stop on the line at the left, then its number and title. */
+  .series-part {
+    position: relative;
+    min-width: 0;
+    padding-left: 2.25rem;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: var(--row);
+  }
+
+  /* Number, title, and at the right what the row has to say for itself: "This post", or the arrow. */
+  .series-part > a,
+  .series-here {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+    align-items: baseline;
+  }
+
+  .series-part > a {
+    border-radius: 0.375rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .series-part > a:focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 4px;
+  }
+
+  .series-stop {
+    box-sizing: border-box;
+    position: absolute;
+    z-index: 1; /* over the line */
+    top: calc(var(--row) / 2);
+    left: var(--rail);
+    width: var(--stop);
+    height: var(--stop);
+    border: var(--line) solid var(--logo-green);
+    border-radius: 50%;
+    background: var(--theme-page);
+    translate: -50% -50%;
+    transition: background-color 150ms;
+  }
+
+  /* This part's stop is larger and filled, by its border, which forced colours keep. */
+  .series-here > .series-stop {
+    width: var(--here);
+    height: var(--here);
+    border-width: calc(var(--here) / 2);
+  }
+
+  .series-part:has(> a:hover) > .series-stop {
+    background: var(--logo-green);
+  }
+
+  /* The line. Each row draws it twice: down to its own stop from the row above, and on from its
+     stop to its own foot. So it meets every stop whatever a row's height, its gap or where its
+     stop sits. The first piece reaches up over the widest gap between rows. */
+  .series-part:not(:first-child)::before,
+  .series-part:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--rail) - var(--line) / 2);
+    border-left: var(--line) solid var(--logo-green);
+  }
+
+  .series-part:not(:first-child)::before {
+    top: -1rem;
+    height: calc(1rem + var(--row) / 2);
+  }
+
+  .series-part:not(:last-child)::after {
+    top: calc(var(--row) / 2);
+    bottom: 0;
+  }
+
+  .series-number {
+    flex: none;
+    min-width: calc(var(--digits, 1) * 1ch);
+    color: var(--theme-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .series-title {
+    min-width: 0;
+    color: var(--theme-heading);
+    font-weight: 600;
+  }
+
+  .series-part > a:hover > .series-title {
+    color: var(--theme-accent);
+  }
+
+  /* This part is not a link, so it is quieter than the rest. */
+  .series-here > .series-title {
+    color: var(--theme-muted);
+    font-weight: 400;
+  }
+
+  .series-you {
+    padding: 0 0.5rem;
+    border: 1px solid var(--theme-rule);
+    border-radius: 999px;
+    color: var(--theme-muted);
+    font-size: 0.75rem;
+    line-height: 1.375rem;
+    white-space: nowrap;
+  }
+
+  /* The way on: a taller row between two rules, with larger type and an arrow, so it is the one
+     thing in the list that asks to be pressed. */
+  .series-next {
+    --row: 4.75rem; /* the card's height when its title fits a line, to centre the stop on it */
+
+    margin-block: 0.5rem;
+  }
+
+  .series-next > a {
+    display: grid;
+    /* The number's column and its gap match the other rows', so the titles line up. */
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.125rem 0.75rem;
+    align-items: baseline;
+    align-content: center;
+    min-height: var(--row);
+    box-sizing: border-box;
+    padding: 0.75rem 0.25rem 0.75rem 0;
+    border-block: 1px solid var(--theme-rule);
+    border-radius: 0;
+    transition: border-color 150ms;
+  }
+
+  .series-next > a:hover {
+    border-color: var(--theme-accent);
+  }
+
+  .series-go {
+    grid-column: 2;
+    color: var(--theme-accent);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+  }
+
+  .series-next .series-number {
+    grid-row: 2;
+    grid-column: 1;
+    line-height: 1.35; /* not the row's, which is the whole row's height here */
+  }
+
+  .series-next .series-title {
+    grid-row: 2;
+    grid-column: 2;
+    font-size: 1.25rem;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .series-arrow {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    align-self: center;
+    margin-left: 0.25rem;
+    color: var(--theme-accent);
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: translate 150ms;
+  }
+
+  .series-next > a:hover > .series-arrow {
+    translate: 0.25rem 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .series-arrow {
+      transition: none;
+    }
+  }
+</style>

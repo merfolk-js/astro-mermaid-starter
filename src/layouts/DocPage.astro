@@ -16,18 +16,32 @@ interface Props {
   wide?: boolean;
   /** The page's share image, from `ogImagePath()`. Defaults to the site-wide card. */
   ogImage?: string;
+  /** What the share image shows, when that is not the page's title. */
+  ogImageAlt?: string | undefined;
   /** A small link above the heading, to the section the page belongs to. */
   eyebrow?: { label: string; href: string } | undefined;
   /** For a blog post: its dates and tags, for the page's metadata (see Base.astro). */
   article?: Article | undefined;
+  /** Whether search indexes the page. False for a list that only repeats other pages. */
+  search?: boolean;
 }
 
-const { title, heading = title, description, toc, ogImage, eyebrow, article } = Astro.props;
+const {
+  title,
+  heading = title,
+  description,
+  toc,
+  ogImage,
+  ogImageAlt,
+  eyebrow,
+  article,
+  search = true,
+} = Astro.props;
 const hasToc = toc.length > 0;
 const { wide = hasToc } = Astro.props;
 ---
 
-<Base title={title} description={description} {wide} {ogImage} {article}>
+<Base title={title} description={description} {wide} {ogImage} {ogImageAlt} {article}>
   {
     /* From `lg` the text sits beside "On this page". From `xl` there is room to centre the text
        under the header: the list then hangs in the page's right margin, wider than its track. */
@@ -41,14 +55,15 @@ const { wide = hasToc } = Astro.props;
   >
     {
       /* Search indexes the article: `data-pagefind-body` marks it, and the description is the
-         line a result shows when nothing better matches (src/lib/search-results.ts). */
+         line a result shows when nothing better matches (src/lib/search-results.ts). Once any
+         page is marked, search leaves out the pages that are not. */
     }
     <article
       class:list={[
         'prose md:prose-lg prose-code:before:content-none prose-code:after:content-none max-w-none min-w-0',
         hasToc && 'xl:col-start-2',
       ]}
-      data-pagefind-body
+      data-pagefind-body={search ? '' : undefined}
       data-pagefind-meta="description[data-description]"
       data-description={description}
     >
