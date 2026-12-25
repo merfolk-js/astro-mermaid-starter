@@ -1,6 +1,7 @@
 ---
 // A series post's place. Under the byline it is one line: which part this is, and of what. After
-// the text it is the way on: the part before, this one and the part after, as stops on a line.
+// the text it is the way on: the series' name and this part's number over a line of stops, which
+// are the part before, this one and the part after, each with its own title.
 // This part's stop is filled, and dashes past a link say there are more parts that way. The line
 // runs across, or down the left where the column is narrow. Search leaves both out of a result.
 import { postHref } from './get-posts';
@@ -9,9 +10,11 @@ import type { SeriesPlace } from './posts';
 interface Props {
   place: SeriesPlace;
   position: 'top' | 'end';
+  /** This post's title, for its own stop at the end. */
+  title?: string;
 }
 
-const { place, position } = Astro.props;
+const { place, position, title } = Astro.props;
 const { name, number, total, previous, next } = place;
 ---
 
@@ -33,6 +36,13 @@ const { name, number, total, previous, next } = place;
       class="series-nav not-prose"
       data-pagefind-ignore
     >
+      <p class="series-head">
+        <span class="series-kicker">Series</span>
+        <cite class="series-name">{name}</cite>
+        <span class="series-count">
+          Part {number} of {total}
+        </span>
+      </p>
       <ol class="series-line">
         {previous && (
           <li class:list={['series-part', previous.number > 1 && 'series-more-before']}>
@@ -48,10 +58,8 @@ const { name, number, total, previous, next } = place;
         )}
         <li class="series-part series-here" aria-current="page">
           <span aria-hidden="true" class="series-stop" />
-          <span class="series-go">
-            Part {number} of {total}
-          </span>
-          <cite class="series-name">{name}</cite>
+          <span class="series-go">Part {number} · this post</span>
+          {title && <span class="series-title">{title}</span>}
         </li>
         {next && (
           <li class:list={['series-part', next.number < total && 'series-more-after']}>
@@ -222,12 +230,42 @@ const { name, number, total, previous, next } = place;
     color: var(--theme-accent);
   }
 
+  /* Over the line: what the whole line is. "Series" and the count are small, the name is not. */
+  .series-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+    margin: 0 0 1.75rem;
+    font-family: var(--font-sans);
+  }
+
+  .series-kicker {
+    /* Text, so the accent: the logo's green is too faint for small type on the light page. */
+    color: var(--theme-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
   .series-name {
-    display: block;
+    color: var(--theme-heading);
+    font-size: 1.125rem;
     font-style: normal;
-    margin-top: 0.125rem;
-    color: var(--theme-muted);
+    font-weight: 600;
     line-height: 1.35;
+  }
+
+  .series-count {
+    margin-left: auto;
+    color: var(--theme-muted);
+    font-size: 0.875rem;
+  }
+
+  /* This part is not a link, so its title is quieter than its neighbours'. */
+  .series-here > .series-title {
+    color: var(--theme-muted);
   }
 
   /* Across, where there is room: the line runs the full width, with the first stop at its left

@@ -294,7 +294,11 @@ describe('series', () => {
 
     for (const nav of navs) {
       expect(nav).toMatch(/^<nav [^>]*data-pagefind-ignore/);
-      expect(textOf(nav)).toContain(`Part ${post.number} of ${post.total} ${post.name}`);
+      // The series' name is over the line, and this part's stop has the post's own title.
+      expect(textOf(nav)).toMatch(
+        new RegExp(`^Series ${post.name} Part ${post.number} of ${post.total}\\b`),
+      );
+      expect(textOf(nav)).toContain(`Part ${post.number} · this post ${post.title}`);
       for (const [rel, part, offset, label] of [
         ['prev', post.previous, -1, 'Previous'],
         ['next', post.next, 1, 'Next'],
