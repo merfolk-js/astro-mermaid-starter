@@ -2,7 +2,7 @@
 title: An unfinished idea
 description: A draft, to show how one looks under pnpm dev. A production build leaves it out.
 pubDate: 2026-12-15
-tags: [blog]
+tags: [blog, ideas]
 draft: true
 ---
 

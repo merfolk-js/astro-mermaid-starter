@@ -4,7 +4,7 @@ description: A post can hold Mermaid diagrams, drawn and checked just as they ar
 pubDate: 2026-11-03
 updatedDate: 2026-11-17
 author: The docs team
-tags: [mermaid, writing]
+tags: [diagrams, writing]
 ---
 
 A diagram in a post is the same fence as in the docs: a code block with the `mermaid` language and
