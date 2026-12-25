@@ -17,7 +17,7 @@ const Title = `h${level}` as const;
 const colors = ['green', 'pink', 'amber'];
 ---
 
-<ul class="not-prose grid gap-4 sm:grid-cols-2">
+<ul class="not-prose grid gap-4 sm:grid-cols-2" data-pagefind-ignore>
   {
     posts.map(({ id, data }, i) => (
       <li

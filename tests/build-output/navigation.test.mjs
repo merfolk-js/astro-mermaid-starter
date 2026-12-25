@@ -81,7 +81,7 @@ describe('"On this page" nav', () => {
     expect(html).toMatch(
       /<details data-toc-bar[^>]*>\s*<summary[^>]*>.*?On this page.*?<\/summary>/s,
     );
-    expect(html).toMatch(/<aside class="hidden lg:block">/);
+    expect(html).toMatch(/<aside class="hidden lg:block[ "]/);
   });
 
   it.each(tocPages)('%s links only to headings that exist', (page) => {

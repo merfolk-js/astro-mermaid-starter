@@ -289,7 +289,9 @@ never widens the page on a phone, and names the checkbox of each task-list item 
 Doc pages get an "On this page" nav from the headings `render()` returns. `tocHeadings()` in
 `src/lib/nav.ts` keeps `h2` and `h3`; change it to list other levels. `src/layouts/DocPage.astro`
 shows the list as a sticky sidebar from `lg` up, letting the content use the full page width only
-then. Below `lg` the list sits in a bar that sticks to the top of the screen: a `<details>` whose
+then. From `xl` the text is centred under the header and the list hangs in the page's right margin;
+to keep the two side by side at every width, delete the `xl:` classes in that file and `xl:mx-auto`
+in `src/layouts/Base.astro`. Below `lg` the list sits in a bar that sticks to the top of the screen: a `<details>` whose
 panel drops down over the page, styled by `.toc-bar` in `src/styles/global.css`.
 `src/scripts/toc.ts` marks the section being read in both lists, shows its name in the bar, and
 closes the panel on a link, Escape or a click outside; without JavaScript both are plain lists of

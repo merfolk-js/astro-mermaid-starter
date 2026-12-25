@@ -12,35 +12,44 @@ const { pubDate, updatedDate, author, tags, draft } = Astro.props.post.data;
 ---
 
 <div class="not-prose mb-8 border-b border-rule pb-6 text-sm text-muted" data-pagefind-ignore>
-  <p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans">
-    {
-      draft && (
-        <span class="rounded border border-rule px-1.5 py-0.5 text-xs font-semibold tracking-wider text-heading uppercase">
-          Draft
-        </span>
-      )
-    }
-    <time datetime={isoDate(pubDate)}>{formatDate(pubDate)}</time>
-    {
-      author && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span>
+  {
+    /* Each part starts with a dot that sits in its left padding. The row is pulled left by that
+       padding and the paragraph clips it, so a part that starts a line shows no dot. */
+  }
+  <p class="overflow-hidden font-sans">
+    <span class="-ml-4 flex flex-wrap items-center gap-y-1">
+      <span class="relative flex items-center gap-2 pl-4">
+        <span aria-hidden="true" class="absolute left-1.5">·</span>
+        {
+          draft && (
+            <span class="rounded border border-rule px-1.5 py-0.5 text-xs font-semibold tracking-wider text-heading uppercase">
+              Draft
+            </span>
+          )
+        }
+        <time datetime={isoDate(pubDate)}>{formatDate(pubDate)}</time>
+      </span>
+      {
+        author && (
+          <span class="relative pl-4">
+            <span aria-hidden="true" class="absolute left-1.5">
+              ·
+            </span>
             By <span class="font-medium text-heading">{author}</span>
           </span>
-        </>
-      )
-    }
-    {
-      updatedDate && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span>
+        )
+      }
+      {
+        updatedDate && (
+          <span class="relative pl-4">
+            <span aria-hidden="true" class="absolute left-1.5">
+              ·
+            </span>
             Updated <time datetime={isoDate(updatedDate)}>{formatDate(updatedDate)}</time>
           </span>
-        </>
-      )
-    }
+        )
+      }
+    </span>
   </p>
   {
     tags.length > 0 && (

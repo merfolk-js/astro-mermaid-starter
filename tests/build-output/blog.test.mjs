@@ -60,6 +60,12 @@ describe('blog list', () => {
   });
 });
 
+describe('search', () => {
+  it("leaves the list's cards out of the index, so a search does not find a post twice", () => {
+    expect(readBuilt('blog/index.html')).toMatch(/<ul [^>]*data-pagefind-ignore/);
+  });
+});
+
 describe('footer', () => {
   it('links the blog and its feed on every page', () => {
     for (const page of builtPages()) {

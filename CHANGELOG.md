@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- From 1280px the text of a page is centred under the header, and "On this page" hangs in the
+  right margin. Below that the two sit side by side, as before.
 - The header's links have more room: wider gaps between them on wide screens, and taller rows,
   larger text and a rule above and below in the menu on narrow ones.
 - The footer is roomier: the logo over the credits, beside the site's links in columns (the guides

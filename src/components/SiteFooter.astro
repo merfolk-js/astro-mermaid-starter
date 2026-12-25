@@ -71,7 +71,10 @@ const credit = 'underline underline-offset-2 hover:text-accent';
         >.
       </p>
     </div>
-    <nav aria-label="Footer" class="grid grid-cols-2 gap-x-12 gap-y-10 sm:grid-cols-3 lg:gap-x-16">
+    <nav
+      aria-label="Footer"
+      class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-12 lg:gap-x-16"
+    >
       {
         columns.map(({ heading, links }, i) => (
           <div>
