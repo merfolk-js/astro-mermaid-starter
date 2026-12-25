@@ -25,8 +25,11 @@ describe('external links', () => {
   it('are left alone for links within the site, which stay in the same tab', () => {
     const internal = links.filter((link) => !isExternal(link));
     expect(internal.length).toBeGreaterThan(0);
+    // `rel="prev"` and `rel="next"` are how a list's pages name each other.
     expect(
-      internal.filter(({ anchor }) => /\s(target|rel)=/.test(anchor)).map(describeLink),
+      internal
+        .filter(({ anchor }) => /\s(target=|rel=(?!"(prev|next)"))/.test(anchor))
+        .map(describeLink),
     ).toEqual([]);
   });
 });

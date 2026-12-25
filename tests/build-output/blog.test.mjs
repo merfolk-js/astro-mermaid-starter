@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { POSTS_PER_PAGE, tagSlug } from '../../src/components/blog/posts.ts';
 import { siteConfig } from '../../src/site.config.ts';
 import { builtPages, decodeEntities, dist, readBuilt, readMetaTags } from './helpers.mjs';
 
@@ -22,6 +23,21 @@ const posts = fs
       pubDate: field('pubDate'),
       updatedDate: field('updatedDate'),
       draft: field('draft') === 'true',
+      // An inline YAML array, lower-cased with repeats dropped, as the schema does.
+      tags: [
+        ...new Set(
+          (field('tags')?.match(/^\[(.*)\]$/)?.[1] ?? '')
+            .split(',')
+            .map((tag) =>
+              tag
+                .trim()
+                .replace(/^(["'])(.*)\1$/, '$2')
+                .trim()
+                .toLowerCase(),
+            )
+            .filter(Boolean),
+        ),
+      ],
     };
   });
 const drafts = posts.filter((post) => post.draft);
@@ -29,6 +45,10 @@ const drafts = posts.filter((post) => post.draft);
 const published = posts
   .filter((post) => !post.draft)
   .sort((a, b) => b.pubDate.localeCompare(a.pubDate));
+
+const draftOnlyTags = [...new Set(drafts.flatMap((post) => post.tags))].filter(
+  (tag) => !published.some((post) => post.tags.includes(tag)),
+);
 
 const pageOf = (post) => readBuilt(`blog/${post.slug}/index.html`);
 /** The text of each `<tag>` in a piece of XML. */
@@ -44,12 +64,58 @@ describe('sample posts', () => {
   });
 });
 
+/** The posts a list page's cards link to, in order. */
+const cardsOf = (file) =>
+  [...readBuilt(file).matchAll(/<a href="\/blog\/([^"/]+)\/" data-title/g)].map(([, slug]) => slug);
+const slugsOf = (list) => list.map(({ slug }) => slug);
+const exists = (href) => fs.existsSync(path.join(dist, decodeURI(href), 'index.html'));
+const pagesNav = (file) => readBuilt(file).match(/<nav aria-label="Pages"[^]*?<\/nav>/)?.[0];
+
+// Every tag of a built post, and the posts that carry it.
+const tagged = new Map();
+for (const post of published) {
+  for (const tag of post.tags) tagged.set(tag, [...(tagged.get(tag) ?? []), post]);
+}
+const tags = [...tagged].map(([tag, list]) => ({ tag, slug: tagSlug(tag), list }));
+
 describe('blog list', () => {
-  it('links every published post, newest first', () => {
-    const links = [...readBuilt('blog/index.html').matchAll(/href="\/blog\/([^"/]+)\/"/g)].map(
-      ([, slug]) => slug,
-    );
-    expect(links).toEqual(published.map(({ slug }) => slug));
+  const lastPage = Math.ceil(published.length / POSTS_PER_PAGE);
+  const listFile = (page) => (page === 1 ? 'blog/index.html' : `blog/${page}/index.html`);
+  const listHref = (page) => (page === 1 ? '/blog/' : `/blog/${page}/`);
+
+  it('has more posts than one page holds, which the tests below rely on', () => {
+    expect(lastPage).toBeGreaterThan(1);
+  });
+
+  it('splits every published post into pages, newest first', () => {
+    for (let page = 1; page <= lastPage; page++) {
+      expect(cardsOf(listFile(page)), `page ${page}`).toEqual(
+        slugsOf(published.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE)),
+      );
+    }
+    expect(fs.existsSync(path.join(dist, `blog/${lastPage + 1}/index.html`))).toBe(false);
+  });
+
+  it('links the pages to each other', () => {
+    for (let page = 1; page <= lastPage; page++) {
+      const nav = pagesNav(listFile(page));
+      expect(nav).toContain(`Page ${page} of ${lastPage}`);
+      expect(nav.match(/<a href="([^"]+)" rel="prev"/)?.[1]).toBe(
+        page === 1 ? undefined : listHref(page - 1),
+      );
+      expect(nav.match(/<a href="([^"]+)" rel="next"/)?.[1]).toBe(
+        page === lastPage ? undefined : listHref(page + 1),
+      );
+    }
+  });
+
+  it('numbers the titles of later pages', () => {
+    expect(readBuilt('blog/index.html')).toContain('<title>Blog · ');
+    expect(readBuilt('blog/2/index.html')).toContain('<title>Blog, page 2 · ');
+  });
+
+  it('links the tag index', () => {
+    expect(readBuilt('blog/index.html')).toContain('href="/blog/tags/"');
   });
 
   it('is linked from the header on every page', () => {
@@ -63,6 +129,83 @@ describe('blog list', () => {
 describe('search', () => {
   it("leaves the list's cards out of the index, so a search does not find a post twice", () => {
     expect(readBuilt('blog/index.html')).toMatch(/<ul [^>]*data-pagefind-ignore/);
+  });
+
+  it('indexes the first page of the list and the tag index', () => {
+    for (const page of ['blog/index.html', 'blog/tags/index.html']) {
+      expect(readBuilt(page), page).toContain('data-pagefind-body');
+    }
+  });
+
+  it("leaves tag pages and the list's later pages out, as they only repeat posts", () => {
+    const lists = builtPages().filter((file) =>
+      /^blog\/(\d+|tags\/[^/]+(\/\d+)?)\/index\.html$/.test(file),
+    );
+    expect(lists.length).toBeGreaterThan(1);
+    expect(lists.filter((file) => readBuilt(file).includes('data-pagefind-body'))).toEqual([]);
+  });
+});
+
+describe('tags', () => {
+  it('has tags to check, and a draft with a tag of its own', () => {
+    expect(tags.length).toBeGreaterThan(1);
+    expect(draftOnlyTags.length).toBeGreaterThan(0);
+  });
+
+  it.each(tags)('$tag has a page listing exactly its posts', ({ tag, slug, list }) => {
+    const file = `blog/tags/${slug}/index.html`;
+    expect(cardsOf(file)).toEqual(slugsOf(list.slice(0, POSTS_PER_PAGE)));
+    expect(decodeEntities(readBuilt(file))).toContain(`Posts tagged "${tag}"</h1>`);
+  });
+
+  it.each(tags)('$tag has its own share image', ({ slug }) => {
+    const image = new URL(readMetaTags(readBuilt(`blog/tags/${slug}/index.html`))['og:image']);
+    expect(image.pathname).toBe(`/og/blog/tags/${slug}.png`);
+    expect(fs.existsSync(path.join(dist, image.pathname))).toBe(true);
+  });
+
+  it('counts each tag on the tag index, the most used first', () => {
+    const rows = [
+      ...readBuilt('blog/tags/index.html').matchAll(
+        /<a href="\/blog\/tags\/([^"/]+)\/"[^>]*>[^]*?(\d+) posts?\b/g,
+      ),
+    ].map(([, slug, count]) => [slug, Number(count)]);
+    expect(rows).toEqual(
+      [...tags]
+        .sort((a, b) => b.list.length - a.list.length || a.tag.localeCompare(b.tag, 'en'))
+        .map(({ slug, list }) => [slug, list.length]),
+    );
+  });
+
+  it.each(draftOnlyTags)('%s, only on a draft, has no page and no entry', (tag) => {
+    const slug = tagSlug(tag);
+    expect(fs.existsSync(path.join(dist, `blog/tags/${slug}`))).toBe(false);
+    expect(readBuilt('blog/tags/index.html')).not.toContain(`/blog/tags/${slug}/`);
+  });
+
+  /** The links of the tag list in a piece of HTML. */
+  const pills = (html) =>
+    [...html.matchAll(/<ul aria-label="Tags"[^]*?<\/ul>/g)].flatMap(([list]) =>
+      [...list.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href),
+    );
+
+  it.each(published)('$slug links each of its tags, on its page and its card', (post) => {
+    const hrefs = post.tags.map((tag) => `/blog/tags/${tagSlug(tag)}/`);
+    expect(pills(pageOf(post))).toEqual(hrefs);
+    expect(hrefs.filter((href) => !exists(href))).toEqual([]);
+    // Each card starts with its own `<li style="--c: ...">`; its tags are `<li>`s without one.
+    const card = builtPages()
+      .filter((file) => /^blog\/(\d+\/)?index\.html$/.test(file))
+      .flatMap((file) => readBuilt(file).split('<li style="--c:').slice(1))
+      .find((html) => html.includes(`href="/blog/${post.slug}/"`));
+    expect(pills(card)).toEqual(hrefs);
+  });
+
+  it('draws no empty tag list', () => {
+    const empty = builtPages().filter((page) =>
+      /<ul aria-label="Tags"[^>]*>\s*<\/ul>/.test(readBuilt(page)),
+    );
+    expect(empty).toEqual([]);
   });
 });
 

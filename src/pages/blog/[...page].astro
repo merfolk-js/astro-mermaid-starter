@@ -1,0 +1,39 @@
+---
+// The blog's front page and its later pages: every post, newest first, and the feed's address.
+import type { GetStaticPaths, Page } from 'astro';
+import { getPosts, type Post } from '@/components/blog/get-posts';
+import Pagination from '@/components/blog/Pagination.astro';
+import PostList from '@/components/blog/PostList.astro';
+import { POSTS_PER_PAGE } from '@/components/blog/posts';
+import DocPage from '@/layouts/DocPage.astro';
+import { withBase } from '@/lib/url';
+
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await getPosts(), { pageSize: POSTS_PER_PAGE })) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<Post>;
+}
+
+const { page } = Astro.props;
+const first = page.currentPage === 1;
+const link = 'text-accent underline hover:text-accent-strong';
+---
+
+<DocPage
+  title={first ? 'Blog' : `Blog, page ${String(page.currentPage)}`}
+  description="Notes on writing docs with diagrams: how the theme's blog works, and what it does with a post."
+  toc={[]}
+  wide
+  search={first}
+>
+  <PostList posts={page.data} />
+  <Pagination {page} />
+  <p class="not-prose mt-8 font-sans text-sm text-muted">
+    {page.total}
+    {page.total === 1 ? 'post' : 'posts'}. <a class={link} href={withBase('blog/tags/')}
+      >Browse by tag</a
+    > or follow along with the
+    <a class={link} href={withBase('blog/rss.xml')}>RSS feed</a>.
+  </p>
+</DocPage>
