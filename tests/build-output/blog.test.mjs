@@ -180,7 +180,7 @@ describe('tags', () => {
   it('counts each tag on the tag index, the most used first', () => {
     const rows = [
       ...readBuilt('blog/tags/index.html').matchAll(
-        /<a href="\/blog\/tags\/([^"/]+)\/"[^>]*>[^]*?(\d+) posts?\b/g,
+        /<a href="\/blog\/tags\/([^"/]+)\/"[^>]*>[^]*?(\d+)\s*<span class="sr-only"[^>]*>\s*posts?\b/g,
       ),
     ].map(([, slug, count]) => [slug, Number(count)]);
     expect(rows).toEqual(

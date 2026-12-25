@@ -112,8 +112,8 @@ post uses them too; a file in `public/` always is. The sample draft is
 ### Tags
 
 Each tag under a post's title, and on its card, links to `/blog/tags/<slug>/`, the posts with that
-tag. `/blog/tags/` lists every tag as a card, with its number of posts and the title of its newest
-post, the most used first.
+tag. `/blog/tags/` lists every tag on one wrapped line, the most used first. A tag is larger the
+more posts have it, and a tag with more than one post shows its number.
 
 Tags are trimmed and lower-cased, and repeats are dropped. A tag's address is its slug: its letters
 and digits, with the spaces and punctuation between words turned into one hyphen, so

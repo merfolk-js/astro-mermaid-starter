@@ -1,55 +1,103 @@
 ---
-// Every tag of a built post, the most used first: a card each, with how many posts it has and
-// the title of its newest one.
+// Every tag of a built post as one wrapped line of links, the most used first. A tag is larger the
+// more posts have it, and says how many.
 import { getPosts, tagHref } from '@/components/blog/get-posts';
-import { postCount, tagCounts } from '@/components/blog/posts';
+import { tagCounts } from '@/components/blog/posts';
 import DocPage from '@/layouts/DocPage.astro';
 import { withBase } from '@/lib/url';
 
-const posts = await getPosts();
-// Each tag with its newest post, to say what it is about. Posts come newest first.
-const tags = tagCounts(posts).map((entry) => ({
-  ...entry,
-  latest: posts.find((post) => post.data.tags.includes(entry.tag))?.data.title,
-}));
-// The logo's three colours, in turn, as on the post cards.
-const colors = ['green', 'pink', 'amber'];
+const tags = tagCounts(await getPosts());
+const most = Math.max(...tags.map(({ count }) => count));
+
+/** Four sizes, relative to the most used tag, so the spread stays the same as the blog grows. */
+function size(count: number) {
+  if (count === 1) return 4;
+  if (count >= most * 0.6) return 1;
+  return count >= most / 3 ? 2 : 3;
+}
 ---
 
 <DocPage
   title="Tags"
   description="Every tag on the blog, with the number of posts under it. Pick one to read its posts."
   toc={[]}
-  wide
   eyebrow={{ label: 'Blog', href: withBase('blog/') }}
 >
   {
     tags.length === 0 ? (
       <p>No tags yet.</p>
     ) : (
-      <ul class="not-prose grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-pagefind-ignore>
-        {tags.map(({ tag, count, latest }, i) => (
-          <li
-            style={`--c: var(--logo-${colors[i % colors.length]})`}
-            class="group relative flex flex-col rounded-xl border border-rule bg-surface p-5 transition-colors hover:border-[var(--c)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent"
-          >
-            <span aria-hidden="true" class="mb-4 block h-1.5 w-10 rounded-full bg-[var(--c)]" />
-            <div class="flex items-baseline justify-between gap-3">
-              <h2 class="font-sans text-xl leading-snug font-semibold text-heading group-hover:text-accent">
-                <a href={tagHref(tag)} class="outline-none after:absolute after:inset-0">
-                  {tag}
-                </a>
-              </h2>
-              <p class="shrink-0 font-sans text-sm text-muted">{postCount(count)}</p>
-            </div>
-            {latest && (
-              <p class="mt-2 text-base leading-normal text-muted">
-                <span class="font-sans text-sm">Latest:</span> {latest}
-              </p>
-            )}
+      <ul class="tag-cloud not-prose" data-pagefind-ignore>
+        {tags.map(({ tag, count }) => (
+          <li>
+            <a href={tagHref(tag)} data-size={size(count)}>
+              <span class="sr-only">Posts tagged </span>#{tag}
+              {/* A "1" on most of the tags would be noise, so only screen readers get it. */}
+              <span class:list={count === 1 ? 'sr-only' : 'tag-cloud-count'}>
+                {count}
+                <span class="sr-only">{count === 1 ? 'post' : 'posts'}</span>
+              </span>
+            </a>
           </li>
         ))}
       </ul>
     )
   }
 </DocPage>
+
+<style>
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The list's own type: a global rule sets body text in the serif. */
+  .tag-cloud li {
+    font-family: var(--font-sans);
+  }
+
+  .tag-cloud a {
+    display: block;
+    padding-block: 0.25rem;
+    color: var(--theme-accent);
+    font-size: 1rem;
+    line-height: 1.3;
+    text-underline-offset: 3px;
+  }
+
+  .tag-cloud a:hover {
+    text-decoration: underline;
+  }
+
+  .tag-cloud a:focus-visible {
+    border-radius: 0.25rem;
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 2px;
+  }
+
+  .tag-cloud [data-size='3'] {
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  .tag-cloud [data-size='2'] {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .tag-cloud [data-size='1'] {
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .tag-cloud-count {
+    color: var(--theme-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+</style>
