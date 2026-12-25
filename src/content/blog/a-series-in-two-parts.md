@@ -30,8 +30,8 @@ once.
 
 ## What readers see
 
-This post says "Part 1 of 2" and the series name under its byline. Where the text ends, a line
-of stops shows this part and links the next one. Its card in a list carries the part number too.
+This post says "Part 1 of 2" and the series name under its byline. Where the text ends, a list
+of the series' parts marks this one and links the next. Its card in a list carries the part number too.
 
 Parts are ordered by `part` and counted from one, so numbering them 10, 20 and 30 leaves room to
 slot one in later. Two posts with the same number stop the build. A series with only one built

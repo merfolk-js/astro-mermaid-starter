@@ -162,26 +162,16 @@ describe('seriesPlace', () => {
   const b = { number: 2, id: 'b', title: 'B' };
   const c = { number: 3, id: 'c', title: 'C' };
 
-  it('gives the first part only a next one', () => {
-    expect(seriesPlace('a', posts)).toStrictEqual({ name: 'Guide', number: 1, total: 3, next: b });
-  });
-
-  it('gives a middle part both neighbours, numbered from 1', () => {
-    expect(seriesPlace('b', posts)).toStrictEqual({
+  it.each([
+    ['a', 1],
+    ['b', 2],
+    ['c', 3],
+  ])('places %s as part %i, with every part in order and numbered from 1', (id, number) => {
+    expect(seriesPlace(id, posts)).toStrictEqual({
       name: 'Guide',
-      number: 2,
+      number,
       total: 3,
-      previous: a,
-      next: c,
-    });
-  });
-
-  it('gives the last part only a previous one', () => {
-    expect(seriesPlace('c', posts)).toStrictEqual({
-      name: 'Guide',
-      number: 3,
-      total: 3,
-      previous: b,
+      parts: [a, b, c],
     });
   });
 

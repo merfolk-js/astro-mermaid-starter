@@ -125,10 +125,9 @@ and digits, with the spaces and punctuation between words turned into one hyphen
 Posts with the same `series.name` form a series, and you can have any number of them. `part` is a
 positive whole number that orders them; readers see them counted 1, 2, 3 and so on, whatever gaps
 you leave. A post in a series says which part it is under its byline, and ends with the series
-nav: the series' name over a line of stops, which are the part before, this one and the part
-after, each with its own title, and dashes where the series goes on past them. The line runs the full width, so the first part sits at its left end and the
-last at its right end. That nav takes the place of the links to the posts before and after, so a
-reader has one way on. Its card says "Part 2 · <name>".
+nav: the series' name over a list of every part. The post you are reading is marked "This post",
+and the part after it is a card labelled "Next", so the way on stands out. That nav takes the
+place of the links to the posts before and after, so a reader has one way on. Its card says "Part 2 · <name>".
 
 Two posts of one series with the same `part` stop the build. A series with only one built post
 shows none of this, so a first part can go out before the second is ready. The name must match

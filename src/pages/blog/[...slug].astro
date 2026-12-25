@@ -56,7 +56,7 @@ const link = (entry: Post | undefined) =>
     )
   }
   <Content />
-  {place && <SeriesNav {place} position="end" title={post.data.title} />}
+  {place && <SeriesNav {place} position="end" />}
   {
     // A part of a series ends with the way through its series, and nothing else to choose from.
     !place && <Pager label="More posts" previous={link(previous)} next={link(next)} />

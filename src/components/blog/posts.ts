@@ -124,8 +124,8 @@ export interface SeriesPlace {
   name: string;
   number: number;
   total: number;
-  previous?: SeriesPart;
-  next?: SeriesPart;
+  /** Every built part, in order. This post is the one whose `number` is `number`. */
+  parts: SeriesPart[];
 }
 
 /**
@@ -154,15 +154,11 @@ export function seriesPlace(id: string, posts: SeriesPost[]): SeriesPlace | unde
   if (members.length < 2) return undefined;
 
   const parts = members.map(({ id, title }, index) => ({ number: index + 1, id, title }));
-  const index = parts.findIndex((part) => part.id === id);
-  const previous = parts[index - 1];
-  const next = parts[index + 1];
   return {
     name,
-    number: index + 1,
+    number: parts.findIndex((part) => part.id === id) + 1,
     total: parts.length,
-    ...(previous && { previous }),
-    ...(next && { next }),
+    parts,
   };
 }
 

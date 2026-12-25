@@ -292,28 +292,35 @@ describe('series', () => {
     // The series nav is the only way on: no second "previous" and "next" beside it.
     expect(html).not.toContain('<nav aria-label="More posts"');
 
+    const members = parts.filter(({ name }) => name === post.name);
     for (const nav of navs) {
       expect(nav).toMatch(/^<nav [^>]*data-pagefind-ignore/);
-      // The series' name is over the line, and this part's stop has the post's own title.
+      // The series' name is over the list, and every part is in it, in order.
       expect(textOf(nav)).toMatch(
         new RegExp(`^Series ${post.name} Part ${post.number} of ${post.total}\\b`),
       );
-      expect(textOf(nav)).toContain(`Part ${post.number} · this post ${post.title}`);
-      for (const [rel, part, offset, label] of [
-        ['prev', post.previous, -1, 'Previous'],
-        ['next', post.next, 1, 'Next'],
-      ]) {
-        const link = linkOf(nav, rel);
-        expect(link?.[0], rel).toBe(part && `/blog/${part.slug}/`);
-        if (part) {
-          expect(link[1]).toContain(label);
-          expect(link[1]).toContain(`Part ${post.number + offset}`);
-          expect(link[1]).toContain(part.title);
-        }
-      }
-      expect([...nav.matchAll(/<a /g)]).toHaveLength(
-        [post.previous, post.next].filter(Boolean).length,
+      const rows = nav.split('<li ').slice(1);
+      expect(rows).toHaveLength(members.length);
+      rows.forEach((row, i) => {
+        expect(textOf(`<li ${row}`), `part ${i + 1}`).toContain(members[i].title);
+      });
+      // This part is marked and is not a link. Every other part is one.
+      const here = rows[post.number - 1];
+      expect(here).toContain('aria-current="page"');
+      expect(here).not.toContain('<a ');
+      expect(textOf(`<li ${here}`)).toContain('This post');
+      expect([...nav.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href)).toEqual(
+        members.filter(({ slug }) => slug !== post.slug).map(({ slug }) => `/blog/${slug}/`),
       );
+      // The neighbours say which way they are, and the next part says so in words.
+      const previous = linkOf(nav, 'prev');
+      expect(previous?.[0]).toBe(post.previous && `/blog/${post.previous.slug}/`);
+      if (post.previous) expect(previous[1]).toContain('Previous');
+      const next = linkOf(nav, 'next');
+      expect(next?.[0]).toBe(post.next && `/blog/${post.next.slug}/`);
+      if (post.next) {
+        expect(next[1]).toContain(`Next: Part ${post.number + 1} ${post.next.title}`);
+      }
     }
   });
 

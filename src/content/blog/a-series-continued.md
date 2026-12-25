@@ -18,7 +18,7 @@ answered the question, so write every part as if it might be the first one someo
 ## Open with the point
 
 Say in the first paragraph what this part is about. One sentence on what came before is enough: the
-line of stops where the text ends already links the previous part, so there is no need to recap
+list of parts where the text ends already links every other part, so there is no need to recap
 it or to add your own links at the foot of the page.
 
 ## Give each part one job
