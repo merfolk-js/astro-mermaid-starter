@@ -319,7 +319,7 @@ describe('series', () => {
       const next = linkOf(nav, 'next');
       expect(next?.[0]).toBe(post.next && `/blog/${post.next.slug}/`);
       if (post.next) {
-        expect(next[1]).toContain(`Next: Part ${post.number + 1} ${post.next.title}`);
+        expect(next[1]).toContain(`Next ${post.number + 1} ${post.next.title}`);
       }
     }
   });

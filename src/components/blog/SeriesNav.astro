@@ -54,7 +54,8 @@ const { name, number, total, parts } = place;
             <li class="series-part series-next">
               <span aria-hidden="true" class="series-stop" />
               <a href={postHref(part.id)} rel="next">
-                <span class="series-go">Next: Part {part.number}</span>
+                <span class="series-go">Next</span>
+                <span class="series-number">{part.number}</span>
                 <span class="series-title">{part.title}</span>
                 <span aria-hidden="true" class="series-arrow">
                   →
@@ -255,9 +256,11 @@ const { name, number, total, parts } = place;
 
   .series-next > a {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.125rem 1rem;
-    align-items: center;
+    /* The number's column and its gap match the other rows', so the titles line up. */
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.125rem 0.75rem;
+    align-items: baseline;
+    align-content: center;
     min-height: var(--row);
     box-sizing: border-box;
     padding: 0.75rem 0.25rem 0.75rem 0;
@@ -271,15 +274,22 @@ const { name, number, total, parts } = place;
   }
 
   .series-go {
-    grid-column: 1;
+    grid-column: 2;
     color: var(--theme-accent);
     font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1.25rem;
   }
 
-  .series-next .series-title {
+  .series-next .series-number {
+    grid-row: 2;
     grid-column: 1;
+    line-height: 1.35; /* not the row's, which is the whole row's height here */
+  }
+
+  .series-next .series-title {
+    grid-row: 2;
+    grid-column: 2;
     font-size: 1.25rem;
     line-height: 1.35;
     text-wrap: balance;
@@ -287,7 +297,9 @@ const { name, number, total, parts } = place;
 
   .series-arrow {
     grid-row: 1 / span 2;
-    grid-column: 2;
+    grid-column: 3;
+    align-self: center;
+    margin-left: 0.25rem;
     color: var(--theme-accent);
     font-size: 1.5rem;
     line-height: 1;
