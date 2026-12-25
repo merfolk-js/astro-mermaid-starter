@@ -48,8 +48,9 @@ small, generic and free of personal content, analytics and deploy configuration.
   `src/components/blog/` (`posts.ts` has the rules with no Astro imports: the draft filter, the
   date sort and format, tags, series and what fails the build; `get-posts.ts` reads the collection
   through them; `PostList`, `PostMeta`, `TagList`, `SeriesNav` and `Pagination` draw the pages;
-  `cover-image.ts` cuts a cover into a share image; `draft-covers.ts`, an integration in
-  `astro.config.ts`, deletes the copy of a draft's cover that a build would keep; `feed-html.ts` cleans a post for the feed),
+  `cover-image.ts` cuts a cover into a share image; `posts-loader.ts`, the collection's loader, drops
+  drafts from a production build, so their images are not published; `feed-html.ts` cleans a post
+  for the feed),
   `src/pages/blog/` (the paged list, a post, the tag index and tag pages, and the feed at
   `rss.xml`) and `src/pages/og/blog/` (the share images of posts and tag pages). Get posts with
   `getPosts()`, never `getCollection('blog')`, so a draft stays out of a production build. A post

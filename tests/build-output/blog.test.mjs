@@ -23,10 +23,17 @@ const posts = fs
   .filter((file) => /\.mdx?$/.test(file))
   .map((file) => {
     // The parser Astro reads posts with, so any way of writing the YAML reads the same here.
-    const { frontmatter } = parseFrontmatter(fs.readFileSync(new URL(file, POSTS_DIR), 'utf8'));
+    const source = fs.readFileSync(new URL(file, POSTS_DIR), 'utf8');
+    const { frontmatter, content } = parseFrontmatter(source);
     const day = (value) => value && isoDate(new Date(value));
     return {
       ...frontmatter,
+      source,
+      // The cover, and each image the text names by a relative path.
+      images: [
+        frontmatter.cover?.src,
+        ...[...content.matchAll(/!\[[^\]]*\]\((\.[^)\s]+)\)/g)].map(([, src]) => src),
+      ].filter(Boolean),
       slug: file.replace(/\.mdx?$/, ''),
       pubDate: day(frontmatter.pubDate),
       updatedDate: day(frontmatter.updatedDate),
@@ -51,11 +58,21 @@ const xmlText = (xml, tag) =>
     decodeEntities(text),
   );
 
+/** A draft's images that no published post uses, so none of them belongs in the build. */
+const ownImages = (draft) =>
+  draft.images.filter((src) => !published.some((post) => post.source.includes(path.basename(src))));
+
 describe('sample posts', () => {
   it('include published posts and a draft, which the tests below rely on', () => {
     expect(published.length).toBeGreaterThan(1);
     expect(drafts.length).toBeGreaterThan(0);
-    expect(drafts.some((draft) => draft.cover)).toBe(true);
+    // A cover and an image in the text of its own, for the check that neither is published.
+    expect(drafts.some((draft) => draft.cover && ownImages(draft).includes(draft.cover.src))).toBe(
+      true,
+    );
+    expect(drafts.some((draft) => ownImages(draft).some((src) => src !== draft.cover?.src))).toBe(
+      true,
+    );
   });
 });
 
@@ -110,7 +127,8 @@ describe('blog list', () => {
   });
 
   it('links the tag index', () => {
-    expect(readBuilt('blog/index.html')).toContain('href="/blog/tags/"');
+    // With no space inside the link, which would be underlined past its text.
+    expect(readBuilt('blog/index.html')).toMatch(/href="\/blog\/tags\/"[^>]*>Browse by tag<\/a>/);
   });
 
   it('is linked from the header on every page', () => {
@@ -616,8 +634,10 @@ describe('drafts', () => {
   });
 
   // A build names a copied image after its file, with a hash added.
-  it.each(drafts.filter((draft) => draft.cover))("$slug's cover is not in the build", (draft) => {
-    const name = path.parse(draft.cover.src).name;
+  const unpublished = drafts.flatMap((draft) =>
+    ownImages(draft).map((src) => path.parse(src).name),
+  );
+  it.each(unpublished)("a draft's image, %s, is not in the build", (name) => {
     expect(files.filter((file) => path.basename(file).includes(name))).toEqual([]);
     const mentions = files.filter(
       (file) => /\.(html|xml)$/.test(file) && textOf(file).includes(name),

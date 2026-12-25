@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { normaliseTags } from './components/blog/posts';
+import { postsLoader } from './components/blog/posts-loader';
 
 const docs = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/docs' }),
@@ -21,7 +22,7 @@ const docs = defineCollection({
 
 // The blog: src/content/blog/. "Blog" in docs/customizing.md says how to remove it.
 const blog = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
+  loader: postsLoader(),
   schema: ({ image }) =>
     z.object({
       title: z.string(),

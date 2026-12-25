@@ -13,4 +13,6 @@ This post has `draft: true` in its frontmatter. You are reading it because the s
 under `pnpm dev`. Run `pnpm build` and it is gone from the list, the feed, the sitemap, the search
 index and the share images.
 
-Delete this file and its cover once you have seen how a draft works.
+![A few loose lines, a note to come back to.](./covers/draft-note.webp)
+
+Delete this file and its two images once you have seen how a draft works.

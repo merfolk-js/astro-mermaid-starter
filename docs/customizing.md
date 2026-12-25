@@ -104,8 +104,10 @@ The blog uses some addresses itself, so a post's address cannot be a number alon
 be), `tags`, anything under `tags/`, or `rss.xml`: the build stops and names the post.
 
 A post with `draft: true` shows under `pnpm dev`, marked "Draft". `pnpm build` leaves it out of the
-list, the tag pages, any series, the feed, the sitemap, the search index and the share images, and
-leaves out its cover. The sample draft is `src/content/blog/an-unfinished-idea.md`; delete it when you have seen it.
+list, the tag pages, any series, the feed, the sitemap, the search index and the share images. Its
+cover and the images its text names by a relative path are not published either, unless a published
+post uses them too; a file in `public/` always is. The sample draft is
+`src/content/blog/an-unfinished-idea.md`; delete it when you have seen it.
 
 ### Tags
 
@@ -195,14 +197,13 @@ somewhere else, such as the home page, pass `(await getPosts()).slice(0, 3)` to 
 
 1. Delete `src/content/blog/`, `src/components/blog/`, `src/pages/blog/`, `src/pages/og/blog/`,
    `tests/build-output/blog.test.mjs` and `tests/e2e/blog.spec.ts`.
-2. In `src/content.config.ts`, delete the `blog` collection and the `normaliseTags` import, and take
-   `blog` out of `collections`.
+2. In `src/content.config.ts`, delete the `blog` collection and the `normaliseTags` and `postsLoader`
+   imports, and take `blog` out of `collections`.
 3. In `src/components/SiteHeader.astro`, delete the Blog entry of `links`.
 4. In `src/components/SiteFooter.astro`, delete the Blog column of `columns`.
 5. In `src/layouts/Base.astro`, delete the `<link rel="alternate">` to the feed.
 6. In `tests/e2e/a11y.spec.ts`, delete the entries of `PAGES` whose path starts with `/blog/`.
-7. In `astro.config.ts`, delete the `draftCovers` import and its entry in `integrations`.
-8. Run `pnpm remove @astrojs/rss hast-util-from-html hast-util-to-html`.
+7. Run `pnpm remove @astrojs/rss hast-util-from-html hast-util-to-html`.
 
 The `article` prop, the `meta` slot, `search` and `ogImageAlt` of `DocPage` can stay: they do
 nothing until a page uses them. Run `pnpm verify` to check that nothing else pointed at the blog.
@@ -360,8 +361,8 @@ The header's search button, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a dialog that 
 To remove search, delete those five files and `pagefind.yml`, the `<Search />` line in
 `SiteHeader.astro`, the `data-pagefind-*` attributes and `PAGE_TEXT_ID` in `DocPage.astro`, the
 stylesheet's `@import` in `global.css`, `&& pagefind --site dist` from the `build` script and
-`pagefind` from `package.json`, and `tests/e2e/search.spec.ts`. The `search` prop of `DocPage` then
-does nothing, so you can also delete it, and where `src/pages/blog/[...page].astro` and
+`pagefind` from `package.json`, and `tests/e2e/search.spec.ts`. Delete the `search` prop of
+`DocPage` too, which ESLint would report as unused, and where `src/pages/blog/[...page].astro` and
 `src/pages/blog/tags/[tag]/[...page].astro` pass it.
 
 ## Tables and task lists

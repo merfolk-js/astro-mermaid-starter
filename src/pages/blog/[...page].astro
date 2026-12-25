@@ -34,10 +34,7 @@ const link = 'text-accent underline hover:text-accent-strong';
     {postCount(page.total)}. {
       hasTags ? (
         <Fragment>
-          <a class={link} href={withBase('blog/tags/')}>
-            Browse by tag
-          </a>{' '}
-          or follow
+          <a class={link} href={withBase('blog/tags/')} set:text="Browse by tag" /> or follow
         </Fragment>
       ) : (
         'Follow'
