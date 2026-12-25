@@ -85,6 +85,8 @@ const { name, number, total, previous, next } = place;
     --stop: 0.875rem;
     --here: 1.25rem;
     --dashes: 1.5rem;
+    /* From a stop's middle to where its dashes start. */
+    --gap: calc(var(--stop) / 2 + 0.25rem);
     /* Where the line runs: the middle of a row of stops. */
     --rail: calc(var(--here) / 2);
 
@@ -159,11 +161,6 @@ const { name, number, total, previous, next } = place;
   }
 
   /* More parts past a link: dashes carrying the line on. */
-  .series-more-before,
-  .series-more-after {
-    --gap: calc(var(--stop) / 2 + 0.25rem);
-  }
-
   .series-more-before::before,
   .series-more-after::before {
     content: '';
@@ -227,17 +224,30 @@ const { name, number, total, previous, next } = place;
 
   .series-name {
     display: block;
+    font-style: normal;
     margin-top: 0.125rem;
     color: var(--theme-muted);
     line-height: 1.35;
   }
 
-  /* Across, where there is room: the stops in a row, each above its text. */
+  /* Across, where there is room: the line runs the full width, with the first stop at its left
+     end, the last at its right end and a third between them in the middle. Each stop's text is
+     under it, set towards the stop. So the first and last parts of a series read as its ends. */
   @container (min-width: 36rem) {
     .series-line {
+      position: relative;
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);
       gap: 2rem;
+    }
+
+    /* Room at an end for the dashes of the parts beyond it. */
+    .series-line:has(> .series-more-before) {
+      padding-left: calc(var(--dashes) + var(--gap));
+    }
+
+    .series-line:has(> .series-more-after) {
+      padding-right: calc(var(--dashes) + var(--gap));
     }
 
     .series-back::before {
@@ -257,13 +267,48 @@ const { name, number, total, previous, next } = place;
       top: var(--rail);
     }
 
+    .series-part:not(:first-child, :last-child) {
+      text-align: center;
+    }
+
+    .series-part:not(:first-child, :last-child) .series-go {
+      justify-content: center;
+    }
+
+    .series-part:not(:first-child, :last-child) .series-stop {
+      left: 50%;
+    }
+
+    .series-part:last-child {
+      text-align: right;
+    }
+
+    .series-part:last-child .series-go {
+      justify-content: flex-end;
+    }
+
+    .series-part:last-child .series-stop {
+      left: calc(100% - var(--rail));
+    }
+
+    /* From each stop to the next one's: a stop is at its column's left end, middle or right end. */
     .series-part:not(:last-child)::after {
       top: calc(var(--rail) - var(--line) / 2);
       left: var(--rail);
-      width: calc(100% + 2rem);
+      width: calc(150% + 2rem - var(--rail));
       height: 0;
       border-top: var(--line) solid var(--logo-green);
       border-left: 0;
+    }
+
+    .series-part:not(:first-child, :last-child)::after {
+      left: 50%;
+      width: calc(150% + 2rem - var(--rail));
+    }
+
+    /* With two parts there is no middle stop: the line goes straight to the last column's end. */
+    .series-part:first-child:nth-last-child(2)::after {
+      width: calc(200% + 2rem - 2 * var(--rail));
     }
 
     .series-more-before::before,
@@ -278,11 +323,10 @@ const { name, number, total, previous, next } = place;
 
     .series-more-before {
       margin-top: 0;
-      margin-left: calc(var(--dashes) + var(--gap));
     }
 
     .series-more-before::before {
-      left: calc(-1 * var(--dashes));
+      left: calc(var(--rail) - var(--gap) - var(--dashes));
     }
 
     .series-more-after {
@@ -290,7 +334,7 @@ const { name, number, total, previous, next } = place;
     }
 
     .series-more-after::before {
-      left: calc(var(--rail) + var(--gap));
+      left: calc(100% - var(--rail) + var(--gap));
     }
   }
 </style>

@@ -126,12 +126,16 @@ Posts with the same `series.name` form a series, and you can have any number of 
 positive whole number that orders them; readers see them counted 1, 2, 3 and so on, whatever gaps
 you leave. A post in a series says which part it is under its byline, and ends with the series
 nav: the part before, this one and the part after as stops on a line, with dashes where the series
-goes on past them. That nav takes the place of the links to the posts before and after, so a
+goes on past them. The line runs the full width, so the first part sits at its left end and the
+last at its right end. That nav takes the place of the links to the posts before and after, so a
 reader has one way on. Its card says "Part 2 · <name>".
 
 Two posts of one series with the same `part` stop the build. A series with only one built post
 shows none of this, so a first part can go out before the second is ready. The name must match
 exactly, capitals included: a misspelling starts a second series.
+
+The sample posts hold two series: "Writing a series" has two parts, and "Mermaid by example" has
+five, so you can see the nav at a first part, a last part and the parts between.
 
 ### Pages of posts
 

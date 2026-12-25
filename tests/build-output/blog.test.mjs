@@ -268,6 +268,14 @@ describe('series', () => {
     expect(outside.length).toBeGreaterThan(0);
   });
 
+  it('has a series of two parts, and one long enough to have parts beyond both links', () => {
+    // Between them the samples draw every shape of the series nav: a first and a last part, a
+    // part with both links, and dashes for more parts before, after and on both sides.
+    const totals = new Set(parts.map(({ total }) => total));
+    expect(totals).toContain(2);
+    expect(Math.max(...totals)).toBeGreaterThanOrEqual(5);
+  });
+
   it.each(parts)('$slug says its part above its text, and has the series nav after it', (post) => {
     const navs = seriesNavs(post);
     expect(navs.map((nav) => decodeEntities(nav.match(/aria-label="([^"]*)"/)[1]))).toEqual([
