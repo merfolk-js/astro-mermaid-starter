@@ -49,6 +49,8 @@
     "@merfolk-js/astro-mermaid-kit": "^0.6.1",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "7.5.1",
+    "hast-util-from-html": "^2.1.0",
+    "hast-util-to-html": "^9.0.7",
     "mermaid": "^13.0.0",
     "satori": "0.33.5",
     "satteri": "^0.11.7",

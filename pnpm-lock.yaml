@@ -32,6 +32,12 @@ importers:
       astro:
         specifier: 7.5.1
         version: 7.5.1(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1)
+      hast-util-from-html:
+        specifier: ^2.1.0
+        version: 2.1.0
+      hast-util-to-html:
+        specifier: ^9.0.7
+        version: 9.0.7
       mermaid:
         specifier: ^13.0.0
         version: 13.0.0

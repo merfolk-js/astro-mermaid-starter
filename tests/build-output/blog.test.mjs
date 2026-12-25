@@ -488,10 +488,64 @@ describe('feed', () => {
     });
   });
 
-  it("leaves out the posts' text, which a feed reader could not draw diagrams from", () => {
-    expect(feed).not.toContain('content:encoded');
-    // No markup, escaped or not, and no diagram source.
-    expect(feed).not.toMatch(/<pre|&lt;|<!\[CDATA\[|flowchart/);
+  /** An item's post text, as the HTML a reader is given. */
+  const contentOf = (item) =>
+    decodeEntities(item.match(/<content:encoded>([^]*?)<\/content:encoded>/)?.[1] ?? '');
+  const itemOf = (post) => contentOf(items[published.indexOf(post)]);
+  const urlOf = (post) => `${SITE_ORIGIN}/blog/${post.slug}/`;
+
+  it("carries each post's text", () => {
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(contentOf(item)).toMatch(/<p>/);
+  });
+
+  it('carries nothing that only works on the site', () => {
+    for (const item of items) {
+      const html = contentOf(item);
+      expect(html).not.toMatch(/<(script|style|button|link)\b/);
+      expect(html).not.toContain('expressive-code');
+      expect(html).not.toMatch(/ (style|data-[\w-]+)="/);
+      expect(html.match(/ class="(?!language-)[^"]*"/g)).toBeNull();
+    }
+  });
+
+  it('gives code as plain text, under its title', () => {
+    const html = itemOf(published.find(({ slug }) => slug === 'following-along-with-rss'));
+    expect(html).toMatch(
+      /<p><strong>src\/pages\/blog\/rss\.xml\.ts<\/strong><\/p><pre><code class="language-ts">/,
+    );
+    expect(decodeEntities(html)).toContain('return {\n  title: data.title,\n');
+  });
+
+  it('gives a diagram as its caption and a link to the post, not its source', () => {
+    const post = published.find(({ slug }) => slug === 'diagrams-in-posts');
+    const figure = itemOf(post).match(/<figure>[^]*?<\/figure>/)?.[0];
+    expect(figure).toContain(`<a href="${urlOf(post)}">`);
+    expect(figure).toMatch(/<figcaption>[^]*a post goes from a draft[^]*<\/figcaption>/);
+    expect(itemOf(post)).not.toContain('flowchart LR');
+    expect(itemOf(post)).not.toContain('<svg');
+  });
+
+  it('gives only absolute links and addresses', () => {
+    const addresses = items.flatMap((item) =>
+      [...contentOf(item).matchAll(/<[a-z][^>]*? (?:href|src)="([^"]*)"/g)].map(([, url]) => url),
+    );
+    expect(addresses.length).toBeGreaterThan(0);
+    expect(addresses.filter((url) => !/^(https?:\/\/|mailto:)/.test(url))).toEqual([]);
+  });
+
+  it("resolves a relative link against the post's own address", () => {
+    const post = published.find(({ slug }) => slug === 'a-series-continued');
+    expect(itemOf(post)).toContain(`<a href="${SITE_ORIGIN}/blog/a-series-in-two-parts/">`);
+  });
+
+  it("opens a covered post's text with its share image, and no other post's", () => {
+    const covered = published.filter((post) => post.cover);
+    expect(covered.length).toBeGreaterThan(0);
+    for (const post of published) {
+      const image = `<p><img src="${SITE_ORIGIN}/og/blog/${post.slug}.png" alt="${post.cover?.alt}"></p>`;
+      expect(itemOf(post).startsWith(image), post.slug).toBe(Boolean(post.cover));
+    }
   });
 
   it('is linked from the head of every page', () => {

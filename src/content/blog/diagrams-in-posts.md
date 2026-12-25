@@ -32,8 +32,8 @@ The lint step reads the posts too. A diagram with a syntax error fails `pnpm lin
 line and column, before it can reach a reader as an error box.
 
 > [!NOTE]
-> The feed sends each post's title, description and link, not its text. A feed reader can't draw
-> a diagram, so readers follow the link and see it on the site.
+> The feed carries the whole post. A feed reader can't draw a diagram, so it gets the caption
+> and a link to the post, where readers see it drawn.
 
 ## One diagram, one point
 
