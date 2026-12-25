@@ -11,7 +11,7 @@ import { withBase } from '@/lib/url';
 import { siteConfig } from '@/site.config';
 
 // Home, then every guide (ordered by frontmatter `order`), then Examples, which lists the example
-// pages. Adding a guide adds its link; edit this list to add or remove the fixed links. The GitHub
+// pages, then Blog. Adding a guide adds its link; edit this list to add or remove the fixed links. The GitHub
 // link after them comes from `repoUrl` in src/site.config.ts. About is in the footer.
 const docs = (await getCollection('docs')).sort(byDocOrder);
 const { pathname } = Astro.url;
@@ -35,21 +35,37 @@ const links = [
     href: examplesHref,
     current: onExample ? ('true' as const) : navCurrent(pathname, examplesHref),
   },
+  // Marked as the current section on a post too, since posts live under /blog/.
+  { label: 'Blog', href: withBase('blog/'), current: navCurrent(pathname, withBase('blog/')) },
 ];
 ---
 
-<header class="py-4">
-  <site-menu class="flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-4">
-    <a href={withBase('')} class="mr-auto text-lg text-heading sm:text-2xl"><SiteLogo /></a>
+<header class="py-4 lg:py-6">
+  {
+    /* Below `sm` the logo's size follows the screen, so it shares a row with the three buttons down
+       to 320px. 9.5rem is the page's padding plus the buttons and their gaps. 13.5 is the logo's
+       width in ems in a wide fallback font, with a little spare: the logo's font differs by system. */
+  }
+  <site-menu class="flex flex-wrap items-center gap-x-1 gap-y-2 sm:gap-x-4 lg:gap-x-6">
+    <a
+      href={withBase('')}
+      class="mr-auto flex min-h-9 items-center text-[length:clamp(0.75rem,(100vw_-_9.5rem)_/_13.5,1.125rem)] text-heading sm:text-2xl"
+      ><SiteLogo /></a
+    >
     <nav id="site-nav" aria-label="Site" class="order-last w-full lg:order-none lg:w-auto">
-      <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium max-lg:flex-col max-lg:py-2">
+      {
+        /* A row with room between the links from `lg`; below it, a list of rows big enough to tap. */
+      }
+      <ul
+        class="flex flex-wrap gap-x-8 gap-y-1 text-sm font-medium max-lg:mt-2 max-lg:flex-col max-lg:gap-y-0 max-lg:border-y max-lg:border-rule max-lg:py-2 max-lg:text-base"
+      >
         {
           links.map(({ label, href, current }) => (
             <li>
               <a
                 href={href}
                 aria-current={current}
-                class="block py-1 text-muted underline-offset-4 hover:text-accent hover:underline aria-[current]:text-heading aria-[current]:underline"
+                class="block py-1 text-muted underline-offset-4 hover:text-accent hover:underline aria-[current]:text-heading aria-[current]:underline max-lg:py-2.5"
               >
                 {label}
               </a>
@@ -63,7 +79,7 @@ const links = [
                 href={siteConfig.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-center gap-2 py-1 text-muted hover:text-accent"
+                class="flex items-center gap-2 py-1 text-muted hover:text-accent max-lg:py-2.5"
               >
                 <svg
                   aria-hidden="true"

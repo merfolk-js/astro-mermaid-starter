@@ -8,6 +8,18 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- From 1280px the text of a page is centred under the header, and "On this page" hangs in the
+  right margin. Below that the two sit side by side, as before.
+- The header's links have more room: wider gaps between them on wide screens, and taller rows,
+  larger text and a rule above and below in the menu on narrow ones.
+- The footer is roomier: the logo over the credits, beside the site's links in columns (the guides
+  and a few examples, the blog and its feed, About and the repository), in place of one line. It moved from
+  `src/layouts/Base.astro` to `src/components/SiteFooter.astro`; a site that edited the old footer
+  carries its changes over there.
+- The dark theme is a neutral near-black with neutral grays and a brighter teal, in place of
+  navy. Code blocks, the search dialog and the diagrams' dark page colour follow it. To keep the
+  old colours, restore the `html[data-theme='dark']` block of `src/styles/global.css`, `DARK_CODE`
+  in `src/lib/code-theme.ts` and the palette's dark `page` in `astro.config.ts`.
 - The starter is now presented as an Astro docs theme, and its site shows the theme off. The header
   links Examples in place of each sample page, the home page lists the example pages, and the
   "Diagram gallery" page is titled "Mermaid diagrams". Its address has not changed.
@@ -38,6 +50,20 @@ All notable changes to this project are documented here. The format follows
   `captions.mermaid`; a site that sets `mermaidLink` has to rename it.
 
 ### Added
+
+- A "Back to top" button in the bottom corner of long pages (`src/components/BackToTop.astro`).
+  It appears once the header is out of view, scrolls smoothly unless the reader's system asks for
+  reduced motion, and stays hidden without JavaScript.
+- A blog, which a site that has no use for one can delete. Posts are Markdown or MDX files in
+  `src/content/blog/`, with `title`, `description` and `pubDate`, and optional `updatedDate`,
+  `author`, `tags` and `draft`. `/blog/` lists them newest first, and a post shows its dates,
+  author, tags, an "On this page" list and links to the posts before and after it. A draft shows
+  under `pnpm dev` and is left out of a build. "Blog" in `docs/customizing.md` covers writing a
+  post and removing the blog.
+- An RSS feed at `/blog/rss.xml`, linked from every page's `<head>`. Its items link to the posts
+  and do not carry their text, since a feed reader cannot draw a diagram.
+- Posts have `og:type` "article" with their published and modified times, and a share image each.
+- A Blog link in the header.
 
 - Search: a button in the header, and <kbd>⌘</kbd> <kbd>K</kbd>, open a dialog that searches every
   page with Pagefind. A result quotes the line that matched and opens at its section.

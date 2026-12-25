@@ -141,7 +141,7 @@ describe('built code blocks', () => {
     const css = builtStylesheets(html);
     expect(css).toMatch(/\.expressive-code\[data-theme=(["'])?dark\1?\]/);
     expect(css).toMatch(/\[data-theme=(["'])?light\1?\]\)?[^{]*\{[^}]*--ec-codeBg:\s*#f3f6f8/i);
-    expect(css).toMatch(/--ec-codeBg:\s*#182238/i);
+    expect(css).toMatch(/--ec-codeBg:\s*#1f1f22/i);
     // Not the system setting: the toggle decides.
     expect(css).not.toMatch(/prefers-color-scheme:\s*light\)[^{]*\{[^}]*\.expressive-code/);
   });

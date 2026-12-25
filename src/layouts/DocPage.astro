@@ -1,6 +1,7 @@
 ---
 import TableOfContents from '@/components/TableOfContents.astro';
 import Base from '@/layouts/Base.astro';
+import type { Article } from '@/lib/article';
 import type { TocItem } from '@/lib/nav';
 import { PAGE_TEXT_ID } from '@/lib/search-results';
 
@@ -17,21 +18,36 @@ interface Props {
   ogImage?: string;
   /** A small link above the heading, to the section the page belongs to. */
   eyebrow?: { label: string; href: string } | undefined;
+  /** For a blog post: its dates and tags, for the page's metadata (see Base.astro). */
+  article?: Article | undefined;
 }
 
-const { title, heading = title, description, toc, ogImage, eyebrow } = Astro.props;
+const { title, heading = title, description, toc, ogImage, eyebrow, article } = Astro.props;
 const hasToc = toc.length > 0;
 const { wide = hasToc } = Astro.props;
 ---
 
-<Base title={title} description={description} {wide} {ogImage}>
-  <div class:list={['lg:grid lg:gap-10', hasToc && 'lg:grid-cols-[minmax(0,1fr)_13rem]']}>
+<Base title={title} description={description} {wide} {ogImage} {article}>
+  {
+    /* From `lg` the text sits beside "On this page". From `xl` there is room to centre the text
+       under the header: the list then hangs in the page's right margin, wider than its track. */
+  }
+  <div
+    class:list={[
+      'lg:grid lg:gap-10',
+      hasToc &&
+        'lg:grid-cols-[minmax(0,1fr)_13rem] xl:grid-cols-[minmax(0,1fr)_minmax(0,48rem)_minmax(0,1fr)]',
+    ]}
+  >
     {
       /* Search indexes the article: `data-pagefind-body` marks it, and the description is the
          line a result shows when nothing better matches (src/lib/search-results.ts). */
     }
     <article
-      class="prose md:prose-lg prose-code:before:content-none prose-code:after:content-none max-w-none min-w-0"
+      class:list={[
+        'prose md:prose-lg prose-code:before:content-none prose-code:after:content-none max-w-none min-w-0',
+        hasToc && 'xl:col-start-2',
+      ]}
       data-pagefind-body
       data-pagefind-meta="description[data-description]"
       data-description={description}
@@ -82,6 +98,8 @@ const { wide = hasToc } = Astro.props;
         }
         <h1 class="mb-2 text-3xl font-bold">{heading}</h1>
         <p class="mb-6 max-w-3xl text-muted" data-pagefind-ignore>{description}</p>
+        {/* Between the description and the text: a blog post's byline. */}
+        <slot name="meta" />
       </slot>
       {
         /* Where the page's own text starts, for search results. `contents` keeps it out of layout. */
@@ -92,7 +110,7 @@ const { wide = hasToc } = Astro.props;
     </article>
     {
       hasToc && (
-        <aside class="hidden lg:block">
+        <aside class="hidden lg:block xl:col-start-3 xl:w-44 2xl:w-52">
           <div class="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto">
             <p class="mb-3 text-sm font-semibold">On this page</p>
             <TableOfContents items={toc} />

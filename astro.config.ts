@@ -15,7 +15,7 @@ import { siteConfig } from './src/site.config';
 // The diagram colours: the kit's rose-teal preset, with the dark page set to this site's dark
 // background (`--theme-page` in src/styles/global.css; src/styles/theme.test.ts checks they
 // match). `page` colours pie slice gaps and git label backgrounds, so it must match the page.
-const palette = definePalette({ preset: 'rose-teal', dark: { page: '#0f172b' } });
+const palette = definePalette({ preset: 'rose-teal', dark: { page: '#18181b' } });
 
 // https://astro.build/config
 export default defineConfig({

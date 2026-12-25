@@ -1,0 +1,108 @@
+---
+// Site footer: the logo over the credits, beside the site's links in columns. The columns are a
+// map of the site, so they name a few example pages, the feed and About, which the header leaves out.
+import { getCollection } from 'astro:content';
+import SiteLogo from '@/components/SiteLogo.astro';
+import { byDocOrder, navCurrent } from '@/lib/nav';
+import { withBase } from '@/lib/url';
+import { siteConfig } from '@/site.config';
+
+interface FooterLink {
+  label: string;
+  href: string;
+  /** Opens in a new tab, as a link to another site. */
+  external?: boolean;
+}
+
+// Every guide, then the first few example pages and a link to the rest, so the column stays short
+// however many examples there are.
+const FEATURED_EXAMPLES = 2;
+const docs = (await getCollection('docs')).sort(byDocOrder);
+const docLink = (doc: (typeof docs)[number]) => ({
+  label: doc.data.title,
+  href: withBase(`docs/${doc.id}/`),
+});
+const guides = docs.filter(({ data }) => data.group === 'guide');
+const examples = docs.filter(({ data }) => data.group === 'example');
+
+// A column per heading. Edit this list to add, remove or reorder the footer's links.
+const columns: { heading: string; links: FooterLink[] }[] = [
+  {
+    heading: 'Docs',
+    links: [
+      ...guides.map(docLink),
+      ...examples.slice(0, FEATURED_EXAMPLES).map(docLink),
+      { label: 'All examples', href: withBase('examples/') },
+    ],
+  },
+  // The blog's column: delete it with the blog ("Removing the blog" in docs/customizing.md).
+  {
+    heading: 'Blog',
+    links: [
+      { label: 'All posts', href: withBase('blog/') },
+      { label: 'RSS feed', href: withBase('blog/rss.xml') },
+    ],
+  },
+  {
+    heading: 'Project',
+    links: [
+      { label: 'About', href: withBase('about/') },
+      ...(siteConfig.repoUrl
+        ? [{ label: 'GitHub Source', href: siteConfig.repoUrl, external: true }]
+        : []),
+    ],
+  },
+];
+
+const external = { target: '_blank', rel: 'noreferrer noopener' };
+// A faint underline: the credits are mostly links, and four full-strength underlines crowd them.
+const credit =
+  'underline decoration-muted/40 underline-offset-4 hover:text-accent hover:decoration-accent';
+---
+
+<footer class="mt-16 border-t border-rule pt-12 pb-24 text-sm text-muted sm:pb-14">
+  <div class="flex flex-col gap-12 lg:flex-row lg:justify-between lg:gap-16">
+    <div>
+      <a href={withBase('')} class="text-xl text-heading"><SiteLogo /></a>
+      {/* One sentence to a line: what the site is, then what it is built with. */}
+      <p class="mt-4 text-body">
+        A free <a class={credit} href="https://astro.build/themes/" {...external}>Astro theme</a>.
+      </p>
+      <p class="mt-1.5 max-w-xs leading-relaxed text-balance sm:max-w-none [&_a]:whitespace-nowrap">
+        Built with <a class={credit} href="https://mermaid.js.org" {...external}>Mermaid</a>,
+        <a class={credit} href="https://mermaidlint.com" {...external}>mermaid-lint</a>, and
+        <a class={credit} href="https://merfolk-astro.jasonworden.com" {...external}
+          >astro-mermaid-kit</a
+        >.
+      </p>
+    </div>
+    <nav
+      aria-label="Footer"
+      class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-12 lg:gap-x-16"
+    >
+      {
+        columns.map(({ heading, links }, i) => (
+          <div>
+            <p id={`footer-${i}`} class="font-semibold text-heading">
+              {heading}
+            </p>
+            <ul aria-labelledby={`footer-${i}`} class="mt-4 space-y-3">
+              {links.map(({ label, href, external: isExternal }) => (
+                <li>
+                  <a
+                    href={href}
+                    aria-current={isExternal ? undefined : navCurrent(Astro.url.pathname, href)}
+                    class="underline-offset-4 hover:text-accent hover:underline aria-[current]:text-heading"
+                    {...(isExternal ? external : {})}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+</footer>

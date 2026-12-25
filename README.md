@@ -66,8 +66,12 @@ After creating your repository, replace the template's details with your own:
 - **Code blocks:** drawn by [Expressive Code](https://expressive-code.com/) in the theme's own
   light and dark colours, with file-name tabs, terminal frames, a copy button, marked lines and
   tinted `diff` lines.
-- **Navigation:** a header nav (Home, each guide and Examples) that folds into a menu button on small screens, a
-  footer with About and source links, and an "On this page" list of each doc's `h2` and `h3`
+- **Blog:** optional, and easy to delete. Posts are Markdown or MDX in `src/content/blog/`, with
+  drafts, tags, a byline, previous and next links, a share image each and an RSS feed at
+  `/blog/rss.xml`. Diagrams, callouts and code blocks work in a post as they do in the docs.
+- **Navigation:** a header nav (Home, each guide, Examples and Blog) that folds into a menu button on small screens, a
+  footer that maps the site in columns of links, a "Back to top" button on long pages, and an "On this
+  page" list of each doc's `h2` and `h3`
   headings: a sticky sidebar on wide screens, a collapsible block above the content on narrow ones.
   Both work without JavaScript.
 - **Validation:** [`@mermaid-lint/markdownlint`](https://github.com/jasonworden/mermaid-lint) runs
@@ -84,7 +88,7 @@ After creating your repository, replace the template's details with your own:
   CodeQL and Dependabot.
 - **Sample content:** a getting started guide and six example pages under `src/content/docs/`:
   fourteen stable Mermaid diagram types, Markdown, callouts, code blocks, MDX components, and the
-  theme's colours and type.
+  theme's colours and type. Three short blog posts and a draft under `src/content/blog/`.
 
 ## Scripts
 

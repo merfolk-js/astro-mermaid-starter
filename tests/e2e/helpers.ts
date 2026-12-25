@@ -1,20 +1,31 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
-const DOCS_DIR = new URL('../../src/content/docs/', import.meta.url);
 /** A `mermaid` fence that is not inside a longer fence, or the component, draws a diagram. */
-const drawsDiagram = (file: string) =>
+const drawsDiagram = (file: URL) =>
   /^```mermaid|<MermaidDiagram/m.test(
-    readFileSync(new URL(file, DOCS_DIR), 'utf8').replace(/^(````+)[^\n]*\n.*?\n\1$/gms, ''),
+    readFileSync(file, 'utf8').replace(/^(````+)[^\n]*\n.*?\n\1$/gms, ''),
   );
 
-/** Every docs page with a diagram, from the content collection, plus the home and About pages. */
+/** The pages of a content collection that have a diagram. None for a collection that was removed. */
+function diagramPages(collection: string, route: string): string[] {
+  const dir = new URL(`../../src/content/${collection}/`, import.meta.url);
+  if (!existsSync(dir)) return [];
+  return (
+    readdirSync(dir)
+      .filter((file) => /\.mdx?$/.test(file) && drawsDiagram(new URL(file, dir)))
+      // A draft is not in the build.
+      .filter((file) => !/^draft: true$/m.test(readFileSync(new URL(file, dir), 'utf8')))
+      .map((file) => `/${route}/${file.replace(/\.mdx?$/, '')}/`)
+  );
+}
+
+/** Every docs page and blog post with a diagram, plus the home and About pages. */
 export const DIAGRAM_PAGES = [
   '/',
   '/about/',
-  ...readdirSync(DOCS_DIR)
-    .filter((file) => /\.mdx?$/.test(file) && drawsDiagram(file))
-    .map((file) => `/docs/${file.replace(/\.mdx?$/, '')}/`),
+  ...diagramPages('docs', 'docs'),
+  ...diagramPages('blog', 'blog'),
 ];
 
 /** Collects console errors and uncaught exceptions, so a test can assert there were none. */
