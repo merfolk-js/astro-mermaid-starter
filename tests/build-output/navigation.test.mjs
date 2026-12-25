@@ -157,11 +157,14 @@ describe('footer', () => {
     expect(count(footer, /Astro theme/g)).toBe(1);
   });
 
-  it('lists every docs page under Docs, the guides first', () => {
-    const labels = column(footer, 'Docs');
-    expect(labels[0]).toBe('Getting started');
-    expect(labels).toHaveLength(docPages.length);
-    expect(new Set(labels).size).toBe(labels.length);
+  it('lists the guides, two example pages and a link to the rest under Docs', () => {
+    expect(column(footer, 'Docs')).toEqual([
+      'Getting started',
+      'Mermaid diagrams',
+      'Markdown',
+      'All examples',
+    ]);
+    expect(footer).toMatch(/<a [^>]*href="\/examples\/"[^>]*>\s*All examples\s*<\/a>/);
   });
 
   it('credits Mermaid, mermaid-lint and astro-mermaid-kit', () => {

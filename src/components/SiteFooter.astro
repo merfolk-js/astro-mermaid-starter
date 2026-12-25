@@ -1,6 +1,6 @@
 ---
 // Site footer: the logo over the credits, beside the site's links in columns. The columns are a
-// map of the site, so they name each example page, the feed and About, which the header leaves out.
+// map of the site, so they name a few example pages, the feed and About, which the header leaves out.
 import { getCollection } from 'astro:content';
 import SiteLogo from '@/components/SiteLogo.astro';
 import { byDocOrder, navCurrent } from '@/lib/nav';
@@ -14,17 +14,26 @@ interface FooterLink {
   external?: boolean;
 }
 
-// Guides first, then the example pages, each in its own order.
-const docs = (await getCollection('docs')).sort(
-  (a, b) =>
-    Number(a.data.group === 'example') - Number(b.data.group === 'example') || byDocOrder(a, b),
-);
+// Every guide, then the first few example pages and a link to the rest, so the column stays short
+// however many examples there are.
+const FEATURED_EXAMPLES = 2;
+const docs = (await getCollection('docs')).sort(byDocOrder);
+const docLink = (doc: (typeof docs)[number]) => ({
+  label: doc.data.title,
+  href: withBase(`docs/${doc.id}/`),
+});
+const guides = docs.filter(({ data }) => data.group === 'guide');
+const examples = docs.filter(({ data }) => data.group === 'example');
 
 // A column per heading. Edit this list to add, remove or reorder the footer's links.
 const columns: { heading: string; links: FooterLink[] }[] = [
   {
     heading: 'Docs',
-    links: docs.map((doc) => ({ label: doc.data.title, href: withBase(`docs/${doc.id}/`) })),
+    links: [
+      ...guides.map(docLink),
+      ...examples.slice(0, FEATURED_EXAMPLES).map(docLink),
+      { label: 'All examples', href: withBase('examples/') },
+    ],
   },
   // The blog's column: delete it with the blog ("Removing the blog" in docs/customizing.md).
   {

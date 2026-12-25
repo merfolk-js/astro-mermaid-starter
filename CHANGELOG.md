@@ -8,8 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- The footer is roomier: the logo over the credits, beside the site's links in columns (every docs
-  page, the blog and its feed, About and the repository), in place of one line. It moved from
+- The footer is roomier: the logo over the credits, beside the site's links in columns (the guides
+  and a few examples, the blog and its feed, About and the repository), in place of one line. It moved from
   `src/layouts/Base.astro` to `src/components/SiteFooter.astro`; a site that edited the old footer
   carries its changes over there.
 - The dark theme is a neutral near-black with neutral grays and a brighter teal, in place of

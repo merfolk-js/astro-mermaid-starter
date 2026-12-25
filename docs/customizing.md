@@ -230,10 +230,10 @@ breakpoint `src/scripts/site-menu.ts` folds the links behind a hamburger menu bu
 JavaScript they stay visible as a list.
 
 The footer (`src/components/SiteFooter.astro`) shows the logo over a line of credits, beside the
-site's links in columns: Docs (every guide, then every example page), Blog (the list and the feed)
-and Project (About and the repository). It is a map of the site, so it names the pages the header
-leaves out. Adding a doc adds its link; edit the `columns` array to add, remove or reorder the
-rest. The credits are plain markup in the same file: swap them for a line about your own site.
+site's links in columns: Docs (every guide, the first two example pages and a link to the rest),
+Blog (the list and the feed) and Project (About and the repository). It is a map of the site, so it
+names pages the header leaves out. Adding a guide adds its link, and `FEATURED_EXAMPLES` sets how
+many examples show; edit the `columns` array to add, remove or reorder the rest. The credits are plain markup in the same file: swap them for a line about your own site.
 
 A round "Back to top" button (`src/components/BackToTop.astro`) appears in the bottom corner once
 the header has scrolled out of view, so a page that fits the screen never shows it. It scrolls
