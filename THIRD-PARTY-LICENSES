@@ -4,7 +4,8 @@ This repository includes work from the projects below, under their own licenses.
 Iconoir
 https://github.com/iconoir-icons/iconoir
 
-The sun icon ("sun-light") in src/components/ThemeToggle.astro.
+The sun icon ("sun-light"), with its rays joined into one path, in
+src/components/ThemeToggle.astro.
 --------------------------------------------------------------------------------
 
 MIT License
@@ -33,7 +34,8 @@ SOFTWARE.
 Tabler Icons
 https://github.com/tabler/tabler-icons
 
-The moon icon ("moon-stars") in src/components/ThemeToggle.astro.
+The moon icon ("moon-stars"), with its outline redrawn as two circles, in
+src/components/ThemeToggle.astro.
 --------------------------------------------------------------------------------
 
 MIT License

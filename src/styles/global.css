@@ -66,7 +66,8 @@
   --callout-important: #6d3fb5;
   --callout-warning: #8a5200;
   --callout-caution: #b3204f;
-  /* The logo's three colours, also used for the home page's icons. Brighter
+  /* The logo's three colours, also used for the home page's icons, and the amber
+     for the theme toggle's sun under the mouse in the dark theme. Brighter
      than the light diagram palette, which reads dull at small sizes. */
   --logo-pink: #e23d78;
   --logo-green: #0e9f8e;

@@ -1,57 +1,127 @@
-{/* The sun is from Iconoir and the moon from Tabler Icons, both MIT: see THIRD-PARTY-LICENSES. */}
+---
+// The theme switch: one button, with a sun that turns into a moon.
+//
+// The icon is one drawing. The moon is a disc with a second circle, the shadow, over part of it;
+// for the sun the shadow slides off, the disc shrinks and the rays come out. Under the mouse the
+// icon turns into the other theme's, in colour.
+//
+// The sun is from Iconoir and the moon from Tabler Icons, both MIT: see THIRD-PARTY-LICENSES. The
+// moon's outline is redrawn as the two circles it is made of.
+
+// Each copy of the switch on a page needs masks with ids of their own.
+const locals = Astro.locals as { themeToggles?: number };
+const id = (locals.themeToggles = (locals.themeToggles ?? 0) + 1);
+/** Covers the drawing with the shadow slid off it. */
+const area = { x: -6, y: -6, width: 36, height: 36 };
+---
+
 <theme-toggle>
-  <button class="relative h-9 w-9 cursor-pointer p-2 hover:text-accent" type="button">
+  <button class="relative h-9 w-9 cursor-pointer" type="button">
     <span class="sr-only">Dark Theme</span>
     <svg
       aria-hidden="true"
-      class="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 scale-100 opacity-100 transition-all dark:scale-0 dark:opacity-0"
+      class="absolute inset-1 h-7 w-7"
       fill="none"
       focusable="false"
-      id="sun-svg"
-      stroke-width="1.5"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"></path>
-      <path d="M22 12L23 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-      ></path>
-      <path d="M12 2V1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>
-      <path d="M12 23V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-      ></path>
-      <path d="M20 20L19 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-      ></path>
-      <path d="M20 4L19 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-      ></path>
-      <path d="M4 20L5 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-      ></path>
-      <path d="M4 4L5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-      ></path>
-      <path d="M1 12L2 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-      ></path>
-    </svg>
-    <svg
-      aria-hidden="true"
-      class="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 scale-0 opacity-0 transition-all dark:scale-100 dark:opacity-100"
-      fill="none"
-      focusable="false"
-      id="moon-svg"
       stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
       stroke-width="1.5"
       viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
     >
-      <path d="M0 0h24v24H0z" fill="none" stroke="none"></path>
-      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"
+      <defs>
+        {/* Each edge stops at the middle of the other's line, so the moon's tips are closed. */}
+        <mask id={`theme-disc-${id}`} maskUnits="userSpaceOnUse" {...area}>
+          <rect {...area} fill="#fff" stroke="none"></rect>
+          <circle class="shadow" cx="17.5" cy="8.5" r="6.75" fill="#000" stroke="none"></circle>
+        </mask>
+        <mask id={`theme-shadow-${id}`} maskUnits="userSpaceOnUse" {...area}>
+          <circle class="disc-area" cx="12" cy="12" r="9.75" fill="#fff" stroke="none"></circle>
+        </mask>
+      </defs>
+      <g mask={`url(#theme-disc-${id})`}>
+        <circle class="disc" cx="12" cy="12" r="9"></circle>
+      </g>
+      <g mask={`url(#theme-shadow-${id})`}>
+        <circle class="shadow" cx="17.5" cy="8.5" r="7.5"></circle>
+      </g>
+      <path class="rays" d="M22 12h1M12 2V1M12 23v-1M20 20l-1-1M20 4l-1 1M4 20l1-1M4 4l1 1M1 12h1"
       ></path>
-      <path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2"></path>
-      <path d="M19 11h2m-1 -1v2"></path>
+      <path class="star" d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2"
+      ></path>
+      <path class="star" d="M19 11h2m-1 -1v2"></path>
     </svg>
   </button>
 </theme-toggle>
+
+<style>
+  svg {
+    --morph: 0.4s cubic-bezier(0.3, 0.9, 0.3, 1);
+
+    transition: color 0.2s;
+  }
+  .disc,
+  .disc-area {
+    transition: r var(--morph);
+  }
+  .shadow {
+    transition: translate var(--morph);
+  }
+  .rays,
+  .star {
+    transition:
+      scale var(--morph),
+      rotate var(--morph),
+      opacity 0.2s;
+  }
+  .rays {
+    transform-origin: 12px 12px;
+  }
+  .star {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* As drawn it is the moon, for the dark theme. The sun shows in the light one. `data-preview`
+     (src/scripts/theme-toggle.ts) is on while the mouse is over the button, and shows the other. */
+  :global(html:not([data-theme='dark'])) button:not([data-preview]),
+  :global(html[data-theme='dark']) button[data-preview] {
+    & .disc {
+      r: 6px;
+    }
+    & .disc-area {
+      r: 6.75px;
+    }
+    & .shadow {
+      translate: 11px -11px;
+    }
+    & .star {
+      scale: 0;
+      opacity: 0;
+    }
+  }
+  :global(html:not([data-theme='dark'])) button[data-preview] .rays,
+  :global(html[data-theme='dark']) button:not([data-preview]) .rays {
+    scale: 0.5;
+    rotate: 45deg;
+    opacity: 0;
+  }
+
+  /* The moon that shows under the mouse is the accent colour, and the sun amber. */
+  button[data-preview] svg {
+    color: var(--theme-accent);
+  }
+  :global(html[data-theme='dark']) button[data-preview] svg {
+    color: var(--logo-amber);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg,
+    svg * {
+      transition: none;
+    }
+  }
+</style>
 
 <script>
   import '../scripts/theme-toggle';
