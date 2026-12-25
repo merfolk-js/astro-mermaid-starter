@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { POSTS_PER_PAGE, tagSlug } from '../../src/components/blog/posts.ts';
 import { siteConfig } from '../../src/site.config.ts';
@@ -18,7 +20,7 @@ const posts = fs
     const field = (name) => source.match(new RegExp(`^${name}: (.+)$`, 'm'))?.[1];
     // The frontmatter alone: a post's text can show a `series` block as an example.
     const series = source.split(/^---$/m)[1].match(/^series:\n {2}name: (.+)\n {2}part: (\d+)$/m);
-    const cover = source.split(/^---$/m)[1].match(/^cover:\n {2}src: .+\n {2}alt: (.+)$/m);
+    const cover = source.split(/^---$/m)[1].match(/^cover:\n {2}src: (.+)\n {2}alt: (.+)$/m);
     return {
       slug: file.replace(/\.mdx?$/, ''),
       title: field('title'),
@@ -26,7 +28,7 @@ const posts = fs
       pubDate: field('pubDate'),
       updatedDate: field('updatedDate'),
       draft: field('draft') === 'true',
-      cover: cover && { alt: cover[1].replace(/^(["'])(.*)\1$/, '$2') },
+      cover: cover && { src: cover[1], alt: cover[2].replace(/^(["'])(.*)\1$/, '$2') },
       series: series && { name: series[1], part: Number(series[2]) },
       // An inline YAML array, lower-cased with repeats dropped, as the schema does.
       tags: [
@@ -396,6 +398,33 @@ describe('covers', () => {
     expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
     expect(png.subarray(12, 16).toString('latin1')).toBe('IHDR');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  /** The channel means of an image, which tell one picture from another. */
+  const meansOf = async (image) =>
+    (await image.stats()).channels.slice(0, 3).map(({ mean }) => mean);
+  /** A post's cover file, cut to the size of a share image as the build should cut it. */
+  const coverMeans = async (post) => {
+    const file = fileURLToPath(new URL(post.cover.src, POSTS_DIR));
+    const cut = await sharp(file).resize(1200, 630).flatten({ background: '#ffffff' }).png();
+    return meansOf(sharp(await cut.toBuffer()));
+  };
+  const shareMeans = (post) => {
+    const image = new URL(readMetaTags(pageOf(post))['og:image']);
+    return meansOf(sharp(path.join(dist, image.pathname)));
+  };
+  /** How far apart two images' means are, at most, over the three channels. */
+  const distance = (a, b) => Math.max(...a.map((mean, i) => Math.abs(mean - b[i])));
+
+  it.each(covered)("$slug's share image is its cover", async (post) => {
+    expect(distance(await shareMeans(post), await coverMeans(post))).toBeLessThan(1);
+  });
+
+  it.each(plain)("$slug's share image, drawn from its title, is no post's cover", async (post) => {
+    const card = await shareMeans(post);
+    for (const other of covered) {
+      expect(distance(card, await coverMeans(other)), other.slug).toBeGreaterThan(3);
+    }
   });
 
   it.each(plain)('$slug, without a cover, has no cover image', (post) => {
