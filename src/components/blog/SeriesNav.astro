@@ -13,6 +13,8 @@ interface Props {
 
 const { place, position } = Astro.props;
 const { name, number, total, parts } = place;
+// How many digits the last part's number has, so every row keeps the same room for its number.
+const digits = String(total).length;
 ---
 
 {
@@ -31,9 +33,11 @@ const { name, number, total, parts } = place;
     <nav
       aria-label={`${name}, part ${String(number)} of ${String(total)}`}
       class="series-nav not-prose"
+      style={`--digits: ${String(digits)}`}
       data-pagefind-ignore
     >
       <p class="series-head">
+        <span aria-hidden="true" class="series-number" />
         <span class="series-kicker">Series</span>
         <cite class="series-name">{name}</cite>
       </p>
@@ -99,13 +103,20 @@ const { name, number, total, parts } = place;
     font-family: var(--font-sans);
   }
 
-  /* Over the list: what the whole list is. "Series" is a small label over the name, both starting
-     where the rows' text starts. The list itself says which part this is, so the heading doesn't. */
+  /* Over the list: what the whole list is. "Series" is a small label over the name. Both start
+     where the rows' titles start: an empty number holds the same room as a row's number does.
+     The list itself says which part this is, so the heading doesn't. */
   .series-head {
     display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.75rem;
     margin: 0 0 1rem;
     padding-left: 2.25rem;
     font-family: var(--font-sans);
+  }
+
+  .series-head > .series-number {
+    grid-row: 1 / span 2;
   }
 
   .series-kicker {
@@ -202,7 +213,7 @@ const { name, number, total, parts } = place;
 
   .series-number {
     flex: none;
-    min-width: 1ch;
+    min-width: calc(var(--digits, 1) * 1ch);
     color: var(--theme-muted);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
