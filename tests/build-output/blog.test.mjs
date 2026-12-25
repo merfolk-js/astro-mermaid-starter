@@ -16,6 +16,8 @@ const posts = fs
   .map((file) => {
     const source = fs.readFileSync(new URL(file, POSTS_DIR), 'utf8');
     const field = (name) => source.match(new RegExp(`^${name}: (.+)$`, 'm'))?.[1];
+    // The frontmatter alone: a post's text can show a `series` block as an example.
+    const series = source.split(/^---$/m)[1].match(/^series:\n {2}name: (.+)\n {2}part: (\d+)$/m);
     return {
       slug: file.replace(/\.mdx?$/, ''),
       title: field('title'),
@@ -23,6 +25,7 @@ const posts = fs
       pubDate: field('pubDate'),
       updatedDate: field('updatedDate'),
       draft: field('draft') === 'true',
+      series: series && { name: series[1], part: Number(series[2]) },
       // An inline YAML array, lower-cased with repeats dropped, as the schema does.
       tags: [
         ...new Set(
@@ -206,6 +209,117 @@ describe('tags', () => {
       /<ul aria-label="Tags"[^>]*>\s*<\/ul>/.test(readBuilt(page)),
     );
     expect(empty).toEqual([]);
+  });
+});
+
+describe('series', () => {
+  // The parts of each series that are built, in order.
+  const seriesNames = [...new Set(published.flatMap((post) => post.series?.name ?? []))];
+  const parts = seriesNames.flatMap((name) => {
+    const members = published
+      .filter((post) => post.series?.name === name)
+      .sort((a, b) => a.series.part - b.series.part);
+    if (members.length < 2) return [];
+    return members.map((post, i) => ({
+      ...post,
+      name,
+      number: i + 1,
+      total: members.length,
+      previous: members[i - 1],
+      next: members[i + 1],
+    }));
+  });
+  const outside = published.filter((post) => !parts.some(({ slug }) => slug === post.slug));
+
+  const seriesNavs = (post) =>
+    [...pageOf(post).matchAll(/<nav aria-label="[^"]*, part \d+ of \d+[^"]*"[^]*?<\/nav>/g)].map(
+      ([nav]) => nav,
+    );
+  const textOf = (html) =>
+    decodeEntities(html.replace(/<[^>]*>/g, ' '))
+      .replace(/\s+/g, ' ')
+      .trim();
+  /** The links of a series box with a `rel`, as `[href, text]`. */
+  const linkOf = (nav, rel) => {
+    const link = nav.match(new RegExp(`<a href="([^"]+)" rel="${rel}"[^>]*>([^]*?)</a>`));
+    return link ? [link[1], textOf(link[2])] : undefined;
+  };
+  /** A post's card among the cards of a built list. */
+  const cardOf = (file, post) =>
+    readBuilt(file)
+      .split('<li style="--c:')
+      .slice(1)
+      .find((html) => html.includes(`href="/blog/${post.slug}/"`));
+  const listFiles = () => builtPages().filter((file) => /^blog\/(\d+\/)?index\.html$/.test(file));
+
+  it('has a series to check, and a post outside one', () => {
+    expect(parts.length).toBeGreaterThan(1);
+    expect(outside.length).toBeGreaterThan(0);
+  });
+
+  it.each(parts)('$slug has a series box above and below its text', (post) => {
+    const navs = seriesNavs(post);
+    const name = `${post.name}, part ${post.number} of ${post.total}`;
+    expect(navs.map((nav) => decodeEntities(nav.match(/aria-label="([^"]*)"/)[1]))).toEqual([
+      name,
+      `${name}, continued`,
+    ]);
+    const html = pageOf(post);
+    const text = html.indexOf('id="page-text"') === -1 ? 0 : html.indexOf('id="page-text"');
+    expect(html.indexOf(navs[0])).toBeLessThan(text);
+    expect(html.indexOf(navs[1])).toBeGreaterThan(text);
+    expect(html.indexOf(navs[1])).toBeLessThan(html.indexOf('<nav aria-label="More posts"'));
+
+    for (const nav of navs) {
+      expect(nav).toMatch(/^<nav [^>]*data-pagefind-ignore/);
+      expect(textOf(nav)).toContain(`Part ${post.number} of ${post.total} · ${post.name}`);
+      for (const [rel, part, offset, label] of [
+        ['prev', post.previous, -1, 'Previous'],
+        ['next', post.next, 1, 'Next'],
+      ]) {
+        const link = linkOf(nav, rel);
+        expect(link?.[0], rel).toBe(part && `/blog/${part.slug}/`);
+        if (part) {
+          expect(link[1]).toContain(label);
+          expect(link[1]).toContain(`Part ${post.number + offset} · ${part.title}`);
+        }
+      }
+      expect([...nav.matchAll(/<a /g)]).toHaveLength(
+        [post.previous, post.next].filter(Boolean).length,
+      );
+    }
+  });
+
+  it.each(outside)('$slug, outside a series, has no series box', (post) => {
+    expect(seriesNavs(post)).toEqual([]);
+    expect(pageOf(post)).not.toMatch(/rel="(prev|next)"/);
+  });
+
+  it.each(parts)("$slug's card says which part it is", (post) => {
+    const card = listFiles()
+      .map((file) => cardOf(file, post))
+      .find(Boolean);
+    expect(textOf(`<li style="--c:${card}`)).toContain(`Part ${post.number} · ${post.name}`);
+  });
+
+  it('counts the whole series on a tag page', () => {
+    // A tag only some of the series' parts carry, so the page is given a subset of the series.
+    const onlySome = (post, tag) =>
+      parts.some((other) => other.name === post.name && !other.tags.includes(tag));
+    const [post, tag] = parts
+      .flatMap((post) => post.tags.map((tag) => [post, tag]))
+      .find(([post, tag]) => onlySome(post, tag));
+    const card = cardOf(`blog/tags/${tagSlug(tag)}/index.html`, post);
+    expect(textOf(`<li style="--c:${card}`)).toContain(`Part ${post.number} · ${post.name}`);
+  });
+
+  it('has no part line on the card of a post outside a series', () => {
+    for (const post of outside) {
+      const card = listFiles()
+        .map((file) => cardOf(file, post))
+        .find(Boolean);
+      expect(textOf(`<li style="--c:${card}`), post.slug).not.toMatch(/Part \d+ ·/);
+    }
   });
 });
 

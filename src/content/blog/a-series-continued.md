@@ -3,7 +3,7 @@ title: A series, continued
 description: Many readers arrive in the middle of a series. Here is how to write each part so that it still makes sense on its own.
 pubDate: 2026-12-22
 author: The docs team
-tags: [series, writing]
+tags: [series, writing, blog]
 series:
   name: Writing a series
   part: 2

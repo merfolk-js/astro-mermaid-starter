@@ -1,9 +1,9 @@
 ---
 // The posts, a card each, newest first. The title's link covers its card, so there is one link
-// per post and its name is the title. The tags' links sit above it.
-import type { Post } from './get-posts';
-import { postHref } from './get-posts';
-import { formatDate, isoDate } from './posts';
+// per post and its name is the title. The tags' links sit above it. A series post also says
+// which part it is.
+import { getPosts, type Post, postHref } from './get-posts';
+import { formatDate, isoDate, seriesPlace } from './posts';
 import TagList from './TagList.astro';
 
 interface Props {
@@ -16,11 +16,14 @@ const { posts, level = 2 } = Astro.props;
 const Title = `h${level}` as const;
 // The logo's three colours, in turn, as on the example cards.
 const colors = ['green', 'pink', 'amber'];
+// A part's number counts the whole series, so it comes from every post, not only those listed here.
+const all = await getPosts();
+const cards = posts.map((post) => ({ ...post, place: seriesPlace(post.id, all) }));
 ---
 
 <ul class="not-prose grid gap-4 sm:grid-cols-2" data-pagefind-ignore>
   {
-    posts.map(({ id, data }, i) => (
+    cards.map(({ id, data, place }, i) => (
       <li
         style={`--c: var(--logo-${colors[i % colors.length]})`}
         class="group relative flex flex-col rounded-xl border border-rule bg-surface p-5 transition-colors hover:border-[var(--c)] has-[[data-title]:focus-visible]:outline-2 has-[[data-title]:focus-visible]:outline-offset-2 has-[[data-title]:focus-visible]:outline-accent"
@@ -34,6 +37,11 @@ const colors = ['green', 'pink', 'amber'];
           )}
           <time datetime={isoDate(data.pubDate)}>{formatDate(data.pubDate)}</time>
         </p>
+        {place && (
+          <p class="mt-1 font-sans text-sm text-muted">
+            Part {place.number} · {place.name}
+          </p>
+        )}
         <Title class="mt-2 font-sans text-xl leading-snug font-semibold text-balance text-heading group-hover:text-accent">
           <a href={postHref(id)} data-title class="outline-none after:absolute after:inset-0">
             {data.title}

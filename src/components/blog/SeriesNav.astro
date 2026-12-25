@@ -1,0 +1,57 @@
+---
+// A series post's place: which part it is, and links to the parts before and after. It is drawn
+// above the text and again below it. Search leaves it out of a result's text.
+import { postHref } from './get-posts';
+import type { SeriesPart, SeriesPlace } from './posts';
+
+interface Props {
+  place: SeriesPlace;
+  /** Where the box sits. The two need different names for assistive tech. */
+  position: 'top' | 'end';
+}
+
+const { place, position } = Astro.props;
+const { name, number, total, previous, next } = place;
+const label = `${name}, part ${String(number)} of ${String(total)}`;
+const links: { rel: 'prev' | 'next'; part: SeriesPart }[] = [
+  ...(previous ? [{ rel: 'prev' as const, part: previous }] : []),
+  ...(next ? [{ rel: 'next' as const, part: next }] : []),
+];
+---
+
+<nav
+  aria-label={position === 'top' ? label : `${label}, continued`}
+  class:list={[
+    'not-prose rounded-xl border border-rule bg-surface p-5 text-base',
+    position === 'top' ? 'mb-8' : 'mt-12',
+  ]}
+  data-pagefind-ignore
+>
+  <p class="font-sans text-sm text-muted">
+    Part {number} of {total} · <cite class="font-medium text-heading not-italic">{name}</cite>
+  </p>
+  <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+    {
+      links.map(({ rel, part }) => (
+        <li class:list={['min-w-0 font-sans', rel === 'next' && 'sm:col-start-2 sm:text-right']}>
+          <a href={postHref(part.id)} rel={rel} class="group flex flex-col gap-1">
+            <span class="text-xs font-semibold tracking-wider text-muted uppercase">
+              {rel === 'prev' ? (
+                <>
+                  <span aria-hidden="true">←</span> Previous
+                </>
+              ) : (
+                <>
+                  Next <span aria-hidden="true">→</span>
+                </>
+              )}
+            </span>
+            <span class="font-semibold text-heading group-hover:text-accent">
+              Part {part.number} · {part.title}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
