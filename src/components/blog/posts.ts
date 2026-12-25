@@ -64,6 +64,11 @@ export function tagPath(tag: string, page = 1): string {
   return `blog/tags/${tagSlug(tag)}/${page > 1 ? `${String(page)}/` : ''}`;
 }
 
+/** The heading of a tag's list of posts, also on its share image. */
+export function tagTitle(tag: string): string {
+  return `Posts tagged "${tag}"`;
+}
+
 /** A number of posts in words: "1 post", "2 posts". */
 export function postCount(count: number): string {
   return `${String(count)} ${count === 1 ? 'post' : 'posts'}`;

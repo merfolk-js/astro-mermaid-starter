@@ -59,9 +59,10 @@ All notable changes to this project are documented here. The format follows
   `author`, `tags`, `series`, `cover` and `draft`. `/blog/` lists them newest first, six to a page,
   and a post shows its dates, author, tags, an "On this page" list and links to the posts before
   and after it. A draft shows under `pnpm dev` and is left out of a build. "Blog" in
-  `docs/customizing.md` covers writing a post and removing the blog.
+  `docs/customizing.md` covers writing a post and removing the blog. The build stops for a post
+  file named with a number alone, `tags`, or under `tags/`, which the blog's own pages use.
 - Tag pages: `/blog/tags/` lists every tag with its number of posts, and `/blog/tags/<slug>/` the
-  posts with one.
+  posts with one. Search leaves out tag pages and the later pages of the post list.
 - Series: posts that share a `series.name` link to each other, in the order of `series.part`, above
   and below their text.
 - Cover images: a post's `cover` tops its card and its page, and is its share image. The build

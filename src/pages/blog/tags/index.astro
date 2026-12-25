@@ -15,19 +15,23 @@ const tags = tagCounts(await getPosts());
   wide
   eyebrow={{ label: 'Blog', href: withBase('blog/') }}
 >
-  <ul class="not-prose flex flex-wrap gap-3" data-pagefind-ignore>
-    {
-      tags.map(({ tag, count }) => (
-        <li class="flex">
-          <a
-            href={tagHref(tag)}
-            class="flex items-baseline gap-2 rounded-full border border-rule px-4 py-1.5 font-sans transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <span class="font-medium text-heading">{tag}</span>
-            <span class="text-sm text-muted">{postCount(count)}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    tags.length === 0 ? (
+      <p>No tags yet.</p>
+    ) : (
+      <ul class="not-prose flex flex-wrap gap-3" data-pagefind-ignore>
+        {tags.map(({ tag, count }) => (
+          <li class="flex">
+            <a
+              href={tagHref(tag)}
+              class="flex items-baseline gap-2 rounded-full border border-rule px-4 py-1.5 font-sans transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <span class="font-medium text-heading">{tag}</span>
+              <span class="text-sm text-muted">{postCount(count)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 </DocPage>

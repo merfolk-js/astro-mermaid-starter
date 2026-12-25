@@ -4,16 +4,14 @@ import { tagHref } from './get-posts';
 
 interface Props {
   tags: string[];
-  /** The name of the list, for assistive tech. */
-  label?: string;
 }
 
-const { tags, label = 'Tags' } = Astro.props;
+const { tags } = Astro.props;
 ---
 
 {
   tags.length > 0 && (
-    <ul aria-label={label} class="not-prose mt-3 flex flex-wrap gap-2">
+    <ul aria-label="Tags" class="not-prose mt-3 flex flex-wrap gap-2">
       {tags.map((tag) => (
         <li class="relative z-10 flex">
           <a

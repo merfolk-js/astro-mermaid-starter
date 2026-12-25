@@ -2,9 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import { parseFrontmatter } from 'astro/markdown';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { POSTS_PER_PAGE, tagSlug } from '../../src/components/blog/posts.ts';
+import {
+  isoDate,
+  normaliseTags,
+  POSTS_PER_PAGE,
+  tagSlug,
+} from '../../src/components/blog/posts.ts';
 import { siteConfig } from '../../src/site.config.ts';
 import { builtPages, decodeEntities, dist, readBuilt, readMetaTags } from './helpers.mjs';
 
@@ -16,35 +22,16 @@ const posts = fs
   .readdirSync(POSTS_DIR)
   .filter((file) => /\.mdx?$/.test(file))
   .map((file) => {
-    const source = fs.readFileSync(new URL(file, POSTS_DIR), 'utf8');
-    const field = (name) => source.match(new RegExp(`^${name}: (.+)$`, 'm'))?.[1];
-    // The frontmatter alone: a post's text can show a `series` block as an example.
-    const series = source.split(/^---$/m)[1].match(/^series:\n {2}name: (.+)\n {2}part: (\d+)$/m);
-    const cover = source.split(/^---$/m)[1].match(/^cover:\n {2}src: (.+)\n {2}alt: (.+)$/m);
+    // The parser Astro reads posts with, so any way of writing the YAML reads the same here.
+    const { frontmatter } = parseFrontmatter(fs.readFileSync(new URL(file, POSTS_DIR), 'utf8'));
+    const day = (value) => value && isoDate(new Date(value));
     return {
+      ...frontmatter,
       slug: file.replace(/\.mdx?$/, ''),
-      title: field('title'),
-      description: field('description'),
-      pubDate: field('pubDate'),
-      updatedDate: field('updatedDate'),
-      draft: field('draft') === 'true',
-      cover: cover && { src: cover[1], alt: cover[2].replace(/^(["'])(.*)\1$/, '$2') },
-      series: series && { name: series[1], part: Number(series[2]) },
-      // An inline YAML array, lower-cased with repeats dropped, as the schema does.
-      tags: [
-        ...new Set(
-          (field('tags')?.match(/^\[(.*)\]$/)?.[1] ?? '')
-            .split(',')
-            .map((tag) =>
-              tag
-                .trim()
-                .replace(/^(["'])(.*)\1$/, '$2')
-                .trim()
-                .toLowerCase(),
-            )
-            .filter(Boolean),
-        ),
-      ],
+      pubDate: day(frontmatter.pubDate),
+      updatedDate: day(frontmatter.updatedDate),
+      draft: frontmatter.draft === true,
+      tags: normaliseTags(frontmatter.tags ?? []),
     };
   });
 const drafts = posts.filter((post) => post.draft);
@@ -68,6 +55,7 @@ describe('sample posts', () => {
   it('include published posts and a draft, which the tests below rely on', () => {
     expect(published.length).toBeGreaterThan(1);
     expect(drafts.length).toBeGreaterThan(0);
+    expect(drafts.some((draft) => draft.cover)).toBe(true);
   });
 });
 
@@ -624,6 +612,16 @@ describe('drafts', () => {
       const text = textOf(file);
       return text.includes(slug) || text.includes(title);
     });
+    expect(mentions).toEqual([]);
+  });
+
+  // A build names a copied image after its file, with a hash added.
+  it.each(drafts.filter((draft) => draft.cover))("$slug's cover is not in the build", (draft) => {
+    const name = path.parse(draft.cover.src).name;
+    expect(files.filter((file) => path.basename(file).includes(name))).toEqual([]);
+    const mentions = files.filter(
+      (file) => /\.(html|xml)$/.test(file) && textOf(file).includes(name),
+    );
     expect(mentions).toEqual([]);
   });
 });

@@ -104,8 +104,8 @@ The blog uses some addresses itself, so a post's address cannot be a number alon
 be), `tags`, anything under `tags/`, or `rss.xml`: the build stops and names the post.
 
 A post with `draft: true` shows under `pnpm dev`, marked "Draft". `pnpm build` leaves it out of the
-list, the tag pages, any series, the feed, the sitemap, the search index and the share images. The
-sample draft is `src/content/blog/an-unfinished-idea.md`; delete it when you have seen it.
+list, the tag pages, any series, the feed, the sitemap, the search index and the share images, and
+leaves out its cover. The sample draft is `src/content/blog/an-unfinished-idea.md`; delete it when you have seen it.
 
 ### Tags
 
@@ -177,8 +177,9 @@ feed when you upgrade Astro. `src/components/blog/feed-html.ts` then cleans the 
 To send a picture of each diagram instead of a link, change `mode: 'link'` to `mode: 'image'` in
 the `feedFigure()` call in `feed-html.ts`, and update the unit test beside it that expects `link`.
 The kit then draws each diagram with Playwright's Chromium at build time, into `dist/_mermaid/`, so
-every machine that builds the site, your deploy host included, needs
-`pnpm exec playwright install chromium`. Without it the feed carries the diagram's source and the
+every machine that builds the site needs `pnpm exec playwright install chromium`: your deploy
+host, and each CI job that builds. In `.github/workflows/ci.yml` only `e2e` installs it, so add the
+step to `site`, `compat` and `scaffold`, which build without it. Without Chromium the feed carries the diagram's source and the
 build logs a warning; pass `feed: { onUnavailable: 'error' }` to `mermaidKit()` to fail the build
 instead. The kit's README, under "Feeds", lists the other modes and options.
 
@@ -200,7 +201,8 @@ somewhere else, such as the home page, pass `(await getPosts()).slice(0, 3)` to 
 4. In `src/components/SiteFooter.astro`, delete the Blog column of `columns`.
 5. In `src/layouts/Base.astro`, delete the `<link rel="alternate">` to the feed.
 6. In `tests/e2e/a11y.spec.ts`, delete the entries of `PAGES` whose path starts with `/blog/`.
-7. Run `pnpm remove @astrojs/rss hast-util-from-html hast-util-to-html`.
+7. In `astro.config.ts`, delete the `draftCovers` import and its entry in `integrations`.
+8. Run `pnpm remove @astrojs/rss hast-util-from-html hast-util-to-html`.
 
 The `article` prop, the `meta` slot, `search` and `ogImageAlt` of `DocPage` can stay: they do
 nothing until a page uses them. Run `pnpm verify` to check that nothing else pointed at the blog.
@@ -358,7 +360,9 @@ The header's search button, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a dialog that 
 To remove search, delete those five files and `pagefind.yml`, the `<Search />` line in
 `SiteHeader.astro`, the `data-pagefind-*` attributes and `PAGE_TEXT_ID` in `DocPage.astro`, the
 stylesheet's `@import` in `global.css`, `&& pagefind --site dist` from the `build` script and
-`pagefind` from `package.json`, and `tests/e2e/search.spec.ts`.
+`pagefind` from `package.json`, and `tests/e2e/search.spec.ts`. The `search` prop of `DocPage` then
+does nothing, so you can also delete it, and where `src/pages/blog/[...page].astro` and
+`src/pages/blog/tags/[tag]/[...page].astro` pass it.
 
 ## Tables and task lists
 

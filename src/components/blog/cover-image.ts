@@ -36,7 +36,10 @@ export function coverFile(
   );
 }
 
-/** The image at `file` as a PNG: turned upright, cropped to the centre, and opaque. */
+/**
+ * The image at `file` as a PNG: turned upright, cropped to the centre, and opaque. sharp draws an
+ * SVG at the size asked for, so a small one stays sharp.
+ */
 export function coverPng(file: string): Promise<Buffer> {
   return (
     sharp(file, { autoOrient: true })

@@ -4,7 +4,7 @@ import type { GetStaticPaths, Page } from 'astro';
 import { getPosts, type Post } from '@/components/blog/get-posts';
 import Pagination from '@/components/blog/Pagination.astro';
 import PostList from '@/components/blog/PostList.astro';
-import { postCount, POSTS_PER_PAGE, tagCounts } from '@/components/blog/posts';
+import { postCount, POSTS_PER_PAGE, tagCounts, tagTitle } from '@/components/blog/posts';
 import DocPage from '@/layouts/DocPage.astro';
 import { ogImagePath } from '@/lib/og-image';
 import { withBase } from '@/lib/url';
@@ -26,7 +26,7 @@ interface Props {
 }
 
 const { page, tag, slug } = Astro.props;
-const title = `Posts tagged "${tag}"`;
+const title = tagTitle(tag);
 const description =
   page.total === 1
     ? `Posts tagged ${tag}. There is 1 post on the blog with this tag so far, listed here.`

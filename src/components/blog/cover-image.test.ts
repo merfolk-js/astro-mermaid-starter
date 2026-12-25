@@ -95,6 +95,24 @@ describe('coverPng', () => {
     expect(await shareImage(svg)).toEqual({ ...size, means: [255, 0, 0] });
   });
 
+  it('keeps the edges of a small SVG sharp', async () => {
+    const split = fixture(
+      'split.svg',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="6.3">' +
+        '<rect width="6" height="6.3" fill="#000000"/>' +
+        '<rect x="6" width="6" height="6.3" fill="#ffffff"/></svg>',
+    );
+    const { data, info } = await sharp(await coverPng(split))
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    // The middle row's red channel: black, then white, but for a few pixels where they meet.
+    const start = (info.width * info.height * info.channels) / 2;
+    const row = Array.from({ length: info.width }, (_, x) => data[start + x * info.channels]);
+    const mixed = row.filter((value) => value !== 0 && value !== 255);
+    expect([row[0], row.at(-1)]).toEqual([0, 255]);
+    expect(mixed.length).toBeLessThanOrEqual(4);
+  });
+
   it('puts a clear image on white', async () => {
     const background = { r: 0, g: 0, b: 0, alpha: 0 };
     const png = await sharp({ create: { width: 1200, height: 630, channels: 4, background } })

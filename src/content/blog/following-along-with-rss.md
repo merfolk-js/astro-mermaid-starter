@@ -1,6 +1,6 @@
 ---
 title: Following along with RSS
-description: The blog publishes a feed at /blog/rss.xml. Here is what is in it, and how to change what it sends.
+description: The blog publishes a feed at /blog/rss.xml. Here is what is in it, and what changes on the way.
 pubDate: 2026-12-01
 ---
 

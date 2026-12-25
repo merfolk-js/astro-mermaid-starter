@@ -17,6 +17,7 @@ interface Props {
 
 const { page } = Astro.props;
 const first = page.currentPage === 1;
+const hasTags = (await getPosts()).some(({ data }) => data.tags.length > 0);
 const link = 'text-accent underline hover:text-accent-strong';
 ---
 
@@ -30,8 +31,18 @@ const link = 'text-accent underline hover:text-accent-strong';
   <PostList posts={page.data} />
   <Pagination {page} />
   <p class="not-prose mt-8 font-sans text-sm text-muted">
-    {postCount(page.total)}. <a class={link} href={withBase('blog/tags/')}>Browse by tag</a> or follow
-    along with the
+    {postCount(page.total)}. {
+      hasTags ? (
+        <Fragment>
+          <a class={link} href={withBase('blog/tags/')}>
+            Browse by tag
+          </a>{' '}
+          or follow
+        </Fragment>
+      ) : (
+        'Follow'
+      )
+    } along with the
     <a class={link} href={withBase('blog/rss.xml')}>RSS feed</a>.
   </p>
 </DocPage>

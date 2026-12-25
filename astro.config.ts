@@ -6,6 +6,7 @@ import { defineConfig } from 'astro/config';
 import expressiveCode from 'astro-expressive-code';
 import mermaidKit from '@merfolk-js/astro-mermaid-kit';
 import { definePalette } from '@merfolk-js/astro-mermaid-kit/palettes';
+import draftCovers from './src/components/blog/draft-covers';
 import { ICON_PACKS } from './src/lib/mermaid-icons';
 import { satteriCalloutsPlugin } from './src/plugins/callouts';
 import { satteriExternalLinksPlugin } from './src/plugins/external-links';
@@ -43,6 +44,8 @@ export default defineConfig({
       // Only the icons the About page's diagram uses, inline: no request for an icon set.
       iconPacks: ICON_PACKS,
     }),
+    // The blog's: a build leaves out a draft's cover, as it does the draft.
+    draftCovers(),
   ],
   markdown: {
     processor: satteri({

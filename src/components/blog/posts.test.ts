@@ -12,6 +12,7 @@ import {
   tagCounts,
   tagPath,
   tagSlug,
+  tagTitle,
 } from './posts';
 
 const post = (id: string, pubDate: string, draft = false) => ({
@@ -103,6 +104,12 @@ describe('tagPath', () => {
     expect(tagPath('Writing tips')).toBe('blog/tags/writing-tips/');
     expect(tagPath('rss', 1)).toBe('blog/tags/rss/');
     expect(tagPath('rss', 3)).toBe('blog/tags/rss/3/');
+  });
+});
+
+describe('tagTitle', () => {
+  it('quotes the tag as the blog keeps it', () => {
+    expect(tagTitle('writing tips')).toBe('Posts tagged "writing tips"');
   });
 });
 
