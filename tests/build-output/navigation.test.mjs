@@ -167,6 +167,12 @@ describe('footer', () => {
     expect(footer).toMatch(/<a [^>]*href="\/examples\/"[^>]*>\s*All examples\s*<\/a>/);
   });
 
+  it('gives each sentence of the credits a line of its own', () => {
+    expect(footer).toMatch(
+      /<p[^>]*>\s*A free\s+<a [^>]*>Astro theme<\/a>\.\s*<\/p>\s*<p[^>]*>\s*Built\s+with/,
+    );
+  });
+
   it('credits Mermaid, mermaid-lint and astro-mermaid-kit', () => {
     expect(footer).toMatch(
       /Built\s+with\s+<a [^>]*>Mermaid<\/a>,\s+<a [^>]*>mermaid-lint<\/a>, and\s+<a [^>]*>\s*astro-mermaid-kit\s*<\/a>\s*\./,

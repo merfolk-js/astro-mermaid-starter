@@ -55,15 +55,20 @@ const columns: { heading: string; links: FooterLink[] }[] = [
 ];
 
 const external = { target: '_blank', rel: 'noreferrer noopener' };
-const credit = 'underline underline-offset-2 hover:text-accent';
+// A faint underline: the credits are mostly links, and four full-strength underlines crowd them.
+const credit =
+  'underline decoration-muted/40 underline-offset-4 hover:text-accent hover:decoration-accent';
 ---
 
 <footer class="mt-16 border-t border-rule pt-12 pb-24 text-sm text-muted sm:pb-14">
   <div class="flex flex-col gap-12 lg:flex-row lg:justify-between lg:gap-16">
-    <div class="max-w-xs">
+    <div>
       <a href={withBase('')} class="text-xl text-heading"><SiteLogo /></a>
-      <p class="mt-4 leading-relaxed text-balance [&_a]:whitespace-nowrap">
+      {/* One sentence to a line: what the site is, then what it is built with. */}
+      <p class="mt-4 text-body">
         A free <a class={credit} href="https://astro.build/themes/" {...external}>Astro theme</a>.
+      </p>
+      <p class="mt-1.5 max-w-xs leading-relaxed text-balance sm:max-w-none [&_a]:whitespace-nowrap">
         Built with <a class={credit} href="https://mermaid.js.org" {...external}>Mermaid</a>,
         <a class={credit} href="https://mermaidlint.com" {...external}>mermaid-lint</a>, and
         <a class={credit} href="https://merfolk-astro.jasonworden.com" {...external}
