@@ -56,12 +56,18 @@ All notable changes to this project are documented here. The format follows
   reduced motion, and stays hidden without JavaScript.
 - A blog, which a site that has no use for one can delete. Posts are Markdown or MDX files in
   `src/content/blog/`, with `title`, `description` and `pubDate`, and optional `updatedDate`,
-  `author`, `tags` and `draft`. `/blog/` lists them newest first, and a post shows its dates,
-  author, tags, an "On this page" list and links to the posts before and after it. A draft shows
-  under `pnpm dev` and is left out of a build. "Blog" in `docs/customizing.md` covers writing a
-  post and removing the blog.
-- An RSS feed at `/blog/rss.xml`, linked from every page's `<head>`. Its items link to the posts
-  and do not carry their text, since a feed reader cannot draw a diagram.
+  `author`, `tags`, `series`, `cover` and `draft`. `/blog/` lists them newest first, six to a page,
+  and a post shows its dates, author, tags, an "On this page" list and links to the posts before
+  and after it. A draft shows under `pnpm dev` and is left out of a build. "Blog" in
+  `docs/customizing.md` covers writing a post and removing the blog.
+- Tag pages: `/blog/tags/` lists every tag with its number of posts, and `/blog/tags/<slug>/` the
+  posts with one.
+- Series: posts that share a `series.name` link to each other, in the order of `series.part`, above
+  and below their text.
+- Cover images: a post's `cover` tops its card and its page, and is its share image. The build
+  refuses a bitmap under 1200 pixels wide; 2400×1260 is the size to make.
+- An RSS feed at `/blog/rss.xml`, linked from every page's `<head>`. Each item carries the post's
+  whole text, with code as plain code and each diagram as a link to the post above its caption.
 - Posts have `og:type` "article" with their published and modified times, and a share image each.
 - A Blog link in the header.
 

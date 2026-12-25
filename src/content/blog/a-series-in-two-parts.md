@@ -9,7 +9,7 @@ series:
   part: 1
 cover:
   src: ./covers/series-one.webp
-  alt: A solid pink circle joined by a dotted line to an empty green ring.
+  alt: A solid pink circle joined by a dotted line to a green ring.
 ---
 
 A long post asks a lot of a reader. Two or three shorter ones are easier to start, as long as
@@ -37,5 +37,3 @@ Parts are ordered by `part` and counted from one, so numbering them 10, 20 and 3
 slot one in later. Two posts with the same number stop the build. A series with only one built
 post shows no box until a second joins it, which means you can publish part one before part two
 is ready.
-
-The second half is about [writing parts that stand alone](../a-series-continued/).

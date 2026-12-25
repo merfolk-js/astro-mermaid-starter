@@ -40,4 +40,5 @@ An SVG has no fixed size, so that check skips it.
 ## Where to keep the files
 
 A folder beside the posts, such as `src/content/blog/covers/`, keeps everything about the blog in
-one place. Astro resizes the image for each use, so there's no need to prepare copies yourself.
+one place. Astro resizes a bitmap for each use, so there's no need to prepare copies yourself. An
+SVG is used on the card and the post as it is.

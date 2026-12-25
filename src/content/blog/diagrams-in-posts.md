@@ -17,6 +17,7 @@ This is the path a post takes in a site built from this theme.
 
 ```mermaid caption="a post goes from a draft, through the checks, to the built site"
 flowchart LR
+    accTitle: The path of a post from draft to published
     draft["Draft<br>draft: true"] --> preview["Read it under<br>pnpm dev"]
     preview --> lint{"pnpm lint<br>passes?"}
     lint -- no --> fix["Fix the diagram<br>or the Markdown"]

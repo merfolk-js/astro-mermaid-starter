@@ -32,5 +32,3 @@ the subject tells them whether to click.
 It is tempting to end with "next week, the third part". Then life happens. Since the box shows the
 total from the posts that are built, you can add parts whenever they are ready, and nothing in the
 older ones needs editing.
-
-If you skipped the start, [part one](../a-series-in-two-parts/) covers the frontmatter.

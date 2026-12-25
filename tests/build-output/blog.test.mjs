@@ -572,8 +572,8 @@ describe('feed', () => {
   });
 
   it("resolves a relative link against the post's own address", () => {
-    const post = published.find(({ slug }) => slug === 'a-series-continued');
-    expect(itemOf(post)).toContain(`<a href="${SITE_ORIGIN}/blog/a-series-in-two-parts/">`);
+    const post = published.find(({ slug }) => slug === 'tags-that-go-somewhere');
+    expect(itemOf(post)).toContain(`<a href="${SITE_ORIGIN}/blog/tags/">`);
   });
 
   it("opens a covered post's text with its share image, and no other post's", () => {

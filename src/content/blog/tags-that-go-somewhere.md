@@ -19,17 +19,17 @@ tags: [blog, tags]
 ## What you get
 
 Every tag under a post's title, and on its card in a list, is a link. It leads to a page of the
-posts with that tag, newest first. All the tags are listed at `/blog/tags/`, the most used first,
-each with the number of posts that have it.
+posts with that tag, newest first. All the tags are listed at [`/blog/tags/`](../tags/), the most
+used first, each with the number of posts that have it.
 
 A long list is split into pages of six posts, on the blog and on each tag's page.
 
 ## Keeping them tidy
 
-Tags are lower-cased and trimmed, and repeats are dropped, so `RSS` and `rss` are one tag. A space
-or punctuation mark becomes a hyphen in the address: `Writing tips` is found at
-`/blog/tags/writing-tips/`. If two different tags would end up at the same address, the build
-stops and names them, so you can pick one spelling.
+Tags are lower-cased and trimmed, and repeats are dropped, so `RSS` and `rss` are one tag. In the
+address, the spaces and punctuation between words become one hyphen: `Writing tips` is found at
+[`/blog/tags/writing-tips/`](../tags/writing-tips/). If two different tags would end up at the same
+address, the build stops and names them, so you can pick one spelling.
 
 A tag that only a draft has gets no page in the built site, and is left off the list of tags.
 

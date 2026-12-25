@@ -18,6 +18,11 @@ const PAGES = [
   { path: '/docs/colours-and-type/', diagrams: false },
   { path: '/blog/', diagrams: false },
   { path: '/blog/diagrams-in-posts/', diagrams: true },
+  { path: '/blog/2/', diagrams: false },
+  { path: '/blog/tags/', diagrams: false },
+  { path: '/blog/tags/writing/', diagrams: false },
+  // The first part of a series, with its series box.
+  { path: '/blog/a-series-in-two-parts/', diagrams: false },
   { path: '/no-such-page/', diagrams: false },
 ];
 
