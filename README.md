@@ -70,7 +70,8 @@ After creating your repository, replace the template's details with your own:
   drafts, tags, a byline, previous and next links, a share image each and an RSS feed at
   `/blog/rss.xml`. Diagrams, callouts and code blocks work in a post as they do in the docs.
 - **Navigation:** a header nav (Home, each guide, Examples and Blog) that folds into a menu button on small screens, a
-  footer with About and source links, and an "On this page" list of each doc's `h2` and `h3`
+  footer that maps the site in columns of links, a "Back to top" button on long pages, and an "On this
+  page" list of each doc's `h2` and `h3`
   headings: a sticky sidebar on wide screens, a collapsible block above the content on narrow ones.
   Both work without JavaScript.
 - **Validation:** [`@mermaid-lint/markdownlint`](https://github.com/jasonworden/mermaid-lint) runs

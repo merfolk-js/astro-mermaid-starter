@@ -36,7 +36,8 @@ small, generic and free of personal content, analytics and deploy configuration.
   and the share image. `src/lib/page-title.ts`: `pageTitle()`, the `<title>` with the site's name.
 - `src/pages/robots.txt.ts`: `robots.txt`, naming the sitemap that `@astrojs/sitemap` builds.
 - `src/components/`: `ThemeProvider.astro`, `ThemeToggle.astro` and `SiteLogo.astro` (the header
-  wordmark; the favicon is `public/favicon.svg`), `ExampleCards.astro` (the list of example pages)
+  wordmark; the favicon is `public/favicon.svg`), `SiteFooter.astro` (the footer's link columns
+  and credits), `BackToTop.astro` (the corner button, run by `src/scripts/back-to-top.ts`), `ExampleCards.astro` (the list of example pages)
   and `Pager.astro` (an example's links to its neighbours).
 - `src/components/home-hero/`: the home page's hero, in `DocPage`'s `hero` slot, kept in one folder
   so a site built from the template can delete it.

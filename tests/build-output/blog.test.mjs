@@ -60,6 +60,16 @@ describe('blog list', () => {
   });
 });
 
+describe('footer', () => {
+  it('links the blog and its feed on every page', () => {
+    for (const page of builtPages()) {
+      const footer = readBuilt(page).match(/<footer\b.*?<\/footer>/s)?.[0] ?? '';
+      expect(footer, page).toMatch(/<a [^>]*href="\/blog\/"[^>]*>\s*All posts\s*<\/a>/);
+      expect(footer, page).toMatch(/<a [^>]*href="\/blog\/rss\.xml"[^>]*>\s*RSS feed\s*<\/a>/);
+    }
+  });
+});
+
 describe('post pages', () => {
   it.each(published)('$slug shows its title and its dates in <time>', (post) => {
     const html = pageOf(post);

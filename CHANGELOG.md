@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The footer is roomier: the logo over the credits, beside the site's links in columns (every docs
+  page, the blog and its feed, About and the repository), in place of one line. It moved from
+  `src/layouts/Base.astro` to `src/components/SiteFooter.astro`; a site that edited the old footer
+  carries its changes over there.
 - The dark theme is a neutral near-black with neutral grays and a brighter teal, in place of
   navy. Code blocks, the search dialog and the diagrams' dark page colour follow it. To keep the
   old colours, restore the `html[data-theme='dark']` block of `src/styles/global.css`, `DARK_CODE`
@@ -43,6 +47,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A "Back to top" button in the bottom corner of long pages (`src/components/BackToTop.astro`).
+  It appears once the header is out of view, scrolls smoothly unless the reader's system asks for
+  reduced motion, and stays hidden without JavaScript.
 - A blog, which a site that has no use for one can delete. Posts are Markdown or MDX files in
   `src/content/blog/`, with `title`, `description` and `pubDate`, and optional `updatedDate`,
   `author`, `tags` and `draft`. `/blog/` lists them newest first, and a post shows its dates,

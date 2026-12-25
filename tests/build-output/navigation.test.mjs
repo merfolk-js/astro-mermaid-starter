@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { siteConfig } from '../../src/site.config.ts';
 import { builtPages, count, readBuilt } from './helpers.mjs';
 
 /** The inner HTML of each `<nav aria-label="…">` with that label. */
@@ -138,11 +139,34 @@ describe('examples', () => {
 });
 
 describe('footer', () => {
-  const footer = readBuilt('index.html').match(/<footer\b.*?<\/footer>/s)?.[0] ?? '';
+  const footerOf = (file) => readBuilt(file).match(/<footer\b.*?<\/footer>/s)?.[0] ?? '';
+  const footer = footerOf('index.html');
+  /** The labels of the links under a column's heading. */
+  const column = (html, heading) => {
+    const list =
+      html.match(new RegExp(`>\\s*${heading}\\s*</p>\\s*<ul\\b.*?</ul>`, 's'))?.[0] ?? '';
+    return [...list.matchAll(/<a [^>]*>\s*([^<]*?)\s*<\/a>/g)].map(([, label]) => label);
+  };
+
+  it('shows the logo, linked to the home page', () => {
+    expect(footer).toMatch(/<a href="\/"[^>]*>\s*<span class="site-logo"/);
+  });
+
+  it('says what the site is once, in the credits, not with its description too', () => {
+    expect(footer).not.toContain(siteConfig.description);
+    expect(count(footer, /Astro theme/g)).toBe(1);
+  });
+
+  it('lists every docs page under Docs, the guides first', () => {
+    const labels = column(footer, 'Docs');
+    expect(labels[0]).toBe('Getting started');
+    expect(labels).toHaveLength(docPages.length);
+    expect(new Set(labels).size).toBe(labels.length);
+  });
 
   it('credits Mermaid, mermaid-lint and astro-mermaid-kit', () => {
     expect(footer).toMatch(
-      /Built with <a [^>]*>Mermaid<\/a>,\s+<a [^>]*>mermaid-lint<\/a>, and\s+<a [^>]*>astro-mermaid-kit<\/a>\./,
+      /Built\s+with\s+<a [^>]*>Mermaid<\/a>,\s+<a [^>]*>mermaid-lint<\/a>, and\s+<a [^>]*>\s*astro-mermaid-kit\s*<\/a>\s*\./,
     );
     expect(footer).toContain('href="https://mermaidlint.com"');
     expect(footer).toContain('href="https://merfolk-astro.jasonworden.com"');
@@ -150,14 +174,23 @@ describe('footer', () => {
 
   it('marks About as the current page only on the About page', () => {
     expect(footer).not.toMatch(/aria-current/);
-    const aboutFooter = readBuilt('about/index.html').match(/<footer\b.*?<\/footer>/s)?.[0] ?? '';
-    expect(aboutFooter).toMatch(/<a [^>]*href="\/about\/"[^>]*aria-current="page"[^>]*>About<\/a>/);
+    expect(footerOf('about/index.html')).toMatch(
+      /<a [^>]*href="\/about\/"[^>]*aria-current="page"[^>]*>\s*About\s*<\/a>/,
+    );
   });
 
   it('links About and the source repository', () => {
-    expect(footer).toMatch(/<a [^>]*href="\/about\/"[^>]*>About<\/a>/);
+    expect(column(footer, 'Project')).toEqual(['About', 'GitHub Source']);
     expect(footer).toMatch(
       /<a [^>]*href="https:\/\/github\.com\/merfolk-js\/astro-mermaid-starter"[^>]*target="_blank"[^>]*>\s*GitHub Source\s*<\/a>/,
     );
+  });
+});
+
+describe('back to top', () => {
+  it('is a button on every page, hidden until the script shows it', () => {
+    for (const file of builtPages()) {
+      expect(readBuilt(file), file).toMatch(/<button [^>]*data-back-to-top[^>]*class="invisible /);
+    }
   });
 });

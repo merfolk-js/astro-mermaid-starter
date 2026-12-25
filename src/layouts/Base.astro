@@ -1,9 +1,10 @@
 ---
 import '@/styles/global.css';
 import ThemeProvider from '@/components/ThemeProvider.astro';
+import BackToTop from '@/components/BackToTop.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
 import SiteHeader from '@/components/SiteHeader.astro';
 import type { Article } from '@/lib/article';
-import { navCurrent } from '@/lib/nav';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, ogImagePath } from '@/lib/og-image';
 import { pageTitle } from '@/lib/page-title';
 import { withBase } from '@/lib/url';
@@ -53,10 +54,6 @@ const canonicalUrl = noindex ? undefined : new URL(Astro.url.pathname, Astro.sit
 
 const ogImageUrl = new URL(withBase(ogImage ?? ogImagePath('default')), Astro.site).href;
 const ogImageAlt = ogImage ? title : siteConfig.title;
-
-const external = { target: '_blank', rel: 'noreferrer noopener' };
-const aboutHref = withBase('about/');
-const footerLink = 'underline hover:text-accent';
 ---
 
 <html lang="en">
@@ -111,6 +108,7 @@ const footerLink = 'underline hover:text-accent';
       >Skip to content</a
     >
     <SiteHeader />
+    <BackToTop />
     <main
       id="main"
       tabindex="-1"
@@ -118,35 +116,6 @@ const footerLink = 'underline hover:text-accent';
     >
       <slot />
     </main>
-    <footer
-      class="flex flex-col items-center gap-x-6 gap-y-4 border-t border-rule py-6 text-center text-sm text-muted md:flex-row md:flex-wrap md:justify-between md:gap-y-2 md:text-left"
-    >
-      <p class="text-balance [&_a]:whitespace-nowrap">
-        A free <a class={footerLink} href="https://astro.build/themes/" {...external}>Astro theme</a
-        >. Built with <a class={footerLink} href="https://mermaid.js.org" {...external}>Mermaid</a>,
-        <a class={footerLink} href="https://mermaidlint.com" {...external}>mermaid-lint</a>, and
-        <a class={footerLink} href="https://merfolk-astro.jasonworden.com" {...external}
-          >astro-mermaid-kit</a
-        >.
-      </p>
-      <ul class="flex gap-4">
-        <li>
-          <a
-            class={footerLink}
-            href={aboutHref}
-            aria-current={navCurrent(Astro.url.pathname, aboutHref)}>About</a
-          >
-        </li>
-        {
-          siteConfig.repoUrl && (
-            <li>
-              <a class={footerLink} href={siteConfig.repoUrl} {...external}>
-                GitHub Source
-              </a>
-            </li>
-          )
-        }
-      </ul>
-    </footer>
+    <SiteFooter />
   </body>
 </html>

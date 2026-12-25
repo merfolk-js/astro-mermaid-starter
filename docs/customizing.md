@@ -120,9 +120,10 @@ such as the home page, pass `(await getPosts()).slice(0, 3)` to `PostList`.
    and `tests/build-output/blog.test.mjs`.
 2. In `src/content.config.ts`, delete the `blog` collection and take `blog` out of `collections`.
 3. In `src/components/SiteHeader.astro`, delete the Blog entry of `links`.
-4. In `src/layouts/Base.astro`, delete the `<link rel="alternate">` to the feed.
-5. In `tests/e2e/a11y.spec.ts`, delete the two `/blog/` entries of `PAGES`.
-6. Run `pnpm remove @astrojs/rss`.
+4. In `src/components/SiteFooter.astro`, delete the Blog column of `columns`.
+5. In `src/layouts/Base.astro`, delete the `<link rel="alternate">` to the feed.
+6. In `tests/e2e/a11y.spec.ts`, delete the two `/blog/` entries of `PAGES`.
+7. Run `pnpm remove @astrojs/rss`.
 
 The `article` prop and the `meta` slot of `DocPage` can stay: they do nothing until a page uses
 them. Run `pnpm verify` to check that nothing else pointed at the blog.
@@ -227,6 +228,19 @@ set `repoUrl` in `src/site.config.ts` to your repository, or remove it to drop t
 page's link gets `aria-current="page"` (`navCurrent()` in `src/lib/nav.ts`). Below the `lg`
 breakpoint `src/scripts/site-menu.ts` folds the links behind a hamburger menu button; without
 JavaScript they stay visible as a list.
+
+The footer (`src/components/SiteFooter.astro`) shows the logo over a line of credits, beside the
+site's links in columns: Docs (every guide, then every example page), Blog (the list and the feed)
+and Project (About and the repository). It is a map of the site, so it names the pages the header
+leaves out. Adding a doc adds its link; edit the `columns` array to add, remove or reorder the
+rest. The credits are plain markup in the same file: swap them for a line about your own site.
+
+A round "Back to top" button (`src/components/BackToTop.astro`) appears in the bottom corner once
+the header has scrolled out of view, so a page that fits the screen never shows it. It scrolls
+smoothly unless the reader's system asks for reduced motion, and stays hidden without JavaScript.
+To drop it, delete its line in `src/layouts/Base.astro`, the component,
+`src/scripts/back-to-top.ts` and `tests/e2e/back-to-top.spec.ts`, and the "back to top" test in
+`tests/build-output/navigation.test.mjs`.
 
 ### Example pages
 

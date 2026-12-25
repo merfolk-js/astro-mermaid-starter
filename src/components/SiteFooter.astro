@@ -1,0 +1,91 @@
+---
+// Site footer: the logo over the credits, beside the site's links in columns. The columns are a
+// map of the site, so they name each example page, the feed and About, which the header leaves out.
+import { getCollection } from 'astro:content';
+import SiteLogo from '@/components/SiteLogo.astro';
+import { byDocOrder, navCurrent } from '@/lib/nav';
+import { withBase } from '@/lib/url';
+import { siteConfig } from '@/site.config';
+
+interface FooterLink {
+  label: string;
+  href: string;
+  /** Opens in a new tab, as a link to another site. */
+  external?: boolean;
+}
+
+// Guides first, then the example pages, each in its own order.
+const docs = (await getCollection('docs')).sort(
+  (a, b) =>
+    Number(a.data.group === 'example') - Number(b.data.group === 'example') || byDocOrder(a, b),
+);
+
+// A column per heading. Edit this list to add, remove or reorder the footer's links.
+const columns: { heading: string; links: FooterLink[] }[] = [
+  {
+    heading: 'Docs',
+    links: docs.map((doc) => ({ label: doc.data.title, href: withBase(`docs/${doc.id}/`) })),
+  },
+  // The blog's column: delete it with the blog ("Removing the blog" in docs/customizing.md).
+  {
+    heading: 'Blog',
+    links: [
+      { label: 'All posts', href: withBase('blog/') },
+      { label: 'RSS feed', href: withBase('blog/rss.xml') },
+    ],
+  },
+  {
+    heading: 'Project',
+    links: [
+      { label: 'About', href: withBase('about/') },
+      ...(siteConfig.repoUrl
+        ? [{ label: 'GitHub Source', href: siteConfig.repoUrl, external: true }]
+        : []),
+    ],
+  },
+];
+
+const external = { target: '_blank', rel: 'noreferrer noopener' };
+const credit = 'underline underline-offset-2 hover:text-accent';
+---
+
+<footer class="mt-16 border-t border-rule pt-12 pb-24 text-sm text-muted sm:pb-14">
+  <div class="flex flex-col gap-12 lg:flex-row lg:justify-between lg:gap-16">
+    <div class="max-w-xs">
+      <a href={withBase('')} class="text-xl text-heading"><SiteLogo /></a>
+      <p class="mt-4 leading-relaxed text-balance [&_a]:whitespace-nowrap">
+        A free <a class={credit} href="https://astro.build/themes/" {...external}>Astro theme</a>.
+        Built with <a class={credit} href="https://mermaid.js.org" {...external}>Mermaid</a>,
+        <a class={credit} href="https://mermaidlint.com" {...external}>mermaid-lint</a>, and
+        <a class={credit} href="https://merfolk-astro.jasonworden.com" {...external}
+          >astro-mermaid-kit</a
+        >.
+      </p>
+    </div>
+    <nav aria-label="Footer" class="grid grid-cols-2 gap-x-12 gap-y-10 sm:grid-cols-3 lg:gap-x-16">
+      {
+        columns.map(({ heading, links }, i) => (
+          <div>
+            <p id={`footer-${i}`} class="font-semibold text-heading">
+              {heading}
+            </p>
+            <ul aria-labelledby={`footer-${i}`} class="mt-4 space-y-3">
+              {links.map(({ label, href, external: isExternal }) => (
+                <li>
+                  <a
+                    href={href}
+                    aria-current={isExternal ? undefined : navCurrent(Astro.url.pathname, href)}
+                    class="underline-offset-4 hover:text-accent hover:underline aria-[current]:text-heading"
+                    {...(isExternal ? external : {})}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+</footer>
