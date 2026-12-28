@@ -143,7 +143,7 @@ test('moves a highlight with the arrow keys, and focus stays in the box', async 
 test('an arrow key from elsewhere in the dialog goes back to the box', async ({ page }) => {
   await searchForMany(page);
   await page.keyboard.press('Tab');
-  await expect(dialogOn(page).getByRole('button', { name: 'Close search' })).toBeFocused();
+  await expect(dialogOn(page).getByRole('button', { name: 'Esc to close' })).toBeFocused();
   await expect(litOn(page)).toHaveCount(1);
   await page.keyboard.press('ArrowDown');
   await expectLit(page, 1);
@@ -391,65 +391,117 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-test('says which keys to use, only with results, a mouse and room', async ({
-  page,
-  browser,
-  baseURL,
-}) => {
-  const keys = dialogOn(page).locator('.search-keys');
+test('says which keys move and open, only with results', async ({ page }) => {
+  const hints = dialogOn(page).locator('.search-hints');
   await searchFor(page, '');
-  await expect(keys).toBeHidden();
+  await expect(hints).toBeHidden();
   await inputOn(page).fill('zzzzqqqq');
   await expect(statusOn(page)).toHaveText(/^No results for/);
-  await expect(keys).toBeHidden();
+  await expect(hints).toBeHidden();
   await inputOn(page).fill('diagram');
-  await expect(keys).toBeVisible();
-  await expect(keys).toHaveAttribute('aria-hidden', 'true');
-  await expect(keys.locator('kbd')).toHaveCount(3);
+  await expect(hints).toBeVisible();
+  await expect(hints).toHaveAttribute('aria-hidden', 'true');
+  await expect(hints).toHaveText(/^\s*to move\s*to open\s*$/);
+  const keys = dialogOn(page).locator('.search-keys kbd');
+  await expect(keys).toHaveCount(4);
   const body = await dialogOn(page).evaluate((element) => getComputedStyle(element).color);
-  for (const key of await keys.locator('kbd').all()) {
+  for (const key of await keys.all()) {
     await expect(key).toHaveCSS('border-top-width', '1px');
     await expect(key).toHaveCSS('color', body);
-    await expect(key.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   }
-  await expect(keys).toHaveText(/^\s*to move\s*to open\s*$/);
-  for (const [width, height] of [
-    [375, 800],
-    [1280, 400],
-  ] as const) {
-    await page.setViewportSize({ width, height });
-    await expect(keys).toBeHidden();
-  }
-
-  const context = await browser.newContext({
-    baseURL: baseURL!,
-    viewport: { width: 1280, height: 800 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  const touch = await context.newPage();
-  await searchFor(touch, 'diagram');
-  await expect(hitLinksOn(touch).first()).toBeVisible();
-  await expect(dialogOn(touch).locator('.search-keys')).toBeHidden();
-  await context.close();
+  await expect(hints.locator('svg[aria-hidden="true"]')).toHaveCount(3);
 });
+
+/** The close buttons that can be seen, reached and heard, which should be one. */
+const closeButtonsOn = (page: Page) => dialogOn(page).getByRole('button', { name: /close/i });
+
+test('has Esc at the end of the line of keys, where it stays', async ({ page }) => {
+  await searchFor(page, '');
+  const close = closeButtonsOn(page);
+  await expect(close).toHaveCount(1);
+  await expect(close).toHaveAccessibleName('Esc to close');
+  await expect(close).toHaveAttribute('type', 'button');
+  expect((await close.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  await expect(close.locator('xpath=ancestor-or-self::*[@aria-hidden]')).toHaveCount(0);
+
+  /** How far it is from the dialog's right and bottom edges. */
+  const place = async () => {
+    const button = (await close.boundingBox())!;
+    const dialog = (await dialogOn(page).boundingBox())!;
+    return [
+      Math.round(dialog.x + dialog.width - button.x - button.width),
+      Math.round(dialog.y + dialog.height - button.y - button.height),
+    ];
+  };
+  const before = await place();
+  await inputOn(page).fill('diagram');
+  await expect(optionsOn(page)).toHaveCount(7);
+  expect(await place()).toEqual(before);
+  await inputOn(page).fill('zzzzqqqq');
+  await expect(statusOn(page)).toHaveText(/^No results for/);
+  expect(await place()).toEqual(before);
+
+  await close.hover();
+  await expect(close).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await close.click();
+  await expect(dialogOn(page)).toBeHidden();
+  await expect(buttonOn(page)).toBeFocused();
+});
+
+test('comes after the results in the Tab order, with a focus ring', async ({ page }) => {
+  await searchForMany(page);
+  await page.keyboard.press('Tab');
+  await expect(closeButtonsOn(page)).toBeFocused();
+  await expect(closeButtonsOn(page)).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(dialogOn(page)).toBeHidden();
+});
+
+for (const [where, viewport, touch] of [
+  ['a narrow window', { width: 375, height: 800 }, false],
+  ['a short window', { width: 1280, height: 400 }, false],
+  ['a touch screen', { width: 1280, height: 800 }, true],
+] as const) {
+  test.describe(`in ${where}`, () => {
+    test.use({ viewport, hasTouch: touch, isMobile: touch });
+
+    test('keeps the close button at the top, with no line of keys', async ({ page }) => {
+      await searchFor(page, 'diagram');
+      await expect(hitLinksOn(page).first()).toBeVisible();
+      await expect(dialogOn(page).locator('.search-keys')).toBeHidden();
+      await expect(closeButtonsOn(page)).toHaveCount(1);
+      await expect(closeButtonsOn(page)).toHaveAccessibleName(/^Close search/);
+      await closeButtonsOn(page).click();
+      await expect(dialogOn(page)).toBeHidden();
+    });
+  });
+}
 
 test('spaces the line of hints evenly', async ({ page }) => {
   await searchFor(page, 'diagram');
   const line = dialogOn(page).locator('.search-keys');
-  await expect(line).toBeVisible();
+  await expect(line.locator('.search-hints')).toBeVisible();
   const measured = await line.evaluate((element) => {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const round = (pixels: number) => Math.round((pixels / rem) * 16) / 16;
-    const keys = [...element.querySelectorAll('kbd')].map((key) => key.getBoundingClientRect());
+    const keys = [...element.querySelectorAll('.search-hint kbd')].map((key) =>
+      key.getBoundingClientRect(),
+    );
     // Each hint's words, which follow its keys.
-    const words = [...element.children].map((hint) => {
+    const words = [...element.querySelectorAll('.search-hint')].map((hint) => {
       const range = document.createRange();
       range.selectNodeContents(hint.lastChild!);
       return range.getBoundingClientRect();
     });
     const [up, down, enter] = keys as [DOMRect, DOMRect, DOMRect];
     const [move, open] = words as [DOMRect, DOMRect];
+    const close = element.querySelector('button')!;
+    const esc = close.querySelector('kbd')!.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(close.lastChild!);
+    // Past the space that the markup has before the words.
+    range.setStart(close.lastChild!, 1);
+    const toClose = range.getBoundingClientRect();
     const box = element.getBoundingClientRect();
     const border = parseFloat(getComputedStyle(element).borderTopWidth);
     const middle = (rect: DOMRect) => rect.y + rect.height / 2;
@@ -463,7 +515,7 @@ test('spaces the line of hints evenly', async ({ page }) => {
       heights: new Set(keys.map((key) => key.height)).size,
       oblong: keys.filter((key) => key.width !== key.height).length,
       // How far the middle of each drawn symbol is from the middle of its key.
-      symbolsOff: [...element.querySelectorAll('kbd')].filter((key) => {
+      symbolsOff: [...element.querySelectorAll('.search-hint kbd')].filter((key) => {
         const lines = [...key.querySelectorAll('polyline')].map((l) => l.getBoundingClientRect());
         const box = key.getBoundingClientRect();
         const off = (start: 'left' | 'top', end: 'right' | 'bottom') =>
@@ -474,8 +526,13 @@ test('spaces the line of hints evenly', async ({ page }) => {
           2;
         return !(Math.abs(off('left', 'right')) <= 0.25 && Math.abs(off('top', 'bottom')) <= 0.25);
       }).length,
-      offCenter: [...keys, ...words].filter((rect) => Math.abs(middle(rect) - middle(up)) > 1)
-        .length,
+      offCenter: [...keys, ...words, esc, toClose].filter(
+        (rect) => Math.abs(middle(rect) - middle(up)) > 1,
+      ).length,
+      beforeClose: round(toClose.left - esc.right),
+      otherSide: round(box.right - toClose.right),
+      escHeight: esc.height === up.height,
+      escWide: esc.width >= esc.height,
     };
   });
   expect(measured).toEqual({
@@ -489,6 +546,10 @@ test('spaces the line of hints evenly', async ({ page }) => {
     oblong: 0,
     symbolsOff: 0,
     offCenter: 0,
+    beforeClose: 0.5,
+    otherSide: 1.5,
+    escHeight: true,
+    escWide: true,
   });
 });
 
@@ -556,11 +617,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`axe finds no violations in the open dialog, ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await searchForMany(page);
-    // With the first result highlighted, and then "Show more".
-    for (const key of [null, 'ArrowUp']) {
-      if (key) await page.keyboard.press(key);
+    const check = async () => {
       const { violations } = await new AxeBuilder({ page }).include('#search-dialog').analyze();
       expect(violations.map(({ id, help }) => `${id}: ${help}`)).toEqual([]);
-    }
+    };
+    await check(); // the first result highlighted
+    await page.keyboard.press('ArrowUp');
+    await check(); // "Show more" highlighted
+    await inputOn(page).fill('zzzzqqqq');
+    await expect(statusOn(page)).toHaveText(/^No results for/);
+    await check();
   });
 }

@@ -189,12 +189,12 @@ html:has(.search-dialog[open]) {
 }
 
 @media (hover: hover) {
-  :is(.search-open, .search-close):hover {
+  :is(.search-open, .search-close, .search-keys-close):hover {
     background: color-mix(in srgb, var(--theme-heading) 10%, transparent);
   }
 }
 
-:is(.search-open, .search-close):focus-visible {
+:is(.search-open, .search-close, .search-keys-close):focus-visible {
   outline: 2px solid var(--theme-accent);
   outline-offset: 2px;
 }
@@ -373,18 +373,21 @@ html:has(.search-dialog[open]) {
   color: var(--theme-accent);
 }
 
-/* ── Which keys to use ── */
+/* ── The line of keys ── */
 
 .search-keys {
   display: none;
 }
 
-/* Only with room, and results that are options, which takes a mouse. */
-@media (width >= 40rem) and (height >= 30rem) {
-  .search-dialog:has(.search-title [role='option']) .search-keys {
+/* With a mouse and room, it holds the close button, so the one at the top goes. */
+@media (width >= 40rem) and (height >= 30rem) and (hover: hover) and (pointer: fine) {
+  .search-close {
+    display: none;
+  }
+
+  .search-keys {
     display: flex;
     flex: none;
-    gap: 1.25rem;
     align-items: center;
     padding: 0.75rem var(--search-gutter);
     border-top: 1px solid var(--search-rule);
@@ -392,14 +395,26 @@ html:has(.search-dialog[open]) {
     font-size: 0.875rem;
   }
 
+  /* Which keys move and open, only while there are results for them to move through. */
+  .search-hints {
+    display: none;
+    gap: 1.25rem;
+  }
+
+  .search-dialog:has(.search-title [role='option']) .search-hints {
+    display: flex;
+  }
+
   /* Set by gaps, not by spaces, whose width goes with the font. */
   .search-hint,
-  .search-hint-keys {
+  .search-hint-keys,
+  .search-keys-close {
     display: flex;
     align-items: center;
   }
 
-  .search-hint {
+  .search-hint,
+  .search-keys-close {
     gap: 0.5rem;
   }
 
@@ -407,16 +422,29 @@ html:has(.search-dialog[open]) {
     gap: 0.25rem;
   }
 
-  /* Like the Esc key's box, around a drawn key. */
+  /* The margins take back the padding, so it lines up with the hints and the line is no taller. */
+  .search-keys-close {
+    margin: -0.25rem -0.375rem -0.25rem auto;
+    padding: 0.25rem 0.375rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+
   .search-keys kbd {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 1.375rem;
+    min-width: 1.375rem;
     height: 1.375rem;
     border: 1px solid var(--search-rule);
     border-radius: 0.25rem;
     color: var(--theme-body);
+  }
+
+  .search-keys-close kbd {
+    padding-inline: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
   }
 
   .search-keys svg {

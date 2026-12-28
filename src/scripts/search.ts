@@ -298,7 +298,9 @@ function setUp(dialog: HTMLDialogElement): void {
     if (mouse && event.button === 0) event.preventDefault();
   });
 
-  element('search-close')!.addEventListener('click', () => dialog.close());
+  for (const id of ['search-close', 'search-keys-close']) {
+    element(id)!.addEventListener('click', () => dialog.close());
+  }
   dialog.addEventListener('close', () => closes++);
   dialog.addEventListener('keydown', onKeydown);
   dialog.addEventListener('click', (event) => {

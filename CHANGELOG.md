@@ -76,7 +76,8 @@ All notable changes to this project are documented here. The format follows
 - Search: a button in the header, and <kbd>⌘</kbd> <kbd>K</kbd>, open a dialog that searches every
   page with Pagefind. A result quotes the line that matched and opens at its section.
   With a mouse, the arrow keys move a highlight through the results while you go on typing, Enter
-  opens the highlighted one, and a line at the bottom says so.
+  opens the highlighted one, and a line at the bottom says so. With a mouse and room, that line also
+  holds the close button, Esc, in place of the one at the top.
 - Callouts: a quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or
   `[!CAUTION]`, as on GitHub, is drawn in its kind's colour with an icon.
 - Example pages for Markdown, callouts, code blocks and the theme's colours and type, beside the
