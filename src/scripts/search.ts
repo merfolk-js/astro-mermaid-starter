@@ -293,10 +293,12 @@ function setUp(dialog: HTMLDialogElement): void {
     if (option && option !== lit) light(option, false);
   }
   if (mouse) document.addEventListener('pointermove', followMouse);
-  // Keeps focus in the text box, from a press between the results too.
-  list.addEventListener('mousedown', (event) => {
-    if (mouse && event.button === 0) event.preventDefault();
-  });
+  // Keeps focus in the text box, from a press between the results too, or on the line of keys.
+  for (const area of [list, element('search-keys')!]) {
+    area.addEventListener('mousedown', (event) => {
+      if (mouse && event.button === 0) event.preventDefault();
+    });
+  }
 
   for (const id of ['search-close', 'search-keys-close']) {
     element(id)!.addEventListener('click', () => dialog.close());

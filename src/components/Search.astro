@@ -120,7 +120,7 @@ const pages = (await getCollection('docs')).sort(byDocOrder).map((doc) => ({
     </nav>
   </div>
   <!-- Where there's a mouse and room, this line has the close button, in place of the one above. -->
-  <div class="search-keys">
+  <div class="search-keys" id="search-keys">
     <!-- The keys are drawn, because a font puts ↵ higher than ↑ and ↓. -->
     <p aria-hidden="true" class="search-hints">
       <span class="search-hint">

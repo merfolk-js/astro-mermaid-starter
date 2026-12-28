@@ -285,6 +285,19 @@ test('pressing between two results keeps focus in the box', async ({ page }) => 
   await expect(dialogOn(page)).toBeVisible();
 });
 
+test('pressing the line of keys keeps focus in the box, so typing goes on', async ({ page }) => {
+  await searchForMany(page);
+  await dialogOn(page).getByText('to move').click();
+  await page.keyboard.type('s');
+  await expect(inputOn(page)).toHaveValue('diagrams');
+
+  // And the blank part, between the hints and Esc.
+  const line = (await dialogOn(page).locator('.search-keys').boundingBox())!;
+  await page.mouse.click(line.x + line.width / 2, line.y + line.height / 2);
+  await expect(inputOn(page)).toBeFocused();
+  await expect(dialogOn(page)).toBeVisible();
+});
+
 test('a space and Enter at once still loads more, and keeps them', async ({ page }) => {
   await searchForMany(page);
   await page.keyboard.press('ArrowUp');
