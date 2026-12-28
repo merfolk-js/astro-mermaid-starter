@@ -82,11 +82,9 @@ const pages = (await getCollection('docs')).sort(byDocOrder).map((doc) => ({
       spellcheck="false"
       type="text"
     />
-    <!-- search.ts adds it to the input's description while Enter has a result to open. -->
-    <span hidden id="search-enter-hint">Enter opens the first result</span>
     <button class="search-close" id="search-close" type="button">
       <span class="sr-only">Close search</span>
-      <!-- One of these shows: the key where there's a mouse and room, else the X. -->
+      <!-- One of these shows: the key where there's a mouse and a wide window, else the X. -->
       <kbd>Esc</kbd>
       <svg
         aria-hidden="true"
@@ -103,8 +101,11 @@ const pages = (await getCollection('docs')).sort(byDocOrder).map((doc) => ({
   </form>
   <div class="search-body" id="search-body">
     <p class="search-status" id="search-status" role="status"></p>
-    <ul class="search-hits" id="search-hits" role="list"></ul>
-    <button class="search-more" hidden id="search-more" type="button"></button>
+    <!-- With a mouse, search.ts makes this a listbox, with "Show more" as its last option. -->
+    <div id="search-list">
+      <ul class="search-hits" id="search-hits" role="list"></ul>
+      <button class="search-more" hidden id="search-more" type="button"></button>
+    </div>
     <nav aria-labelledby="search-pages-name" class="search-pages" id="search-pages">
       <p class="search-pages-name" id="search-pages-name">Pages</p>
       <ul role="list">
@@ -117,6 +118,67 @@ const pages = (await getCollection('docs')).sort(byDocOrder).map((doc) => ({
         }
       </ul>
     </nav>
+  </div>
+  <!-- Where there's a mouse and room, this line has the close button, in place of the one above. -->
+  <div class="search-keys" id="search-keys">
+    <!-- The keys are drawn, because a font puts ↵ higher than ↑ and ↓. -->
+    <p aria-hidden="true" class="search-hints">
+      <span class="search-hint">
+        <span class="search-hint-keys"
+          ><kbd
+            ><svg
+              aria-hidden="true"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <polyline points="12,19 12,5"></polyline>
+              <polyline points="6,11 12,5 18,11"></polyline>
+            </svg></kbd
+          ><kbd
+            ><svg
+              aria-hidden="true"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <polyline points="12,5 12,19"></polyline>
+              <polyline points="6,13 12,19 18,13"></polyline>
+            </svg></kbd
+          ></span
+        >to move
+      </span>
+      <span class="search-hint">
+        <span class="search-hint-keys"
+          ><kbd
+            ><svg
+              aria-hidden="true"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <polyline points="19,6 19,13 5,13"></polyline>
+              <polyline points="10,8 5,13 10,18"></polyline>
+            </svg></kbd
+          ></span
+        >to open
+      </span>
+    </p>
+    <button class="search-keys-close" id="search-keys-close" type="button">
+      <kbd>Esc</kbd> to close
+    </button>
   </div>
 </dialog>
 

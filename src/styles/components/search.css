@@ -189,12 +189,12 @@ html:has(.search-dialog[open]) {
 }
 
 @media (hover: hover) {
-  :is(.search-open, .search-close):hover {
+  :is(.search-open, .search-close, .search-keys-close):hover {
     background: color-mix(in srgb, var(--theme-heading) 10%, transparent);
   }
 }
 
-:is(.search-open, .search-close):focus-visible {
+:is(.search-open, .search-close, .search-keys-close):focus-visible {
   outline: 2px solid var(--theme-accent);
   outline-offset: 2px;
 }
@@ -214,11 +214,11 @@ html:has(.search-dialog[open]) {
   overflow-wrap: anywhere;
 }
 
-.search-status:not(:empty) + .search-hits:empty ~ .search-pages {
+.search-status:not(:empty) + #search-list:has(.search-hits:empty) ~ .search-pages {
   margin-top: 1.5rem;
 }
 
-/* The highlighted result and a hovered one can be neighbors, so there's a gap between their blocks. */
+/* A gap between the blocks keeps the highlighted one apart from the next. */
 .search-hits:not(:empty) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -235,6 +235,12 @@ html:has(.search-dialog[open]) {
   margin-inline: -0.75rem;
   padding: 0.625rem 0.75rem;
   border-radius: 0.5rem;
+}
+
+/* Room round what the arrow keys scroll to. */
+.search-hit,
+.search-more {
+  scroll-margin-block: 0.5rem;
 }
 
 .search-title {
@@ -267,22 +273,20 @@ html:has(.search-dialog[open]) {
   white-space: nowrap;
 }
 
+/* Where results are options, search.ts has one highlight, which the mouse moves too, so hover styles
+   nothing of its own. */
 @media (hover: hover) {
-  .search-hit:hover {
+  .search-hit:not(:has([role='option'])):hover {
     background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
   }
 
-  .search-hit:hover .search-title a {
+  .search-hit:not(:has([role='option'])):hover .search-title a {
     color: var(--theme-accent);
   }
 }
 
-/* Enter opens the top result, so it's lit while the input has focus. Not on a touch screen, where
-   Enter only moves to it. */
-@media (hover: hover) and (pointer: fine) {
-  .search-dialog:has(.search-input:focus) .search-hit:first-child {
-    background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
-  }
+.search-hit:has([aria-selected='true']) {
+  background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
 }
 
 .search-hit:has(.search-title a:focus-visible) {
@@ -301,18 +305,17 @@ html:has(.search-dialog[open]) {
   font-weight: 600;
 }
 
-/* Forced colors drop the pink and the tint, so matches take the system's highlighter and the result Enter will
-   open takes an outline. */
+/* Forced colors drop the pink and the tint, so matches take the system's highlighter and the
+   highlighted result takes an outline. */
 @media (forced-colors: active) {
   .search-hit mark,
   [data-theme] .search-hit mark {
     background: Mark;
     color: MarkText;
   }
-}
 
-@media (forced-colors: active) and (hover: hover) and (pointer: fine) {
-  .search-dialog:has(.search-input:focus) .search-hit:first-child {
+  .search-hit:has([aria-selected='true']),
+  .search-more[aria-selected='true'] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
@@ -329,9 +332,15 @@ html:has(.search-dialog[open]) {
   cursor: pointer;
 }
 
-.search-more:hover {
+/* As an option it looks hovered only while highlighted. */
+.search-more:not([role='option']):hover,
+.search-more[aria-selected='true'] {
   border-color: var(--theme-accent);
   color: var(--theme-accent);
+}
+
+.search-more[aria-selected='true'] {
+  background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
 }
 
 /* ── The site's pages, before a search or after one that found nothing ── */
@@ -362,4 +371,84 @@ html:has(.search-dialog[open]) {
 .search-pages a:hover {
   background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
   color: var(--theme-accent);
+}
+
+/* ── The line of keys ── */
+
+.search-keys {
+  display: none;
+}
+
+/* With a mouse and room, it holds the close button, so the one at the top goes. */
+@media (width >= 40rem) and (height >= 30rem) and (hover: hover) and (pointer: fine) {
+  .search-close {
+    display: none;
+  }
+
+  .search-keys {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 0.75rem var(--search-gutter);
+    border-top: 1px solid var(--search-rule);
+    color: var(--theme-muted);
+    font-size: 0.875rem;
+  }
+
+  /* Which keys move and open, only while there are results or pages for them to move through. */
+  .search-hints {
+    display: none;
+    gap: 1.25rem;
+  }
+
+  .search-dialog:has(.search-title [role='option'], .search-pages:not([hidden]) a) .search-hints {
+    display: flex;
+  }
+
+  /* Set by gaps, not by spaces, whose width goes with the font. */
+  .search-hint,
+  .search-hint-keys,
+  .search-keys-close {
+    display: flex;
+    align-items: center;
+  }
+
+  .search-hint,
+  .search-keys-close {
+    gap: 0.5rem;
+  }
+
+  .search-hint-keys {
+    gap: 0.25rem;
+  }
+
+  /* The margins take back the padding, so it lines up with the hints and the line is no taller. */
+  .search-keys-close {
+    margin: -0.25rem -0.375rem -0.25rem auto;
+    padding: 0.25rem 0.375rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+
+  .search-keys kbd {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 1.375rem;
+    height: 1.375rem;
+    border: 1px solid var(--search-rule);
+    border-radius: 0.25rem;
+    color: var(--theme-body);
+  }
+
+  .search-keys-close kbd {
+    padding-inline: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .search-keys svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
 }

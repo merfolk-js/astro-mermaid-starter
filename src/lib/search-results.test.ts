@@ -148,4 +148,23 @@ describe('hitHtml', () => {
     expect(html).toContain('<a href="/docs/page/" aria-describedby="hit-0-text">');
     expect(html).toContain('<p class="search-text" id="hit-0-text">');
   });
+
+  it('can write a result as an option of a list, whose link is the option', () => {
+    const hit = {
+      url: '/docs/page/',
+      title: [{ text: 'A', match: false }],
+      text: [{ text: 'B', match: false }],
+    };
+    expect(hitHtml(hit, 'hit-0', true)).toBe(`
+<li class="search-hit" role="none">
+  <h3 class="search-title" role="none"><a href="/docs/page/" id="hit-0" role="option" aria-selected="false" tabindex="-1" aria-describedby="hit-0-text">A</a></h3>
+  <p class="search-text" role="none" id="hit-0-text">B</p>
+</li>`);
+    // Without it, a plain list item and link.
+    expect(hitHtml(hit, 'hit-0')).toBe(`
+<li class="search-hit">
+  <h3 class="search-title"><a href="/docs/page/" aria-describedby="hit-0-text">A</a></h3>
+  <p class="search-text" id="hit-0-text">B</p>
+</li>`);
+  });
 });
