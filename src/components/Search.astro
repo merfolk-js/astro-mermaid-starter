@@ -82,8 +82,6 @@ const pages = (await getCollection('docs')).sort(byDocOrder).map((doc) => ({
       spellcheck="false"
       type="text"
     />
-    <!-- search.ts adds it to the input's description while Enter has a result to open. -->
-    <span hidden id="search-enter-hint">Enter opens the first result</span>
     <button class="search-close" id="search-close" type="button">
       <span class="sr-only">Close search</span>
       <!-- One of these shows: the key where there's a mouse and room, else the X. -->
@@ -103,8 +101,11 @@ const pages = (await getCollection('docs')).sort(byDocOrder).map((doc) => ({
   </form>
   <div class="search-body" id="search-body">
     <p class="search-status" id="search-status" role="status"></p>
-    <ul class="search-hits" id="search-hits" role="list"></ul>
-    <button class="search-more" hidden id="search-more" type="button"></button>
+    <!-- With a mouse, search.ts makes this a listbox, with "Show more" as its last option. -->
+    <div id="search-list">
+      <ul class="search-hits" id="search-hits" role="list"></ul>
+      <button class="search-more" hidden id="search-more" type="button"></button>
+    </div>
     <nav aria-labelledby="search-pages-name" class="search-pages" id="search-pages">
       <p class="search-pages-name" id="search-pages-name">Pages</p>
       <ul role="list">
@@ -118,6 +119,14 @@ const pages = (await getCollection('docs')).sort(byDocOrder).map((doc) => ({
       </ul>
     </nav>
   </div>
+  <p aria-hidden="true" class="search-keys">
+    <span class="search-hint">
+      <span class="search-hint-keys"><kbd>↑</kbd><kbd>↓</kbd></span>to move
+    </span>
+    <span class="search-hint">
+      <span class="search-hint-keys"><kbd>↵</kbd></span>to open
+    </span>
+  </p>
 </dialog>
 
 <script>

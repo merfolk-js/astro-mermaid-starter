@@ -1,15 +1,39 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { collectErrors } from './helpers';
 
 // Search against the real index, which `pnpm build` makes after the site. What a result says is
 // covered by src/lib/search-results.test.ts.
 
 const dialogOn = (page: Page) => page.getByRole('dialog', { name: 'Search' });
-const inputOn = (page: Page) => dialogOn(page).getByRole('searchbox', { name: 'Search' });
+// A combobox where there's a mouse, and a search box on a touch screen.
+const inputOn = (page: Page) =>
+  dialogOn(page)
+    .getByRole('combobox', { name: 'Search' })
+    .or(dialogOn(page).getByRole('searchbox', { name: 'Search' }));
 const statusOn = (page: Page) => dialogOn(page).getByRole('status');
 const hitLinksOn = (page: Page) => dialogOn(page).locator('.search-title a');
 const buttonOn = (page: Page) => page.getByRole('button', { name: 'Search', exact: true });
+const optionsOn = (page: Page) => dialogOn(page).getByRole('option');
+const litOn = (page: Page) => dialogOn(page).locator('[role="option"][aria-selected="true"]');
+
+/** That one option is highlighted, and that the box, which has focus, points to it. */
+async function expectLit(page: Page, index: number) {
+  const option = optionsOn(page).nth(index);
+  await expect(option).toHaveAttribute('aria-selected', 'true');
+  await expect(litOn(page)).toHaveCount(1);
+  await expect(inputOn(page)).toBeFocused();
+  await expect(inputOn(page)).toHaveAttribute(
+    'aria-activedescendant',
+    (await option.getAttribute('id'))!,
+  );
+}
+
+/** Searches for a word on more pages than are shown at once: six results, then "Show more". */
+async function searchForMany(page: Page) {
+  await searchFor(page, 'diagram');
+  await expect(optionsOn(page)).toHaveCount(7);
+}
 
 async function searchFor(page: Page, query: string, path = '/') {
   await page.goto(path);
@@ -18,11 +42,26 @@ async function searchFor(page: Page, query: string, path = '/') {
   await inputOn(page).fill(query);
 }
 
+/** Where the first result of a search leads. */
+async function topResult(page: Page, query: string) {
+  await searchFor(page, query);
+  await expect(statusOn(page)).toHaveText(/results?\.?$/);
+  await expect(hitLinksOn(page).first()).toBeVisible();
+  return (await hitLinksOn(page).first().getAttribute('href'))!;
+}
+
+/** Makes search slow to answer, as on a poor connection. */
+const slowDown = (page: Page) =>
+  page.route('**/pagefind/{index,fragment}/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+
 test('finds a page, marks the match and opens the page', async ({ page }) => {
   const errors = collectErrors(page);
   await searchFor(page, 'callouts');
   await expect(statusOn(page)).toHaveText(/^\d+ results?$/);
-  const title = dialogOn(page).getByRole('link', { name: 'Callouts', exact: true });
+  const title = dialogOn(page).getByRole('option', { name: 'Callouts', exact: true });
   await expect(title.locator('mark')).toHaveText('Callouts');
   expect(errors).toEqual([]);
   await title.click();
@@ -84,16 +123,372 @@ test('Escape gives focus back to the button that opened it', async ({ page }) =>
   await expect(buttonOn(page)).toBeFocused();
 });
 
-test('arrow keys move through the results and back to the input', async ({ page }) => {
-  await searchFor(page, 'diagram');
-  await expect(hitLinksOn(page).first()).toBeVisible();
+test('moves a highlight with the arrow keys, and focus stays in the box', async ({ page }) => {
+  await searchForMany(page);
+  await expect(optionsOn(page).nth(6)).toHaveAccessibleName(/^Show \d+ more results?$/);
+  await expectLit(page, 0);
+  for (const [key, index] of [
+    ['ArrowDown', 1],
+    ['ArrowUp', 0],
+    ['ArrowUp', 6],
+    ['ArrowDown', 0],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expectLit(page, index);
+  }
+});
+
+test('an arrow key from elsewhere in the dialog goes back to the box', async ({ page }) => {
+  await searchForMany(page);
+  await page.keyboard.press('Tab');
+  await expect(dialogOn(page).getByRole('button', { name: 'Close search' })).toBeFocused();
+  await expect(litOn(page)).toHaveCount(1);
   await page.keyboard.press('ArrowDown');
-  await expect(hitLinksOn(page).first()).toBeFocused();
+  await expectLit(page, 1);
+});
+
+test('tells screen readers which result Enter opens', async ({ page }) => {
+  await searchForMany(page);
+  await expect(dialogOn(page).getByRole('listbox', { name: 'Results' })).toBeVisible();
+  await expect(inputOn(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(inputOn(page)).toHaveAccessibleDescription(/^\d+ results$/);
+  await expectLit(page, 0);
+  for (const query of ['zzzzqqqq', '']) {
+    await inputOn(page).fill(query);
+    await expect(optionsOn(page)).toHaveCount(0);
+    await expect(inputOn(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(inputOn(page)).not.toHaveAttribute('aria-activedescendant');
+    await expect(dialogOn(page).getByRole('listbox')).toHaveCount(0);
+  }
+});
+
+test('Enter opens the highlighted result', async ({ page }) => {
+  await searchForMany(page);
+  const href = (await optionsOn(page).nth(1).getAttribute('href'))!;
   await page.keyboard.press('ArrowDown');
-  await expect(hitLinksOn(page).nth(1)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(href);
+  await expect(dialogOn(page)).toBeHidden();
+});
+
+test('typing goes on after moving, and highlights the first result again', async ({ page }) => {
+  await searchForMany(page);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.type(' mermaid');
+  await expect(inputOn(page)).toHaveValue('diagram mermaid');
+  await expectLit(page, 0);
+});
+
+test("Enter after an edit opens the new search's first result", async ({ page }) => {
+  const href = await topResult(page, 'lightbox');
+  await slowDown(page);
+  await searchFor(page, 'offline');
+  await expect(optionsOn(page).nth(1)).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await inputOn(page).fill('lightbox');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(href);
+});
+
+test('Enter on "Show more" adds results and highlights the first new one', async ({ page }) => {
+  await searchForMany(page);
   await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => hitLinksOn(page).count()).toBeGreaterThan(6);
+  await expectLit(page, 6);
+});
+
+test('a click on "Show more" highlights the first new result', async ({ page }) => {
+  await searchForMany(page);
+  await optionsOn(page).nth(6).click();
+  await expect.poll(() => hitLinksOn(page).count()).toBeGreaterThan(6);
+  await expectLit(page, 6);
+});
+
+test('a mouse moves the same highlight', async ({ page }) => {
+  await searchForMany(page);
+  await optionsOn(page).nth(2).hover();
+  await expectLit(page, 2);
+  await page.keyboard.press('ArrowDown');
+  await expectLit(page, 3);
+});
+
+test('a pointer at rest leaves the highlight where the keys put it', async ({ page }) => {
+  await searchForMany(page);
+  const option = optionsOn(page).nth(2);
+  const resting = option.evaluate(
+    (element) =>
+      new Promise<{ screenX: number; screenY: number }>((resolve) =>
+        element.addEventListener('pointermove', (event) => {
+          const { screenX, screenY } = event as PointerEvent;
+          resolve({ screenX, screenY });
+        }),
+      ),
+  );
+  await option.hover();
+  const at = await resting;
+  await page.keyboard.press('ArrowDown');
+  await expectLit(page, 3);
+  // What WebKit sends when the list scrolls under the pointer: a move to where it already was.
+  await option.dispatchEvent('pointermove', { pointerType: 'mouse', ...at });
+  await expectLit(page, 3);
+  await option.dispatchEvent('pointermove', {
+    pointerType: 'mouse',
+    ...at,
+    screenX: at.screenX + 1,
+  });
+  await expectLit(page, 2);
+});
+
+test('opening search again highlights the first result', async ({ page }) => {
+  await searchForMany(page);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Escape');
+  await expect(dialogOn(page)).toBeHidden();
+  await page.keyboard.press('ControlOrMeta+k');
+  await expectLit(page, 0);
+});
+
+test('Enter with Alt, Ctrl or ⌘ held opens nothing', async ({ page }) => {
+  await searchForMany(page);
+  for (const key of ['Alt+Enter', 'Control+Enter', 'Meta+Enter']) {
+    await page.keyboard.press(key);
+  }
+  await page.waitForTimeout(500);
+  await expect(dialogOn(page)).toBeVisible();
+  await expect(page).toHaveURL(/localhost:\d+\/$/);
+});
+
+test('pressing between two results keeps focus in the box', async ({ page }) => {
+  await searchForMany(page);
+  const hits = dialogOn(page).locator('.search-hit');
+  const first = (await hits.nth(0).boundingBox())!;
+  const second = (await hits.nth(1).boundingBox())!;
+  await page.mouse.click(first.x + first.width / 2, (first.y + first.height + second.y) / 2);
+  await expect(inputOn(page)).toBeFocused();
+  await expect(dialogOn(page)).toBeVisible();
+});
+
+test('a space and Enter at once still loads more, and keeps them', async ({ page }) => {
+  await searchForMany(page);
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
+  // Past the pause in typing, after which the text with the space is searched for.
+  await page.waitForTimeout(500);
+  expect(await hitLinksOn(page).count()).toBeGreaterThan(6);
+  await expectLit(page, 6);
+});
+
+test('going back to the text on show drops the slower search for another', async ({ page }) => {
+  await searchFor(page, 'offline');
+  const first = hitLinksOn(page).first();
+  await expect(first).toBeVisible();
+  const href = (await first.getAttribute('href'))!;
+  await slowDown(page);
+  await inputOn(page).fill('lightbox');
+  await page.waitForTimeout(200); // the pause, so that it's being searched for
+  await inputOn(page).fill('offline');
+  await page.waitForTimeout(1500);
+  await expect(first).toHaveAttribute('href', href);
+});
+
+test('going back to text that found nothing leaves no "Searching…"', async ({ page }) => {
+  await searchFor(page, 'zzzzqqqq');
+  await expect(statusOn(page)).toHaveText(/^No results for “zzzzqqqq”/);
+  await slowDown(page);
+  await inputOn(page).fill('lightbox');
+  await expect(statusOn(page)).toHaveText('Searching…');
+  await inputOn(page).fill('zzzzqqqq');
+  await expect(statusOn(page)).toHaveText(/^No results for “zzzzqqqq”/);
+});
+
+test('the highlight stays in view', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await searchForMany(page);
+  await expect(optionsOn(page).nth(6)).not.toBeInViewport();
+  // The mouse rests on a result while others scroll past under it.
+  await optionsOn(page).nth(2).hover();
+  for (let press = 0; press <= 7; press++) {
+    const index = (2 + press) % 7;
+    await expectLit(page, index);
+    await expect(optionsOn(page).nth(index)).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('ArrowDown');
+  }
+});
+
+test('⌘-click opens a result in a new tab', async ({ page, context }) => {
+  await searchForMany(page);
+  const href = (await optionsOn(page).nth(1).getAttribute('href'))!;
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    optionsOn(page)
+      .nth(1)
+      .click({ modifiers: ['ControlOrMeta'] }),
+  ]);
+  await expect(tab).toHaveURL(href);
+  await expect(dialogOn(page)).toBeVisible();
+  await expect(inputOn(page)).toBeFocused();
+});
+
+test('one result at most looks highlighted', async ({ page }) => {
+  await searchForMany(page);
+  const hits = dialogOn(page).locator('.search-hit');
+  const background = (locator: Locator) =>
+    locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const plain = await background(hits.nth(1));
+  expect(await background(hits.nth(0))).not.toBe(plain);
+
+  // The mouse rests on a result while the keys move on.
+  await optionsOn(page).nth(2).hover();
+  await page.keyboard.press('ArrowDown');
+  await expectLit(page, 3);
+  expect(await background(hits.nth(3))).not.toBe(plain);
+  expect(await background(hits.nth(2))).toBe(plain);
+  // Only the tint marks it. Titles keep the heading color.
+  const color = await optionsOn(page)
+    .nth(1)
+    .evaluate((element) => getComputedStyle(element).color);
+  await expect(optionsOn(page).nth(2)).toHaveCSS('color', color);
+  await expect(optionsOn(page).nth(3)).toHaveCSS('color', color);
+
+  const more = optionsOn(page).nth(6);
+  await more.hover();
+  await expectLit(page, 6);
+  await page.keyboard.press('ArrowUp');
+  await expect(more).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(more).toHaveCSS('color', color);
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`with forced colors, outlines the highlighted result, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, forcedColors: 'active' });
+    await searchForMany(page);
+    const hits = dialogOn(page).locator('.search-hit');
+    await expect(hits.first()).toHaveCSS('outline-style', 'solid');
+    await expect(hits.nth(1)).toHaveCSS('outline-style', 'none');
+    // It stays whatever has focus, like the tint it stands in for.
+    await inputOn(page).blur();
+    await expect(hits.first()).toHaveCSS('outline-style', 'solid');
+    await inputOn(page).press('ArrowUp');
+    await expect(litOn(page)).toHaveCSS('outline-style', 'solid');
+    await expect(hits.first()).toHaveCSS('outline-style', 'none');
+  });
+}
+
+test('says which keys to use, only with results, a mouse and room', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const keys = dialogOn(page).locator('.search-keys');
+  await searchFor(page, '');
+  await expect(keys).toBeHidden();
+  await inputOn(page).fill('zzzzqqqq');
+  await expect(statusOn(page)).toHaveText(/^No results for/);
+  await expect(keys).toBeHidden();
+  await inputOn(page).fill('diagram');
+  await expect(keys).toBeVisible();
+  await expect(keys).toHaveAttribute('aria-hidden', 'true');
+  await expect(keys.locator('kbd')).toHaveText(['↑', '↓', '↵']);
+  for (const key of await keys.locator('kbd').all()) {
+    await expect(key).toHaveCSS('border-top-width', '1px');
+  }
+  await expect(keys).toHaveText(/↑\s*↓\s*to move\s*↵\s*to open/);
+  for (const [width, height] of [
+    [375, 800],
+    [1280, 400],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(keys).toBeHidden();
+  }
+
+  const context = await browser.newContext({
+    baseURL: baseURL!,
+    viewport: { width: 1280, height: 800 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const touch = await context.newPage();
+  await searchFor(touch, 'diagram');
+  await expect(hitLinksOn(touch).first()).toBeVisible();
+  await expect(dialogOn(touch).locator('.search-keys')).toBeHidden();
+  await context.close();
+});
+
+test('spaces the line of hints evenly', async ({ page }) => {
+  await searchFor(page, 'diagram');
+  const line = dialogOn(page).locator('.search-keys');
+  await expect(line).toBeVisible();
+  const measured = await line.evaluate((element) => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const round = (pixels: number) => Math.round((pixels / rem) * 16) / 16;
+    const keys = [...element.querySelectorAll('kbd')].map((key) => key.getBoundingClientRect());
+    // Each hint's words, which follow its keys.
+    const words = [...element.children].map((hint) => {
+      const range = document.createRange();
+      range.selectNodeContents(hint.lastChild!);
+      return range.getBoundingClientRect();
+    });
+    const [up, down, enter] = keys as [DOMRect, DOMRect, DOMRect];
+    const [move, open] = words as [DOMRect, DOMRect];
+    const box = element.getBoundingClientRect();
+    const border = parseFloat(getComputedStyle(element).borderTopWidth);
+    const middle = (rect: DOMRect) => rect.y + rect.height / 2;
+    return {
+      betweenKeys: round(down.left - up.right),
+      beforeWords: [round(move.left - down.right), round(open.left - enter.right)],
+      betweenHints: round(enter.left - move.right),
+      above: round(up.top - box.top - border),
+      below: round(box.bottom - up.bottom),
+      side: round(up.left - box.left),
+      heights: new Set(keys.map((key) => key.height)).size,
+      narrow: keys.filter((key) => key.width < key.height).length,
+      offCenter: [...keys, ...words].filter((rect) => Math.abs(middle(rect) - middle(up)) > 1)
+        .length,
+    };
+  });
+  expect(measured).toEqual({
+    betweenKeys: 0.25,
+    beforeWords: [0.5, 0.5],
+    betweenHints: 1.25,
+    above: 0.75,
+    below: 0.75,
+    side: 1.5, // the dialog's gutter
+    heights: 1,
+    narrow: 0,
+    offCenter: 0,
+  });
+});
+
+test('the arrow keys still reach the pages', async ({ page }) => {
+  await searchFor(page, '');
+  await page.keyboard.press('ArrowDown');
+  await expect(dialogOn(page).locator('.search-pages a').first()).toBeFocused();
   await page.keyboard.press('ArrowUp');
   await expect(inputOn(page)).toBeFocused();
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test('results stay a list of links that the arrow keys move through', async ({ page }) => {
+    await searchFor(page, 'diagram');
+    await expect(hitLinksOn(page).first()).toBeVisible();
+    await expect(dialogOn(page).getByRole('searchbox', { name: 'Search' })).toBeFocused();
+    await expect(optionsOn(page)).toHaveCount(0);
+    await expect(dialogOn(page).getByRole('listbox')).toHaveCount(0);
+    await page.keyboard.press('ArrowDown');
+    await expect(hitLinksOn(page).first()).toBeFocused();
+  });
+
+  test('Enter moves to the first result', async ({ page }) => {
+    await searchFor(page, 'diagram');
+    await page.keyboard.press('Enter');
+    await expect(hitLinksOn(page).first()).toBeFocused();
+    await expect(dialogOn(page)).toBeVisible();
+  });
 });
 
 for (const [platform, key] of [
@@ -130,9 +525,12 @@ test('is only an icon on a phone, and fills the screen when open', async ({ page
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`axe finds no violations in the open dialog, ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    await searchFor(page, 'diagram');
-    await expect(hitLinksOn(page).first()).toBeVisible();
-    const { violations } = await new AxeBuilder({ page }).include('#search-dialog').analyze();
-    expect(violations.map(({ id, help }) => `${id}: ${help}`)).toEqual([]);
+    await searchForMany(page);
+    // With the first result highlighted, and then "Show more".
+    for (const key of [null, 'ArrowUp']) {
+      if (key) await page.keyboard.press(key);
+      const { violations } = await new AxeBuilder({ page }).include('#search-dialog').analyze();
+      expect(violations.map(({ id, help }) => `${id}: ${help}`)).toEqual([]);
+    }
   });
 }

@@ -263,16 +263,21 @@ const segmentsHtml = (segments: Segment[]) =>
 /**
  * One result, as the `<li>` that src/styles/components/search.css styles. With an `id`, which has to be
  * unique on the page, the rest of the result describes its link, for someone moving from link to link.
+ * With `option`, which needs an `id`, the link is an option of a listbox, so that it's still a link to a
+ * mouse. It leaves the Tab order, because the arrow keys reach it.
  */
-export function hitHtml(hit: SearchHit, id?: string): string {
+export function hitHtml(hit: SearchHit, id?: string, option = false): string {
+  // Nothing may come between a listbox and its options.
+  const none = option ? ' role="none"' : '';
+  const asOption = option ? ` id="${id}" role="option" aria-selected="false" tabindex="-1"` : '';
   const idOf = (part: string) => (id ? ` id="${id}-${part}"` : '');
   const describedBy = id && hit.text.length ? ` aria-describedby="${id}-text"` : '';
   const text = hit.text.length
-    ? `<p class="search-text"${idOf('text')}>${segmentsHtml(hit.text)}</p>`
+    ? `<p class="search-text"${none}${idOf('text')}>${segmentsHtml(hit.text)}</p>`
     : '';
   return `
-<li class="search-hit">
-  <h3 class="search-title"><a href="${escapeHtml(hit.url)}"${describedBy}>${segmentsHtml(hit.title)}</a></h3>
+<li class="search-hit"${none}>
+  <h3 class="search-title"${none}><a href="${escapeHtml(hit.url)}"${asOption}${describedBy}>${segmentsHtml(hit.title)}</a></h3>
   ${text}
 </li>`;
 }
