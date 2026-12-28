@@ -217,18 +217,26 @@ test('a mouse moves the same highlight', async ({ page }) => {
 test('a pointer at rest leaves the highlight where the keys put it', async ({ page }) => {
   await searchForMany(page);
   const option = optionsOn(page).nth(2);
-  const resting = option.evaluate(
-    (element) =>
+  const box = (await option.boundingBox())!;
+  await page.keyboard.press('Escape');
+  await expect(dialogOn(page)).toBeHidden();
+
+  // The mouse comes to rest where a result will be, and search is opened from the keyboard.
+  const resting = page.evaluate(
+    () =>
       new Promise<{ screenX: number; screenY: number }>((resolve) =>
-        element.addEventListener('pointermove', (event) => {
-          const { screenX, screenY } = event as PointerEvent;
-          resolve({ screenX, screenY });
-        }),
+        document.addEventListener(
+          'pointermove',
+          ({ screenX, screenY }) => resolve({ screenX, screenY }),
+          { once: true },
+        ),
       ),
   );
-  await option.hover();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const at = await resting;
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ControlOrMeta+k');
+  await expectLit(page, 0);
+  for (let press = 0; press < 3; press++) await page.keyboard.press('ArrowDown');
   await expectLit(page, 3);
   // What WebKit sends when the list scrolls under the pointer: a move to where it already was.
   await option.dispatchEvent('pointermove', { pointerType: 'mouse', ...at });

@@ -277,17 +277,18 @@ function setUp(dialog: HTMLDialogElement): void {
   });
 
   const optionAt = (event: Event) =>
-    (event.target as Element).closest<HTMLElement>('[role="option"]');
-  /** Where on the screen the pointer last moved to. */
-  let pointer = '';
-  // Only when the pointer moves, not when the list moves under it. WebKit sends a move then too,
-  // with the pointer where it was.
-  list.addEventListener('pointermove', (event) => {
+    (event.target as Element).closest<HTMLElement>('#search-list [role="option"]');
+  // Only when the pointer moves, not when the list moves under it, which WebKit also reports, with the
+  // same place on the screen. Heard on the whole page, so a mouse already at rest when search opens is
+  // known.
+  let pointerAt = '';
+  document.addEventListener('pointermove', (event) => {
     const at = `${event.screenX},${event.screenY}`;
-    if (at === pointer) return;
-    pointer = at;
+    if (at === pointerAt) return;
+    pointerAt = at;
+    if (!dialog.open || event.pointerType !== 'mouse') return;
     const option = optionAt(event);
-    if (event.pointerType === 'mouse' && option && option !== lit) light(option, false);
+    if (option && option !== lit) light(option, false);
   });
   // Keeps focus in the text box, from a press between the results too.
   list.addEventListener('mousedown', (event) => {
