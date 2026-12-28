@@ -55,8 +55,8 @@ After creating your repository, replace the template's details with your own:
 - **Rendering:** the [astro-mermaid-kit](https://github.com/merfolk-js/mermaid-kit)
   integration, set up in `astro.config.ts`. It turns `mermaid` fences into captioned figures, and
   its `MermaidDiagram` component (for `.astro` and MDX pages) produces identical ones. A client
-  runtime follows the light and dark theme, and an Enlarge button comes from
-  [mermaid-lightbox](https://www.npmjs.com/package/@merfolk-js/mermaid-lightbox).
+  runtime follows the light and dark theme, and an Enlarge button opens each diagram in a
+  zoomable view.
 - **Theme:** named colours with a light and a dark value each, in one place
   (`src/styles/global.css`), held to WCAG AA contrast by a test. Markup needs no `dark:` pairs.
 - **Search:** a <kbd>⌘</kbd> <kbd>K</kbd> dialog over a [Pagefind](https://pagefind.app/) index

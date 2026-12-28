@@ -42,7 +42,9 @@ All notable changes to this project are documented here. The format follows
   has no preview, and with reduced motion the icon changes at once.
 - The footer credits Mermaid, mermaid-lint and astro-mermaid-kit; Astro is named in "A free Astro
   theme" beside them, and mermaid-lightbox comes with the kit.
-
+- `@merfolk-js/astro-mermaid-kit` is now 0.9, with the lightbox built in. The Enlarge and source
+  buttons are faint icons with no border, and show their names in the browser's tooltips;
+  `tooltips: false` turns those off.
 - Captions say what each diagram shows, after its type: "A Mermaid `flowchart`: how a page gets
   published". Write that part as `caption="..."` on the fence, or as the `caption` prop on
   `MermaidDiagram`. The word "Mermaid" is no longer a link. This comes with

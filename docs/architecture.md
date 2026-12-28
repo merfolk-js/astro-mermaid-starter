@@ -15,7 +15,7 @@ flowchart TB
     end
     subgraph Browser
         Runtime["astro-mermaid-kit's runtime"] --> Svg["Mermaid replaces the pre contents with SVG"]
-        Svg --> Lightbox["mermaid-lightbox opens the Enlarge view"]
+        Svg --> Lightbox["The kit's lightbox opens the Enlarge view"]
     end
     Gate --> Plugin
     Figure --> Runtime
@@ -78,8 +78,8 @@ Mermaid, in the light or dark colors of the palette set in `astro.config.ts`: th
 preset, with the dark `page` color set to this site's dark background. It watches `<html>` and
 re-renders when it starts or stops matching the kit's dark selector, `html[data-theme='dark']`,
 restoring each diagram's source from `data-diagram` first, so a theme change never needs a reload.
-It also sets up mermaid-lightbox: the Enlarge button is already in the markup, the library's
-stylesheet hides it until Mermaid has drawn the diagram, and the library adds a `</>` button beside
+It also sets up its lightbox: the Enlarge button is already in the markup, the kit's
+stylesheet hides it until Mermaid has drawn the diagram, and the lightbox adds a `</>` button beside
 Enlarge that shows and hides the figure's `div.mermaid-source`. The `mermaid` package and the
 lightbox are imported only when the page has a diagram.
 
@@ -114,7 +114,7 @@ real browser: every diagram on every docs page becomes an SVG, the toggle re-ren
 palette, and Enlarge and the narrow-screen menu work. `a11y.spec.ts` runs axe on the home, About,
 a docs and the 404 page in both themes; a known issue from a dependency is skipped for that rule
 and element only, with a comment naming where to fix it. It is a Chromium-only smoke test; the
-lightbox is tested across browsers in mermaid-lightbox.
+lightbox is tested across browsers in astro-mermaid-kit's repository.
 
 `pnpm verify` runs all of these, and CI runs them as parallel jobs (hygiene, site, tests and e2e, plus compat on older Node)
 behind a single required `ci` check.

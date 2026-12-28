@@ -133,7 +133,7 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
 - Write tests for behavior changes. Plugin and script tests sit next to the code; rendered-HTML
   checks go in `tests/build-output/`, and checks that need scripts to run (rendering, the toggle,
   Enlarge, the menu) in `tests/e2e/`. Keep the browser suite a small smoke test in Chromium: the
-  lightbox's own cross-browser tests live in mermaid-lightbox.
+  lightbox's own cross-browser tests live in astro-mermaid-kit's repository.
 - Workflow actions are pinned to commit SHAs with a version comment; Dependabot bumps both. The
   versions of typos, actionlint, zizmor and lychee in `ci.yml` are bumped by hand. Shared setup
   (pnpm, Node from `.node-version`, install) lives in `.github/actions/setup`.

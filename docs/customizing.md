@@ -519,8 +519,9 @@ Titles, terminals, marked lines and the copy button go with it.
 
 ## Removing the lightbox
 
-The Enlarge button, the source button and the zoomable view come from `@merfolk-js/mermaid-lightbox`, through
-astro-mermaid-kit. To keep the lightbox but drop the source button, pass `sourceView: false` to
+The Enlarge button, the source button and the zoomable view are astro-mermaid-kit's lightbox. The
+buttons show their names in the browser's own tooltips; pass `tooltips: false` to `mermaidKit()` to
+draw your own. To keep the lightbox but drop the source button, pass `sourceView: false` to
 `mermaidKit()` in `astro.config.ts`. To remove the lightbox, pass `lightbox: false`, then run
 `pnpm verify` to find any test that still expects the button.
 

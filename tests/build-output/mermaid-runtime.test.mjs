@@ -10,7 +10,7 @@ const moduleScriptPattern = /<script type="module" src="[^"]*?\/(_astro\/[^"]+\.
 // static imports include the kit's client, which imports the lightbox and the mermaid library
 // on demand. Mermaid 13's own chunks have generic names (`dist.*.js`), so the lightbox's is the
 // one to look for.
-const lazyMermaidImport = /import\(\s*[`"]\.\/mermaid-lightbox\.[^`"]+\.js[`"]\s*\)/;
+const lazyMermaidImport = /import\(\s*[`"]\.\/lightbox\.[^`"]+\.js[`"]\s*\)/;
 
 // Follows static imports only (`import "./x.js"`, `from"./x.js"`): those download as soon
 // as the page loads, whereas a dynamic `import(...)` waits until the code asks for it.
