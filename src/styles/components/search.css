@@ -395,13 +395,13 @@ html:has(.search-dialog[open]) {
     font-size: 0.875rem;
   }
 
-  /* Which keys move and open, only while there are results for them to move through. */
+  /* Which keys move and open, only while there are results or pages for them to move through. */
   .search-hints {
     display: none;
     gap: 1.25rem;
   }
 
-  .search-dialog:has(.search-title [role='option']) .search-hints {
+  .search-dialog:has(.search-title [role='option'], .search-pages:not([hidden]) a) .search-hints {
     display: flex;
   }
 

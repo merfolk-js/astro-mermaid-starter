@@ -391,13 +391,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-test('says which keys move and open, only with results', async ({ page }) => {
+test('says which keys move and open, with results or pages to move through', async ({ page }) => {
   const hints = dialogOn(page).locator('.search-hints');
+  const pages = dialogOn(page).getByRole('navigation', { name: 'Pages' });
   await searchFor(page, '');
-  await expect(hints).toBeHidden();
+  await expect(pages).toBeVisible();
+  await expect(hints).toBeVisible();
   await inputOn(page).fill('zzzzqqqq');
   await expect(statusOn(page)).toHaveText(/^No results for/);
-  await expect(hints).toBeHidden();
+  await expect(pages).toBeVisible();
+  await expect(hints).toBeVisible();
   await inputOn(page).fill('diagram');
   await expect(hints).toBeVisible();
   await expect(hints).toHaveAttribute('aria-hidden', 'true');
@@ -552,6 +555,20 @@ test('spaces the line of hints evenly', async ({ page }) => {
     escWide: true,
   });
 });
+
+for (const [when, query] of [
+  ['before a search', ''],
+  ['after one that finds nothing', 'zzzzqqqq'],
+] as const) {
+  test(`the arrow keys and Enter open a page ${when}, as the hints say`, async ({ page }) => {
+    await searchFor(page, query);
+    if (query) await expect(statusOn(page)).toHaveText(/^No results for/);
+    await expect(dialogOn(page).locator('.search-hints')).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/docs\/getting-started\/$/);
+  });
+}
 
 test('the arrow keys still reach the pages', async ({ page }) => {
   await searchFor(page, '');
