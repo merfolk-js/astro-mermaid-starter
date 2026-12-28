@@ -119,12 +119,59 @@ const pages = (await getCollection('docs')).sort(byDocOrder).map((doc) => ({
       </ul>
     </nav>
   </div>
+  <!-- The keys are drawn, because a font puts ↵ higher than ↑ and ↓. -->
   <p aria-hidden="true" class="search-keys">
     <span class="search-hint">
-      <span class="search-hint-keys"><kbd>↑</kbd><kbd>↓</kbd></span>to move
+      <span class="search-hint-keys"
+        ><kbd
+          ><svg
+            aria-hidden="true"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <polyline points="12,19 12,5"></polyline>
+            <polyline points="6,11 12,5 18,11"></polyline>
+          </svg></kbd
+        ><kbd
+          ><svg
+            aria-hidden="true"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <polyline points="12,5 12,19"></polyline>
+            <polyline points="6,13 12,19 18,13"></polyline>
+          </svg></kbd
+        ></span
+      >to move
     </span>
     <span class="search-hint">
-      <span class="search-hint-keys"><kbd>↵</kbd></span>to open
+      <span class="search-hint-keys"
+        ><kbd
+          ><svg
+            aria-hidden="true"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <polyline points="19,6 19,13 5,13"></polyline>
+            <polyline points="10,8 5,13 10,18"></polyline>
+          </svg></kbd
+        ></span
+      >to open
     </span>
   </p>
 </dialog>

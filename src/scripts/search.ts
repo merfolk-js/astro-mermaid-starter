@@ -282,14 +282,17 @@ function setUp(dialog: HTMLDialogElement): void {
   // same place on the screen. Heard on the whole page, so a mouse already at rest when search opens is
   // known.
   let pointerAt = '';
-  document.addEventListener('pointermove', (event) => {
+  function followMouse(event: PointerEvent): void {
+    // A finger or a pen says nothing about where the mouse is.
+    if (event.pointerType !== 'mouse') return;
     const at = `${event.screenX},${event.screenY}`;
     if (at === pointerAt) return;
     pointerAt = at;
-    if (!dialog.open || event.pointerType !== 'mouse') return;
+    if (!dialog.open) return;
     const option = optionAt(event);
     if (option && option !== lit) light(option, false);
-  });
+  }
+  if (mouse) document.addEventListener('pointermove', followMouse);
   // Keeps focus in the text box, from a press between the results too.
   list.addEventListener('mousedown', (event) => {
     if (mouse && event.button === 0) event.preventDefault();

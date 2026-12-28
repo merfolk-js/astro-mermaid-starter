@@ -46,7 +46,9 @@ async function searchFor(page: Page, query: string, path = '/') {
 async function topResult(page: Page, query: string) {
   await searchFor(page, query);
   await expect(statusOn(page)).toHaveText(/results?\.?$/);
-  await expect(hitLinksOn(page).first()).toBeVisible();
+  await expect(hitLinksOn(page).first().locator('mark').first()).toContainText(query, {
+    ignoreCase: true,
+  });
   return (await hitLinksOn(page).first().getAttribute('href'))!;
 }
 
@@ -181,12 +183,12 @@ test('typing goes on after moving, and highlights the first result again', async
 });
 
 test("Enter after an edit opens the new search's first result", async ({ page }) => {
-  const href = await topResult(page, 'lightbox');
+  const href = await topResult(page, 'sequence');
   await slowDown(page);
-  await searchFor(page, 'offline');
+  await searchFor(page, 'callouts');
   await expect(optionsOn(page).nth(1)).toBeVisible();
   await page.keyboard.press('ArrowDown');
-  await inputOn(page).fill('lightbox');
+  await inputOn(page).fill('sequence');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(href);
 });
@@ -241,6 +243,11 @@ test('a pointer at rest leaves the highlight where the keys put it', async ({ pa
   // What WebKit sends when the list scrolls under the pointer: a move to where it already was.
   await option.dispatchEvent('pointermove', { pointerType: 'mouse', ...at });
   await expectLit(page, 3);
+  // A tap on a laptop's touchscreen isn't the mouse moving, and doesn't say where the mouse is.
+  const tap = { pointerType: 'touch', ...at, screenX: at.screenX + 100 };
+  await option.dispatchEvent('pointermove', tap);
+  await option.dispatchEvent('pointermove', { pointerType: 'mouse', ...at });
+  await expectLit(page, 3);
   await option.dispatchEvent('pointermove', {
     pointerType: 'mouse',
     ...at,
@@ -290,16 +297,15 @@ test('a space and Enter at once still loads more, and keeps them', async ({ page
 });
 
 test('going back to the text on show drops the slower search for another', async ({ page }) => {
-  await searchFor(page, 'offline');
+  await searchFor(page, 'callouts');
   const first = hitLinksOn(page).first();
-  await expect(first).toBeVisible();
-  const href = (await first.getAttribute('href'))!;
+  await expect(first.locator('mark').first()).toContainText(/callouts/i);
   await slowDown(page);
-  await inputOn(page).fill('lightbox');
+  await inputOn(page).fill('sequence');
   await page.waitForTimeout(200); // the pause, so that it's being searched for
-  await inputOn(page).fill('offline');
+  await inputOn(page).fill('callouts');
   await page.waitForTimeout(1500);
-  await expect(first).toHaveAttribute('href', href);
+  await expect(first.locator('mark').first()).toContainText(/callouts/i);
 });
 
 test('going back to text that found nothing leaves no "Searching…"', async ({ page }) => {
@@ -399,11 +405,14 @@ test('says which keys to use, only with results, a mouse and room', async ({
   await inputOn(page).fill('diagram');
   await expect(keys).toBeVisible();
   await expect(keys).toHaveAttribute('aria-hidden', 'true');
-  await expect(keys.locator('kbd')).toHaveText(['↑', '↓', '↵']);
+  await expect(keys.locator('kbd')).toHaveCount(3);
+  const body = await dialogOn(page).evaluate((element) => getComputedStyle(element).color);
   for (const key of await keys.locator('kbd').all()) {
     await expect(key).toHaveCSS('border-top-width', '1px');
+    await expect(key).toHaveCSS('color', body);
+    await expect(key.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   }
-  await expect(keys).toHaveText(/↑\s*↓\s*to move\s*↵\s*to open/);
+  await expect(keys).toHaveText(/^\s*to move\s*to open\s*$/);
   for (const [width, height] of [
     [375, 800],
     [1280, 400],
@@ -452,7 +461,19 @@ test('spaces the line of hints evenly', async ({ page }) => {
       below: round(box.bottom - up.bottom),
       side: round(up.left - box.left),
       heights: new Set(keys.map((key) => key.height)).size,
-      narrow: keys.filter((key) => key.width < key.height).length,
+      oblong: keys.filter((key) => key.width !== key.height).length,
+      // How far the middle of each drawn symbol is from the middle of its key.
+      symbolsOff: [...element.querySelectorAll('kbd')].filter((key) => {
+        const lines = [...key.querySelectorAll('polyline')].map((l) => l.getBoundingClientRect());
+        const box = key.getBoundingClientRect();
+        const off = (start: 'left' | 'top', end: 'right' | 'bottom') =>
+          (Math.min(...lines.map((line) => line[start])) +
+            Math.max(...lines.map((line) => line[end])) -
+            box[start] -
+            box[end]) /
+          2;
+        return !(Math.abs(off('left', 'right')) <= 0.25 && Math.abs(off('top', 'bottom')) <= 0.25);
+      }).length,
       offCenter: [...keys, ...words].filter((rect) => Math.abs(middle(rect) - middle(up)) > 1)
         .length,
     };
@@ -465,7 +486,8 @@ test('spaces the line of hints evenly', async ({ page }) => {
     below: 0.75,
     side: 1.5, // the dialog's gutter
     heights: 1,
-    narrow: 0,
+    oblong: 0,
+    symbolsOff: 0,
     offCenter: 0,
   });
 });
