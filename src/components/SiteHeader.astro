@@ -7,6 +7,7 @@ import Search from '@/components/Search.astro';
 import SiteLogo from '@/components/SiteLogo.astro';
 import ThemeToggle from '@/components/ThemeToggle.astro';
 import { byDocOrder, navCurrent } from '@/lib/nav';
+import { NEW_TAB } from '@/lib/new-tab';
 import { withBase } from '@/lib/url';
 import { siteConfig } from '@/site.config';
 
@@ -77,8 +78,7 @@ const links = [
             <li>
               <a
                 href={siteConfig.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...NEW_TAB}
                 class="flex items-center gap-2 py-1 text-muted hover:text-accent max-lg:py-2.5"
               >
                 <svg

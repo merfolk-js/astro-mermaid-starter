@@ -31,6 +31,7 @@ small, generic and free of personal content, analytics and deploy configuration.
 - `src/lib/mermaid-icons.ts`: the few Iconify icons the About diagram uses, passed to the kit as
   `iconPacks` (see "Diagram icons" in `docs/customizing.md`).
 - `src/lib/url.ts`: `withBase()` for internal links, so they honor Astro's `base`.
+  `src/lib/new-tab.ts`: `NEW_TAB`, for links to other sites.
   `src/lib/og-image.ts`: the share image (Open Graph card), built per page by
   `src/pages/og/[...key].png.ts`. `src/lib/logo.ts`: the wordmark's drawing, for `SiteLogo.astro`
   and the share image. `src/lib/page-title.ts`: `pageTitle()`, the `<title>` with the site's name.
@@ -106,6 +107,11 @@ For a quick loop, run one test file with `pnpm exec vitest run path/to/file.test
   variables. A new colour gets a light and a dark value in `global.css`, a line in
   `src/styles/theme.test.ts`, which holds text colours to 4.5:1, and an entry in `TOKEN_GROUPS`
   (`src/lib/theme-tokens.ts`), which puts it on the Colours and type page.
+- Open every link to another host in a new tab, and keep links to this site in the same tab, full
+  addresses included. Markdown links need nothing extra: `src/plugins/external-links.ts` does it. In
+  a component, add `{...NEW_TAB}` from `src/lib/new-tab.ts`. `global.css` tells a screen reader
+  "(opens in a new tab)"; a link with an `aria-label` needs those words in the label.
+  `tests/build-output/external-links.test.mjs` checks every link on every built page.
 - Write a date with `formatDate()` and `isoDate()` from `src/components/blog/posts.ts`, which use
   UTC. A frontmatter date is midnight UTC, so the machine's own time zone can show the day before.
 - Each kind of content the theme styles has an example page. When you add or change one, update

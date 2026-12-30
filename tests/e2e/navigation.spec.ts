@@ -68,3 +68,11 @@ test('the "On this page" bar stays in view and does not cover the heading it jum
     ),
   ).toBe(true);
 });
+
+test('links to other sites tell a screen reader that they open in a new tab', async ({ page }) => {
+  await page.goto('/docs/markdown/');
+  const link = (name: string) => page.getByRole('link', { name, exact: true });
+  await expect(link('link to another site (opens in a new tab)')).toBeVisible();
+  await expect(link('GitHub Source (opens in a new tab)')).toBeVisible();
+  await expect(link('link to another page')).toBeVisible();
+});

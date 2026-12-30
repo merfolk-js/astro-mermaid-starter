@@ -48,7 +48,11 @@ export default defineConfig({
     processor: satteri({
       // `> [!NOTE]` quotes become callouts.
       mdastPlugins: [satteriCalloutsPlugin()],
-      hastPlugins: [satteriExternalLinksPlugin(), satteriTablesPlugin(), satteriTaskListsPlugin()],
+      hastPlugins: [
+        satteriExternalLinksPlugin({ site: siteConfig.url }),
+        satteriTablesPlugin(),
+        satteriTaskListsPlugin(),
+      ],
     }),
   },
   vite: {
