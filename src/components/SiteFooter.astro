@@ -4,6 +4,7 @@
 import { getCollection } from 'astro:content';
 import SiteLogo from '@/components/SiteLogo.astro';
 import { byDocOrder, navCurrent } from '@/lib/nav';
+import { NEW_TAB } from '@/lib/new-tab';
 import { withBase } from '@/lib/url';
 import { siteConfig } from '@/site.config';
 
@@ -54,7 +55,6 @@ const columns: { heading: string; links: FooterLink[] }[] = [
   },
 ];
 
-const external = { target: '_blank', rel: 'noreferrer noopener' };
 // A faint underline: the credits are mostly links, and four full-strength underlines crowd them.
 const credit =
   'underline decoration-muted/40 underline-offset-4 hover:text-accent hover:decoration-accent';
@@ -66,12 +66,12 @@ const credit =
       <a href={withBase('')} class="text-xl text-heading"><SiteLogo /></a>
       {/* One sentence to a line: what the site is, then what it is built with. */}
       <p class="mt-4 text-body">
-        A free <a class={credit} href="https://astro.build/themes/" {...external}>Astro theme</a>.
+        A free <a class={credit} href="https://astro.build/themes/" {...NEW_TAB}>Astro theme</a>.
       </p>
       <p class="mt-1.5 max-w-xs leading-relaxed text-balance sm:max-w-none [&_a]:whitespace-nowrap">
-        Built with <a class={credit} href="https://mermaid.js.org" {...external}>Mermaid</a>,
-        <a class={credit} href="https://mermaidlint.com" {...external}>mermaid-lint</a>, and
-        <a class={credit} href="https://merfolk-astro.jasonworden.com" {...external}
+        Built with <a class={credit} href="https://mermaid.js.org" {...NEW_TAB}>Mermaid</a>,
+        <a class={credit} href="https://mermaidlint.com" {...NEW_TAB}>mermaid-lint</a>, and
+        <a class={credit} href="https://merfolk-astro.jasonworden.com" {...NEW_TAB}
           >astro-mermaid-kit</a
         >.
       </p>
@@ -87,13 +87,13 @@ const credit =
               {heading}
             </p>
             <ul aria-labelledby={`footer-${i}`} class="mt-4 space-y-3">
-              {links.map(({ label, href, external: isExternal }) => (
+              {links.map(({ label, href, external }) => (
                 <li>
                   <a
                     href={href}
-                    aria-current={isExternal ? undefined : navCurrent(Astro.url.pathname, href)}
+                    aria-current={external ? undefined : navCurrent(Astro.url.pathname, href)}
                     class="underline-offset-4 hover:text-accent hover:underline aria-[current]:text-heading"
-                    {...(isExternal ? external : {})}
+                    {...(external ? NEW_TAB : {})}
                   >
                     {label}
                   </a>

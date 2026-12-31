@@ -50,8 +50,10 @@ things to it:
   `prose` styles on Markdown pages (`src/layouts/DocPage.astro`) leave them alone.
 
 - `satteriExternalLinksPlugin` (`src/plugins/external-links.ts`) in `hastPlugins`. It adds
-  `target="_blank"` and `rel="noreferrer noopener"` to links that point at other sites. The caption
-  links already have both, and the plugin sets each attribute rather than adding a second one.
+  `target="_blank"` and `rel="noreferrer noopener"` to links that point at other sites, and leaves
+  full addresses on this site's own host alone. The caption links already have both, and the plugin
+  sets each attribute rather than adding a second one. Links in components take the same two from
+  `NEW_TAB` (`src/lib/new-tab.ts`).
 
 The figure keeps the diagram source in a leaf node, so its indentation survives, and indentation is
 syntax in diagrams such as mindmaps. The same source is copied into the `pre`'s `data-diagram`

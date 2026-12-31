@@ -103,6 +103,13 @@ html[data-theme='dark'] {
   border-radius: 2px;
 }
 
+/* A link to another site tells a screen reader that it opens in a new tab. One with an `aria-label`
+   has the words there. Out of the flow, so it takes no room. */
+a[target='_blank']:not([aria-label])::after {
+  position: absolute;
+  content: '' / ' (opens in a new tab)';
+}
+
 /* Site nav: once site-menu.ts has upgraded the header (data-enhanced), screens
    narrower than `lg` hide the links until the menu button opens them. Without JS the
    links stay visible. */

@@ -2,9 +2,8 @@
 import { MermaidDiagram } from '@merfolk-js/astro-mermaid-kit/components';
 import DocPage from '@/layouts/DocPage.astro';
 import type { TocItem } from '@/lib/nav';
+import { NEW_TAB } from '@/lib/new-tab';
 import { withBase } from '@/lib/url';
-
-const external = { target: '_blank', rel: 'noreferrer noopener' };
 
 // The "On this page" entries. Each slug is the id of a heading below.
 const toc: TocItem[] = [
@@ -65,8 +64,8 @@ const posts = [
 
   <h3 id="build">Build: Astro and Sätteri</h3>
   <p>
-    <a href="https://astro.build" {...external}>Astro</a> builds every page to static HTML, styled with
-    Tailwind. The <a href="https://github.com/merfolk-js/mermaid-kit" {...external}
+    <a href="https://astro.build" {...NEW_TAB}>Astro</a> builds every page to static HTML, styled with
+    Tailwind. The <a href="https://github.com/merfolk-js/mermaid-kit" {...NEW_TAB}
       >astro-mermaid-kit</a
     > integration adds a Sätteri Markdown plugin that turns each fence into a figure with an Enlarge button
     and a generated caption. The build never runs Mermaid; it only emits the diagram source.
@@ -76,14 +75,14 @@ const posts = [
   <p>
     On pages that have a diagram, a small runtime loads <a
       href="https://mermaid.js.org"
-      {...external}>Mermaid</a
+      {...NEW_TAB}>Mermaid</a
     > and draws each one as SVG with a palette tuned for light and dark. Switching the theme redraws them
     without a reload, and Enlarge opens a zoomable view. Pages without a diagram never download Mermaid.
   </p>
 
   <h3 id="checks">Checks: lint, format and test</h3>
   <p>
-    <a href="https://github.com/jasonworden/mermaid-lint" {...external}>mermaid-lint</a> validates every
+    <a href="https://github.com/jasonworden/mermaid-lint" {...NEW_TAB}>mermaid-lint</a> validates every
     fence in markdownlint and lays out diagram source through Prettier, so a syntax error fails with its
     line and column before it ships. Vitest checks the plugins and the built HTML, and Playwright checks
     that diagrams render in a real browser. <code>pnpm verify</code> runs it all, and CI runs the same
@@ -121,7 +120,7 @@ const posts = [
     {
       posts.map(({ title, href, body }) => (
         <li>
-          <a href={href} {...external} set:text={title} />: {body}
+          <a href={href} {...NEW_TAB} set:text={title} />: {body}
         </li>
       ))
     }

@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- A screen reader hears "(opens in a new tab)" on every link to another site. A full address on the
+  site's own host now stays in the same tab, in Markdown too. Components take the attributes from
+  `NEW_TAB` in `src/lib/new-tab.ts`, and a test checks every link on every built page. If you call
+  `satteriExternalLinksPlugin()` yourself, pass it `{ site }`.
 - From 1280px the text of a page is centred under the header, and "On this page" hangs in the
   right margin. Below that the two sit side by side, as before.
 - The header's links have more room: wider gaps between them on wide screens, and taller rows,
@@ -100,6 +104,7 @@ All notable changes to this project are documented here. The format follows
   "Browser support" in `docs/customizing.md` says what is checked and how to change the target.
 - ESLint now checks the `<script>` blocks in `.astro` files, without type information. Before,
   they failed to parse and went unchecked.
+- The link check (`pnpm lint:links`) also fails on a link to a heading that isn't there.
 
 ### Fixed
 

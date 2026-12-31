@@ -31,7 +31,7 @@ describe('site nav', () => {
   it('ends with a GitHub link that opens in a new tab', () => {
     const [nav] = navs(readBuilt('index.html'), 'Site');
     expect(nav).toMatch(
-      /<a href="https:\/\/github\.com\/merfolk-js\/astro-mermaid-starter" target="_blank" rel="noopener noreferrer"[^>]*>.*<span[^>]*>GitHub<\/span>\s*<\/a>\s*<\/li>\s*<\/ul>\s*$/s,
+      /<a href="https:\/\/github\.com\/merfolk-js\/astro-mermaid-starter" target="_blank" rel="noreferrer noopener"[^>]*>.*<span[^>]*>GitHub<\/span>\s*<\/a>\s*<\/li>\s*<\/ul>\s*$/s,
     );
   });
 

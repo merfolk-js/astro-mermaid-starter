@@ -1,35 +1,56 @@
 import { describe, expect, it } from 'vitest';
+import { siteConfig } from '../../src/site.config.ts';
 import { builtPages, readBuilt } from './helpers.mjs';
 
+const attribute = (anchor, name) =>
+  anchor
+    .match(new RegExp(`\\s${name}=(?:"([^"]*)"|([^"\\s>]+))`))
+    ?.slice(1)
+    .find(Boolean);
+
+// A copy button holds its code sample's text, which can have an `<a>` of its own.
+const withoutSamples = (html) => html.replace(/\sdata-code="[^"]*"/g, '');
+
 const links = builtPages().flatMap((page) =>
-  (readBuilt(page).match(/<a\s[^>]*>/g) ?? []).map((anchor) => ({
+  (withoutSamples(readBuilt(page)).match(/<a\s[^>]*>/g) ?? []).map((anchor) => ({
     page,
     anchor,
-    href: anchor.match(/\shref=["']?([^"'\s>]+)/)?.[1] ?? '',
+    href: attribute(anchor, 'href') ?? '',
   })),
 );
 
-const isExternal = ({ href }) => /^(https?:)?\/\//i.test(href);
-const describeLink = ({ page, anchor }) => `${page}: ${anchor}`;
-// Attribute order differs between the Markdown plugin and the Astro component.
-const opensInNewTab = ({ anchor }) =>
-  /\starget="_blank"/.test(anchor) && /\srel="[^"]*\bnoopener\b/.test(anchor);
+/** Whether a link leads to another host. A full address on this site's own host doesn't. */
+function isExternal({ href }) {
+  const url = new URL(href, siteConfig.url);
+  return /^https?:$/.test(url.protocol) && url.host !== new URL(siteConfig.url).host;
+}
 
-describe('external links', () => {
-  it('open in a new tab, with noopener, on every page', () => {
-    const external = links.filter(isExternal);
+const external = links.filter(isExternal);
+const describeLink = ({ page, anchor }) => `${page}: ${anchor}`;
+
+describe('links', () => {
+  it('to another site open in a new tab, with noopener, on every page', () => {
     expect(external.length).toBeGreaterThan(0);
+    const opensInNewTab = ({ anchor }) =>
+      attribute(anchor, 'target') === '_blank' &&
+      /\bnoopener\b/.test(attribute(anchor, 'rel') ?? '');
     expect(external.filter((link) => !opensInNewTab(link)).map(describeLink)).toEqual([]);
   });
 
-  it('are left alone for links within the site, which stay in the same tab', () => {
+  // global.css adds the words to the other links; an `aria-label` replaces what it adds.
+  it('to another site say so in their label, where they have one', () => {
+    const unsaid = external.filter(({ anchor }) => {
+      const label = attribute(anchor, 'aria-label');
+      return label !== undefined && !label.includes('(opens in a new tab)');
+    });
+    expect(unsaid.map(describeLink)).toEqual([]);
+  });
+
+  it('within the site stay in the same tab', () => {
     const internal = links.filter((link) => !isExternal(link));
     expect(internal.length).toBeGreaterThan(0);
-    // `rel="prev"` and `rel="next"` are how a list's pages name each other.
-    expect(
-      internal
-        .filter(({ anchor }) => /\s(target=|rel=(?!"(prev|next)"))/.test(anchor))
-        .map(describeLink),
-    ).toEqual([]);
+    expect(internal.filter(({ anchor }) => attribute(anchor, 'target')).map(describeLink)).toEqual(
+      [],
+    );
   });
 });
