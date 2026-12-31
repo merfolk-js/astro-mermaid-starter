@@ -104,6 +104,7 @@ All notable changes to this project are documented here. The format follows
   "Browser support" in `docs/customizing.md` says what is checked and how to change the target.
 - ESLint now checks the `<script>` blocks in `.astro` files, without type information. Before,
   they failed to parse and went unchecked.
+- The link check (`pnpm lint:links`) also fails on a link to a heading that isn't there.
 
 ### Fixed
 

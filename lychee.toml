@@ -3,6 +3,8 @@
 cache = true
 max_cache_age = "1d"
 max_retries = 3
+# A link to a heading (`#section`) needs the heading to be there.
+include_fragments = "anchor-only"
 # 429: rate limited, not broken.
 accept = ["200..=299", "429"]
 exclude = [
